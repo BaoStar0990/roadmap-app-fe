@@ -1,11 +1,9 @@
 import { useState } from "react";
+import type { Topic } from "../../types/Node";
+import Properties from "./Properties/Properties";
 
-interface RightPanelProps {
-  currentContent: string;
-}
-
-function RightPanel(props: RightPanelProps) {
-  const { currentContent } = props;
+function RightNodePanel(props: Topic) {
+  const { data } = props;
   const [activeTab, setActiveTab] = useState("properties");
   return (
     <div className="h-full w-full p-4">
@@ -35,12 +33,14 @@ function RightPanel(props: RightPanelProps) {
         <div>
           {activeTab === "properties" ? (
             <div>
-              <p>Here you can edit the properties of the node</p>
+              <Properties {...props} />
             </div>
           ) : (
             <div>
               <p>Here you can view the content of the node</p>
-              <div dangerouslySetInnerHTML={{ __html: currentContent }} />
+              <div
+                dangerouslySetInnerHTML={{ __html: data.content?.data ?? "" }}
+              />
             </div>
           )}
         </div>
@@ -49,4 +49,4 @@ function RightPanel(props: RightPanelProps) {
   );
 }
 
-export default RightPanel;
+export default RightNodePanel;

@@ -1,13 +1,25 @@
 import type { Node } from "@xyflow/react";
 
-export interface NodeData {
+export type NodeData = {
   label?: string;
   content?: NodeContent;
-  onChange?: (id: string, newLabel: string) => void;
-  onClick?: (selected: boolean, content: string) => void;
+  onLabelChange?: (id: string, newLabel: string) => void;
+  onContentChange?: (id: string, newContent: NodeContent) => void;
+  onBgColorChange?: (id: string, newBgColor: string) => void;
+  onBorderColorChange?: (id: string, newBorderColor: string) => void;
+  styles?: StyleNode;
   [key: string]: unknown;
+};
+export interface StyleNode {
+  backgroundColor?: string;
+  color?: string;
+  borderColor?: string;
+  borderWidth?: string;
+  borderRadius?: string;
+  padding?: string;
+  fontSize?: string;
+  fontWeight?: string;
 }
-
 export interface NodeContent {
   data?: string;
   status?: NodeStatus;
@@ -22,4 +34,4 @@ export const NodeStatus = {
 
 export type NodeStatus = (typeof NodeStatus)[keyof typeof NodeStatus];
 
-export type RoadmapNode = Node<NodeData>;
+export type Topic = Node<NodeData>;

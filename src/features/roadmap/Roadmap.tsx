@@ -1,4 +1,3 @@
-import { useCallback, useState } from "react";
 import {
   addEdge,
   applyEdgeChanges,
@@ -11,27 +10,59 @@ import {
   type Edge,
   type EdgeChange,
   type NodeChange,
+  type NodeTypes,
 } from "@xyflow/react";
-import TextUpdaterNode from "./components/nodes/TextUpdaterNode";
-import { StraightEdge } from "./components/edges/Edges";
-import type { NodeContent, RoadmapNode } from "./types/Node";
 import "@xyflow/react/dist/style.css";
 import { Allotment } from "allotment";
 import "allotment/dist/style.css";
+import { useCallback, useState } from "react";
+import { StraightEdge } from "./components/edges/Edges";
 import LeftPanel from "./components/leftPanel/LeftPanel";
-import RightPanel from "./components/rightPanel/RightPanel";
+import RoundedRectangle from "./components/nodes/RoundedRectangle";
+import RightPanel from "./components/rightPanel";
+import type { NodeContent, Topic } from "./types/Node";
 
-const initialNodes: RoadmapNode[] = [];
+const initialNodes: Topic[] = [];
 const initialEdges: Edge[] = [];
 
 function Roadmap() {
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState(initialEdges);
-  const [isViewContent, setIsViewContent] = useState(false);
-  const [currentContent, setCurrentContent] = useState("");
-
   const [selectedEdgeType, setSelectedEdgeType] = useState("default");
+  const [selectedComponent, setSelectedComponent] = useState<
+    Topic | Edge | null
+  >(null);
+  const [typeComponent, setTypeComponent] = useState<"TOPIC" | "EDGE" | null>(
+    null
+  );
 
+  // const dispatch = useAppDispatch();
+  // const selectedComponent = useAppSelector(
+  //   (state) => state.roadmap.editor.selectedComponent
+  // );
+  // const typeComponent = useAppSelector(
+  //   (state) => state.roadmap.editor.typeComponent
+  // );
+
+  const handleNodeClick = (_event: React.MouseEvent, node: Topic) => {
+    setSelectedComponent({ ...node });
+    console.log(node.data.label);
+    setTypeComponent("TOPIC");
+    // dispatch(setSelectedComponent(node));
+    // dispatch(setTypeComponent("TOPIC"));
+  };
+  const handleEdgeClick = (_event: React.MouseEvent, edge: Edge) => {
+    setSelectedComponent({ ...edge });
+    setTypeComponent("EDGE");
+    // dispatch(setSelectedComponent(edge));
+    // dispatch(setTypeComponent("EDGE"));
+  };
+  const handlePaneClick = () => {
+    setSelectedComponent(null);
+    setTypeComponent(null);
+    // dispatch(setSelectedComponent(null));
+    // dispatch(setTypeComponent(null));
+  };
   // thêm trình xử lý sự kiện
   const onNodesChange = useCallback(
     (changes: NodeChange[]) =>
@@ -57,8 +88,8 @@ function Roadmap() {
   );
 
   // định nghĩa các loại custom node, edge
-  const nodeTypes = {
-    textUpdater: TextUpdaterNode,
+  const nodeTypes: NodeTypes = {
+    "rounded-rectangle": RoundedRectangle,
   };
   const edgeTypes = {
     "straingt-edge": StraightEdge,
@@ -67,44 +98,82 @@ function Roadmap() {
   // callback label change
   const onLabelChange = (id: string, newLabel: string) => {
     setNodes((nds) =>
-      nds.map((node) =>
-        node.id === id
-          ? {
-              ...node,
-              data: { ...node.data, label: newLabel, onChange: onLabelChange },
-            }
-          : node
-      )
+      nds.map((node) => {
+        if (node.id === id) {
+          return {
+            ...node,
+            data: { ...node.data, label: newLabel },
+          };
+        }
+        return node;
+      })
     );
   };
 
-  // handle ClickNode
-  const handleClickNode = (selected: boolean, content: string) => {
-    setIsViewContent(selected);
-    setCurrentContent(content);
+  const onBgColorChange = (id: string, newBgColor: string) => {
+    setNodes((nds) =>
+      nds.map((node) => {
+        if (node.id === id) {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              styles: { ...node.data.styles, backgroundColor: newBgColor },
+            },
+          };
+        }
+        return node;
+      })
+    );
+  };
+  const onBorderColorChange = (id: string, newBorderColor: string) => {
+    setNodes((nds) =>
+      nds.map((node) => {
+        if (node.id === id) {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              styles: { ...node.data.styles, borderColor: newBorderColor },
+            },
+          };
+        }
+        return node;
+      })
+    );
   };
 
-  // handle click add node
-  const handleAddNode = () => {
+  // Cho phép drop
+  const onDragOver = (event: React.DragEvent) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+  };
+
+  const onDrop = (event: React.DragEvent) => {
+    event.preventDefault();
+    const nodeType = event.dataTransfer.getData("application/reactflow");
+    console.log("Node type:", nodeType);
+    if (!nodeType) return;
+    const position = { x: event.clientX - 250, y: event.clientY - 40 };
+
     const content: NodeContent = {
       data: "Nội dung của node",
       status: "pending",
     };
-    const newNode: RoadmapNode = {
+    const newNode: Topic = {
       id: crypto.randomUUID(),
-      position: { x: 500, y: 400 },
+      position: { x: position.x, y: position.y },
       data: {
-        label: "Node 3",
-        onChange: onLabelChange,
-        onClick: handleClickNode,
+        label: "Text",
+        onLabelChange: onLabelChange,
+        onBgColorChange: onBgColorChange,
+        onBorderColorChange: onBorderColorChange,
         content: content,
       },
-      type: "textUpdater",
-      // style:
+      type: nodeType,
     };
     setNodes((prev) => [...prev, newNode]);
   };
-
   return (
     <div className="h-screen w-full">
       <Allotment defaultSizes={[40, 200]}>
@@ -113,16 +182,15 @@ function Roadmap() {
           <LeftPanel
             selectedEdgeType={selectedEdgeType}
             setSelectedEdgeType={setSelectedEdgeType}
-            handleAddNode={handleAddNode}
           />
         </Allotment.Pane>
         <Allotment.Pane>
           <Allotment
-            key={isViewContent ? "withRight" : "noRight"}
-            defaultSizes={isViewContent ? [140, 60] : [200]}
+            key={selectedComponent ? "withRight" : "noRight"}
+            defaultSizes={selectedComponent ? [140, 60] : [200]}
           >
             {/* MIDDLE PANE */}
-            <Allotment.Pane>
+            <Allotment.Pane className="h-full w-full">
               <ReactFlow
                 nodes={nodes}
                 edges={edges}
@@ -131,6 +199,11 @@ function Roadmap() {
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
                 onConnect={onConnect}
+                onDragOver={onDragOver}
+                onDrop={onDrop}
+                onNodeClick={handleNodeClick}
+                onEdgeClick={handleEdgeClick}
+                onPaneClick={handlePaneClick}
                 className="h-full w-full"
               >
                 <Background />
@@ -140,9 +213,13 @@ function Roadmap() {
             </Allotment.Pane>
 
             {/* RIGHT PANEL */}
-            {isViewContent && (
+            {selectedComponent && (
               <Allotment.Pane>
-                <RightPanel currentContent={currentContent} />
+                <RightPanel
+                  key={selectedComponent.id}
+                  component={selectedComponent}
+                  type={typeComponent}
+                />
               </Allotment.Pane>
             )}
           </Allotment>
