@@ -1,51 +1,120 @@
-import { useState } from "react";
-import type { Topic } from "../../../types/Node";
-import NodeColor from "./NodeColor";
+import type { XYPosition } from "@xyflow/react";
+import { useUpdateNode } from "../../../hooks/useUpdateNode";
+import type { NodeData } from "../../../types/Node";
 import BackgroundNode from "./BackgroundNode";
 import BorderNode from "./BorderNode";
+import Dimension from "./Dimension";
+import NodeColor from "./NodeColor";
 
-function Properties(props: Topic) {
-  const { id, data } = props;
-  const [text, setText] = useState(data.label || "");
-  const [bgColor, setBgColor] = useState(
-    data?.styles?.backgroundColor || "#fbbf24"
-  );
-  const [borderColor, setborderColor] = useState(
-    data?.styles?.borderColor || "black"
-  );
+interface PropertiesProps {
+  id: string;
+  data: NodeData;
+  position: XYPosition;
+  measured?: { width?: number; height?: number };
+}
 
+function Properties({ id, data, position, measured }: PropertiesProps) {
+  const updateNode = useUpdateNode();
+
+  const handleSetColor = (bg: string, border: string) => {
+    updateNode(id, (node) => ({
+      ...node,
+      data: {
+        ...node.data,
+        styles: {
+          ...node.data.styles,
+          backgroundColor: bg,
+          borderColor: border,
+        },
+      },
+    }));
+  };
   const handleSetBgColor = (color: string) => {
-    setBgColor(color);
-    data.onBgColorChange?.(id, color);
+    console.log("background-node: ", color);
+    updateNode(id, (node) => ({
+      ...node,
+      data: {
+        ...node.data,
+        styles: {
+          ...node.data.styles,
+          backgroundColor: color,
+        },
+      },
+    }));
   };
   const handleSetBorderColor = (color: string) => {
-    setborderColor(color);
-    data?.onBorderColorChange?.(id, color);
+    updateNode(id, (node) => ({
+      ...node,
+      data: {
+        ...node.data,
+        styles: {
+          ...node.data.styles,
+          borderColor: color,
+        },
+      },
+    }));
   };
+  const handlePositionChange = (position: { x: number; y: number }) => {
+    updateNode(id, (node) => ({
+      ...node,
+      position: {
+        x: position.x ?? node.position.x,
+        y: position.y ?? node.position.y,
+      },
+    }));
+  };
+  const handleMeasuredChange = (measured: { w: number; h: number }) => {
+    updateNode(id, (node) => ({
+      ...node,
+      measured: {
+        width: measured.w ?? node.measured?.width,
+        height: measured.h ?? node.measured?.height,
+      },
+    }));
+  };
+
   return (
     <div className="flex flex-col gap-4">
       <div>
         <div className="font-thin text-sm text-gray-600 text-[14px]">LABEL</div>
         <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={() => data.onLabelChange?.(id, text || "")}
+          value={data.label}
+          onChange={(e) =>
+            updateNode(id, (node) => ({
+              ...node,
+              data: {
+                ...node.data,
+                label: e.target.value,
+              },
+            }))
+          }
           className="w-full p-2 border border-gray-300 rounded-md mt-1"
         />
       </div>
+      <Dimension
+        measured={measured}
+        position={position}
+        onPositionChange={handlePositionChange}
+        onMeasuredChange={handleMeasuredChange}
+      />
       <div>
         <div className="font-thin text-sm text-gray-600 text-[14px]">
           NODE COLOR
         </div>
         <NodeColor
-          bgColor={bgColor}
-          borderColor={borderColor}
-          onChangeBg={handleSetBgColor}
-          onChangeBorder={handleSetBorderColor}
+          bgColor={data?.styles?.backgroundColor || "#fbbf24"}
+          borderColor={data?.styles?.borderColor || "#000000ff"}
+          onChange={handleSetColor}
         />
       </div>
-      <BackgroundNode color={bgColor} onChange={handleSetBgColor} />
-      <BorderNode color={borderColor} onChange={handleSetBorderColor} />
+      <BackgroundNode
+        color={data?.styles?.backgroundColor || "#fbbf24"}
+        onChange={handleSetBgColor}
+      />
+      <BorderNode
+        color={data?.styles?.borderColor || "#000000ff"}
+        onChange={handleSetBorderColor}
+      />
     </div>
   );
 }

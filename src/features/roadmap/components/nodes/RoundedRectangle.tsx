@@ -1,41 +1,47 @@
-import { Handle, Position, type NodeProps } from "@xyflow/react";
-import { useEffect, useState } from "react";
+import {
+  Handle,
+  NodeResizer,
+  Position,
+  useStore,
+  type NodeProps,
+} from "@xyflow/react";
+import { useState } from "react";
 import type { Topic } from "../../types/Node";
+import { useUpdateNode } from "../../hooks/useUpdateNode";
 
 export const RoundedRectangle = (props: NodeProps<Topic>) => {
-  const { id, data } = props;
+  const { id, data, selected } = props;
+
+  const updateNode = useUpdateNode();
 
   const [isHover, setIsHover] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [text, setText] = useState(data.label);
-  const [bgColor, setBgColor] = useState("bg-amber-400");
-  const [borderColor, setBorderColor] = useState("border-black");
+
+  const measured = useStore(
+    (state) => state.nodes.find((n) => n.id === id)?.measured
+  );
 
   const handleDoubleClick = () => {
     setEditing(true);
   };
 
-  const handleBlur = () => {
-    setEditing(false);
-    data.onLabelChange?.(id, text || ""); // callback về cha để cập nhật label
+  const handleTextChange = (text: string) => {
+    // setEditing(false);
+    updateNode(id, (node) => ({
+      ...node,
+      data: { ...node.data, label: text },
+    }));
   };
-
-  useEffect(() => {
-    setText(data?.label);
-  }, [data?.label]);
-
-  useEffect(() => {
-    setBgColor(data?.styles?.backgroundColor || "#fbbf24");
-  }, [data?.styles?.backgroundColor]);
-
-  useEffect(() => {
-    setBorderColor(data?.styles?.borderColor || "black");
-  }, [data?.styles?.borderColor]);
 
   return (
     <div
-      style={{ backgroundColor: bgColor, borderColor: borderColor }}
-      className={`p-2 border-3  rounded-md bg-red pl-15 pr-15 text-center`}
+      style={{
+        backgroundColor: data?.styles?.backgroundColor || "#fbbf24",
+        borderColor: data?.styles?.borderColor || "#000000ff",
+        width: measured?.width,
+        height: measured?.height,
+      }}
+      className={`p-2 border-3  rounded-md bg-red text-center `}
       onDoubleClick={handleDoubleClick}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
@@ -69,16 +75,23 @@ export const RoundedRectangle = (props: NodeProps<Topic>) => {
         isConnectable={true}
         className={isHover ? "opacity-100" : "opacity-0"}
       />
+      <NodeResizer
+        color="#ffffffff"
+        isVisible={selected}
+        minWidth={100}
+        minHeight={30}
+      />
       {editing ? (
         <input
           autoFocus
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={handleBlur}
+          value={data.label}
+          onChange={(e) => handleTextChange(e.target.value)}
           className="nodrag focus:outline-none"
         />
       ) : (
-        <div>{text}</div>
+        <div className="w-full h-full flex items-center justify-center">
+          {data.label}
+        </div>
       )}
       <Handle
         id="right-in"

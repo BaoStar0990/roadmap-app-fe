@@ -7,24 +7,17 @@ const colors = [
 type NodeColorProps = {
   bgColor: string;
   borderColor: string;
-  onChangeBg: (color: string) => void;
-  onChangeBorder: (color: string) => void;
+  onChange: (bbColor: string, borderColor: string) => void;
 };
 
-function NodeColor({
-  bgColor,
-  borderColor,
-  onChangeBg,
-  onChangeBorder,
-}: NodeColorProps) {
+function NodeColor({ bgColor, borderColor, onChange }: NodeColorProps) {
   return (
     <div className="flex flex-row gap-2 mt-1">
       {colors.map((c) => (
         <div
           key={c.background}
           onClick={() => {
-            onChangeBg(c.background);
-            onChangeBorder(c.border);
+            onChange(c.background, c.border);
           }}
           style={{
             backgroundColor: c.background,

@@ -2,11 +2,15 @@ import type { Node } from "@xyflow/react";
 
 export type NodeData = {
   label?: string;
-  content?: NodeContent;
-  onLabelChange?: (id: string, newLabel: string) => void;
-  onContentChange?: (id: string, newContent: NodeContent) => void;
-  onBgColorChange?: (id: string, newBgColor: string) => void;
-  onBorderColorChange?: (id: string, newBorderColor: string) => void;
+  content?: string;
+  status?: NodeStatus;
+  // onLabelChange?: (id: string, newLabel: string) => void;
+  // onContentChange?: (id: string, newContent: string) => void;
+  // onBgColorChange?: (id: string, newBgColor: string) => void;
+  // onBorderColorChange?: (id: string, newBorderColor: string) => void;
+  // onPositionChange?: (id: string, position: { x?: number; y?: number }) => void;
+  // onMeasuredChange?: (id: string, measured: { w?: number; h?: number }) => void;
+  // onUpdateNode: (id: string, updater: (node: Topic) => Node<Topic>) => void;
   styles?: StyleNode;
   [key: string]: unknown;
 };
@@ -19,10 +23,7 @@ export interface StyleNode {
   padding?: string;
   fontSize?: string;
   fontWeight?: string;
-}
-export interface NodeContent {
-  data?: string;
-  status?: NodeStatus;
+  [key: string]: unknown;
 }
 
 export const NodeStatus = {

@@ -1,8 +1,16 @@
+import type { XYPosition } from "@xyflow/react";
 import { useState } from "react";
-import type { Topic } from "../../types/Node";
+import type { NodeData } from "../../types/Node";
 import Properties from "./Properties/Properties";
 
-function RightNodePanel(props: Topic) {
+interface RightNodePanelProps {
+  id: string;
+  data: NodeData;
+  position: XYPosition;
+  measured?: { width?: number; height?: number };
+}
+
+function RightNodePanel(props: RightNodePanelProps) {
   const { data } = props;
   const [activeTab, setActiveTab] = useState("properties");
   return (
@@ -38,9 +46,7 @@ function RightNodePanel(props: Topic) {
           ) : (
             <div>
               <p>Here you can view the content of the node</p>
-              <div
-                dangerouslySetInnerHTML={{ __html: data.content?.data ?? "" }}
-              />
+              <div dangerouslySetInnerHTML={{ __html: data.content ?? "" }} />
             </div>
           )}
         </div>

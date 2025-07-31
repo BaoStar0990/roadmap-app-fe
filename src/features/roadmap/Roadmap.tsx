@@ -6,6 +6,7 @@ import {
   Controls,
   MiniMap,
   ReactFlow,
+  useStore,
   type Connection,
   type Edge,
   type EdgeChange,
@@ -15,23 +16,22 @@ import {
 import "@xyflow/react/dist/style.css";
 import { Allotment } from "allotment";
 import "allotment/dist/style.css";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import data from "../../../public/data.json";
 import { StraightEdge } from "./components/edges/Edges";
 import LeftPanel from "./components/leftPanel/LeftPanel";
 import RoundedRectangle from "./components/nodes/RoundedRectangle";
 import RightPanel from "./components/rightPanel";
-import type { NodeContent, Topic } from "./types/Node";
-
-const initialNodes: Topic[] = [];
-const initialEdges: Edge[] = [];
+import type { Topic } from "./types/Node";
+import { convertToTopics } from "./utils/ConvertData";
 
 function Roadmap() {
-  const [nodes, setNodes] = useState(initialNodes);
-  const [edges, setEdges] = useState(initialEdges);
+  const nodes = useStore((state) => state.nodes);
+  const edges = useStore((state) => state.edges);
+  const setNodes = useStore((state) => state.setNodes);
+  const setEdges = useStore((state) => state.setEdges);
   const [selectedEdgeType, setSelectedEdgeType] = useState("default");
-  const [selectedComponent, setSelectedComponent] = useState<
-    Topic | Edge | null
-  >(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [typeComponent, setTypeComponent] = useState<"TOPIC" | "EDGE" | null>(
     null
   );
@@ -44,47 +44,52 @@ function Roadmap() {
   //   (state) => state.roadmap.editor.typeComponent
   // );
 
+  // lấy dữ liệu từ json
+  useEffect(() => {
+    setNodes(convertToTopics(data.nodes));
+    setEdges(data.edges);
+  }, [data]);
+
   const handleNodeClick = (_event: React.MouseEvent, node: Topic) => {
-    setSelectedComponent({ ...node });
-    console.log(node.data.label);
+    setSelectedId(node.id);
     setTypeComponent("TOPIC");
     // dispatch(setSelectedComponent(node));
     // dispatch(setTypeComponent("TOPIC"));
   };
   const handleEdgeClick = (_event: React.MouseEvent, edge: Edge) => {
-    setSelectedComponent({ ...edge });
+    setSelectedId(edge.id);
     setTypeComponent("EDGE");
     // dispatch(setSelectedComponent(edge));
     // dispatch(setTypeComponent("EDGE"));
   };
   const handlePaneClick = () => {
-    setSelectedComponent(null);
+    setSelectedId(null);
     setTypeComponent(null);
     // dispatch(setSelectedComponent(null));
     // dispatch(setTypeComponent(null));
   };
   // thêm trình xử lý sự kiện
   const onNodesChange = useCallback(
-    (changes: NodeChange[]) =>
-      setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot)),
-    []
-  );
-  const onEdgesChange = useCallback(
-    (changes: EdgeChange[]) =>
-      setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot)),
-    []
+    (changes: NodeChange[]) => {
+      setNodes(applyNodeChanges(changes, nodes));
+    },
+    [nodes, setNodes]
   );
 
-  // handle connect event
+  const onEdgesChange = useCallback(
+    (changes: EdgeChange[]) => {
+      setEdges(applyEdgeChanges(changes, edges));
+    },
+    [edges, setEdges]
+  );
+
   const onConnect = useCallback(
-    (params: Connection) =>
-      setEdges((edgesSnapshot) =>
-        addEdge(
-          { ...params, animated: false, type: selectedEdgeType },
-          edgesSnapshot
-        )
-      ),
-    [selectedEdgeType]
+    (params: Connection) => {
+      setEdges(
+        addEdge({ ...params, animated: false, type: selectedEdgeType }, edges)
+      );
+    },
+    [edges, selectedEdgeType, setEdges]
   );
 
   // định nghĩa các loại custom node, edge
@@ -93,54 +98,6 @@ function Roadmap() {
   };
   const edgeTypes = {
     "straingt-edge": StraightEdge,
-  };
-
-  // callback label change
-  const onLabelChange = (id: string, newLabel: string) => {
-    setNodes((nds) =>
-      nds.map((node) => {
-        if (node.id === id) {
-          return {
-            ...node,
-            data: { ...node.data, label: newLabel },
-          };
-        }
-        return node;
-      })
-    );
-  };
-
-  const onBgColorChange = (id: string, newBgColor: string) => {
-    setNodes((nds) =>
-      nds.map((node) => {
-        if (node.id === id) {
-          return {
-            ...node,
-            data: {
-              ...node.data,
-              styles: { ...node.data.styles, backgroundColor: newBgColor },
-            },
-          };
-        }
-        return node;
-      })
-    );
-  };
-  const onBorderColorChange = (id: string, newBorderColor: string) => {
-    setNodes((nds) =>
-      nds.map((node) => {
-        if (node.id === id) {
-          return {
-            ...node,
-            data: {
-              ...node.data,
-              styles: { ...node.data.styles, borderColor: newBorderColor },
-            },
-          };
-        }
-        return node;
-      })
-    );
   };
 
   // Cho phép drop
@@ -156,24 +113,27 @@ function Roadmap() {
     if (!nodeType) return;
     const position = { x: event.clientX - 250, y: event.clientY - 40 };
 
-    const content: NodeContent = {
-      data: "Nội dung của node",
-      status: "pending",
-    };
     const newNode: Topic = {
       id: crypto.randomUUID(),
       position: { x: position.x, y: position.y },
       data: {
         label: "Text",
-        onLabelChange: onLabelChange,
-        onBgColorChange: onBgColorChange,
-        onBorderColorChange: onBorderColorChange,
-        content: content,
+        content: "Nội dung của node",
+        status: "pending",
       },
       type: nodeType,
     };
-    setNodes((prev) => [...prev, newNode]);
+    setNodes([...nodes, newNode]);
   };
+
+  useEffect(() => {
+    console.log("Current nodes:", nodes);
+    // console.log("Current edges:", edges);
+  }, [nodes]);
+
+  useEffect(() => {
+    console.log("Selected id change");
+  }, [selectedId]);
   return (
     <div className="h-screen w-full">
       <Allotment defaultSizes={[40, 200]}>
@@ -186,8 +146,8 @@ function Roadmap() {
         </Allotment.Pane>
         <Allotment.Pane>
           <Allotment
-            key={selectedComponent ? "withRight" : "noRight"}
-            defaultSizes={selectedComponent ? [140, 60] : [200]}
+            key={selectedId ? "withRight" : "noRight"}
+            defaultSizes={selectedId ? [140, 60] : [200]}
           >
             {/* MIDDLE PANE */}
             <Allotment.Pane className="h-full w-full">
@@ -213,11 +173,11 @@ function Roadmap() {
             </Allotment.Pane>
 
             {/* RIGHT PANEL */}
-            {selectedComponent && (
+            {selectedId && (
               <Allotment.Pane>
                 <RightPanel
-                  key={selectedComponent.id}
-                  component={selectedComponent}
+                  key={selectedId}
+                  componentId={selectedId}
                   type={typeComponent}
                 />
               </Allotment.Pane>
