@@ -24,3 +24,28 @@ export function convertToTopics(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return json.map((n: any) => convertToTopic(n));
 }
+
+export function convertToEdge(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  json: any
+) {
+  return {
+    id: json.id,
+    source: json.source,
+    sourceHandle: json.sourceHandle,
+    target: json.target,
+    targetHandle: json.targetHandle,
+    type: json.type,
+    animated: false,
+    style: json?.style,
+    markerEnd: json?.markerEnd
+  };
+}
+
+export function convertToEdges(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  json: any
+) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return json.map((n: any) => convertToEdge(n));
+}
