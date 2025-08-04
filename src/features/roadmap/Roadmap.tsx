@@ -13,6 +13,7 @@ import {
   type NodeChange,
   type NodeTypes,
 } from "@xyflow/react";
+
 import "@xyflow/react/dist/style.css";
 import { Allotment } from "allotment";
 import "allotment/dist/style.css";
@@ -23,7 +24,7 @@ import LeftPanel from "./components/leftPanel/LeftPanel";
 import RoundedRectangle from "./components/nodes/RoundedRectangle";
 import RightPanel from "./components/rightPanel";
 import type { Topic } from "./types/Node";
-import { convertToTopics } from "./utils/ConvertData";
+import { convertToEdges, convertToTopics } from "./utils/ConvertData";
 
 function Roadmap() {
   const nodes = useStore((state) => state.nodes);
@@ -47,7 +48,8 @@ function Roadmap() {
   // lấy dữ liệu từ json
   useEffect(() => {
     setNodes(convertToTopics(data.nodes));
-    setEdges(data.edges);
+    setEdges(convertToEdges(data.edges));
+    console.log(edges)
   }, [data]);
 
   const handleNodeClick = (_event: React.MouseEvent, node: Topic) => {
@@ -127,9 +129,13 @@ function Roadmap() {
   };
 
   useEffect(() => {
-    console.log("Current nodes:", nodes);
+    // console.log("Current nodes:", nodes);
     // console.log("Current edges:", edges);
   }, [nodes]);
+
+  // useEffect(() => {
+  //   console.log(selectedId)
+  // }, [selectedId]);
 
   useEffect(() => {
     console.log("Selected id change");
