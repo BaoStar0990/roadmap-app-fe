@@ -1,6 +1,7 @@
 import { Editor, useEditorState } from "@tiptap/react";
 import { useCallback, useState } from "react";
 import { Icons } from "../../../../../constants/icons";
+import AddImage from "./AddImage";
 
 const highlightColors = [
   {
@@ -100,6 +101,7 @@ function Menubar({ editor }: { editor: Editor }) {
   const [openHighlight, setOpenHighlight] = useState(false);
   const [openHeading, setOpenHeading] = useState(false);
   const [openList, setOpenList] = useState(false);
+  const [addImage, setAddImage] = useState(false);
 
   let headingIcon = Icons.Heading;
   if (editorState.isHeading1) headingIcon = Icons.Heading1;
@@ -461,10 +463,20 @@ function Menubar({ editor }: { editor: Editor }) {
         {Icons.AlignJustify}
       </button>
       <div className="tiptap-separator"></div>
-      <div className="tiptap-button flex items-center justify-between">
+      <div
+        className="tiptap-button flex items-center justify-between"
+        onClick={() => setAddImage(!addImage)}
+      >
         <div>{Icons.AddImage}</div>
         <span className="pr-2">Add</span>
       </div>
+      {addImage && <AddImage editor={editor} />}
+      {addImage && (
+        <div
+          className="fixed top-0 left-0 w-screen h-screen z-59"
+          onClick={() => setAddImage(false)}
+        ></div>
+      )}
     </div>
   );
 }

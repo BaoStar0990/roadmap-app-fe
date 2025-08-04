@@ -10,7 +10,15 @@ function AddImage({ editor }: { editor: Editor }) {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        editor.chain().focus().setImage({ src: reader.result }).run();
+        const { from, to } = editor.state.selection; // lấy vị trí con trỏ
+        editor
+          .chain()
+          .focus()
+          .insertContentAt(
+            { from, to },
+            { type: "image", attrs: { src: reader.result } }
+          )
+          .run();
       }
     };
     reader.readAsDataURL(file);
@@ -34,9 +42,9 @@ function AddImage({ editor }: { editor: Editor }) {
 
   return (
     <div
-      className={`border-2 border-dashed rounded-lg p-6 text-center transition ${
-        isDragging ? "border-purple-500 bg-purple-50" : "border-gray-500"
-      }`}
+      className={`border-2 border-dashed rounded-lg p-6 text-center transition fixed bg-gray-500 
+        fixed top-5 w-120 h-50 z-60 left-1/2 -translate-x-1/2
+        ${isDragging ? "border-purple-500 bg-purple-50" : "border-gray-500"}`}
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragging(true);

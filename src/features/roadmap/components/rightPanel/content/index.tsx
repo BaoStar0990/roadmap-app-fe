@@ -19,6 +19,8 @@ import {
   TaskList,
 } from "@tiptap/extension-list";
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
+import { useEffect } from "react";
+import { useStore } from "@xyflow/react";
 
 const lowlight = createLowlight(all);
 
@@ -51,30 +53,41 @@ const extensions = [
   BulletList,
   ListItem,
   OrderedList,
-  Image,
+  Image.configure({
+    allowBase64: true,
+  }),
 ];
 
 function Content({ id, content }: { id: string; content: string | undefined }) {
   const editor = useEditor({
     extensions,
-    content: JSON.parse(content || "{}"),
+    content: content || "",
   });
 
   const updateNode = useUpdateNode();
 
   const handleSave = () => {
     if (!editor) return;
-
     // Lấy JSON từ editor
-    const json = editor.getJSON();
+    const html = editor.getHTML();
+    // console.log(json);
     updateNode(id, (node) => ({
       ...node,
       data: {
         ...node.data,
-        content: JSON.stringify(json),
+        content: html,
       },
     }));
+    // console.log(json);
   };
+
+  const nodes = useStore((state) => state.nodes);
+
+  useEffect(() => {
+    nodes.map((n) => {
+      if (n.id === id) console.log("content: ", n.data.content);
+    });
+  }, [nodes]);
 
   return (
     <div className="w-full h-screen">
@@ -82,7 +95,10 @@ function Content({ id, content }: { id: string; content: string | undefined }) {
         💾 Save
       </button>
       <MenuBar editor={editor} />
-      <div className="h-full max-h-[540px] overflow-y-auto mt-2">
+      <div
+        className="h-full max-h-[540px] overflow-y-auto mt-2 mb-2 border-2
+       border-gray-300 rounded-sm p-2"
+      >
         <EditorContent editor={editor} className="tiptap-content" />
       </div>
     </div>
