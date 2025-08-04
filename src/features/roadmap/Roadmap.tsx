@@ -147,7 +147,7 @@ function Roadmap() {
         <Allotment.Pane>
           <Allotment
             key={selectedId ? "withRight" : "noRight"}
-            defaultSizes={selectedId ? [140, 60] : [200]}
+            defaultSizes={selectedId ? [125, 75] : [200]}
           >
             {/* MIDDLE PANE */}
             <Allotment.Pane className="h-full w-full">

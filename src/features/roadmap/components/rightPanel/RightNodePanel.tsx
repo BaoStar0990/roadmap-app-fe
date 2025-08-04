@@ -1,7 +1,8 @@
 import type { XYPosition } from "@xyflow/react";
 import { useState } from "react";
 import type { NodeData } from "../../types/Node";
-import Properties from "./Properties/Properties";
+import Properties from "./properties/Properties";
+import Content from "./content";
 
 interface RightNodePanelProps {
   id: string;
@@ -11,7 +12,7 @@ interface RightNodePanelProps {
 }
 
 function RightNodePanel(props: RightNodePanelProps) {
-  const { data } = props;
+  const { id, data } = props;
   const [activeTab, setActiveTab] = useState("properties");
   return (
     <div className="h-full w-full p-4">
@@ -22,7 +23,7 @@ function RightNodePanel(props: RightNodePanelProps) {
             className={`cursor-pointer rounded-lg pr-2 pl-2 pt-1 pb-1  ${
               activeTab === "properties"
                 ? "bg-gray-200 font-bold"
-                : "hover:bg-gray-100"
+                : "hover:bg-gray-200"
             }`}
           >
             Properties
@@ -32,7 +33,7 @@ function RightNodePanel(props: RightNodePanelProps) {
             className={`cursor-pointer rounded-lg pr-2 pl-2 pt-1 pb-1 ${
               activeTab === "content"
                 ? "bg-gray-200 font-bold"
-                : "hover:bg-gray-100"
+                : "hover:bg-gray-200"
             }`}
           >
             Content
@@ -45,8 +46,7 @@ function RightNodePanel(props: RightNodePanelProps) {
             </div>
           ) : (
             <div>
-              <p>Here you can view the content of the node</p>
-              <div dangerouslySetInnerHTML={{ __html: data.content ?? "" }} />
+              <Content id={id} content={data.content} />
             </div>
           )}
         </div>

@@ -12,7 +12,7 @@
         "height": 45
       },
       "label": "Text",
-      "content": "Nội dung nè",
+      "content": "{}",
       "status": "pending",
       "type": "rounded-rectangle"
     },
@@ -30,7 +30,7 @@
       "position": { "x": 527.1390557961921, "y": 106.78310085988213 },
       "measured": { "width": 180, "height": 55 },
       "label": "Học React",
-      "content": "Hooks, Context, State Management",
+      "content": "{}",
       "status": "pending",
       "type": "rounded-rectangle"
     },
@@ -39,7 +39,7 @@
       "position": { "x": 829.3720895939596, "y": -83.04224785029464 },
       "measured": { "width": 170, "height": 48 },
       "label": "Dự án Demo",
-      "content": "Xây dựng app nhỏ với React + TS",
+      "content": "{}",
       "status": "done",
       "type": "rounded-rectangle"
     },
@@ -48,7 +48,7 @@
       "position": { "x": 875.6180080719317, "y": 154.47256292015862 },
       "measured": { "width": 190, "height": 60 },
       "label": "Triển khai",
-      "content": "Deploy app lên Vercel/Netlify",
+      "content": "{}",
       "status": "skip",
       "type": "rounded-rectangle"
     }
