@@ -19,8 +19,7 @@ import {
   TaskList,
 } from "@tiptap/extension-list";
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
-import { useEffect } from "react";
-import { useStore } from "@xyflow/react";
+import { Video } from "../../../utils/tiptapExtension/Video";
 
 const lowlight = createLowlight(all);
 
@@ -56,21 +55,27 @@ const extensions = [
   Image.configure({
     allowBase64: true,
   }),
+  Video,
 ];
 
 function Content({ id, content }: { id: string; content: string | undefined }) {
   const editor = useEditor({
     extensions,
-    content: content || "",
+    content: `
+     <p>This is an video:</p>
+    <video
+  controls
+  width="640"
+  height="360"
+  src="https://res.cloudinary.com/duknvzvix/video/upload/v1754321161/bandicam_2025-08-04_13-43-59-252_tunit0.mp4">
+</video>`,
   });
 
   const updateNode = useUpdateNode();
 
   const handleSave = () => {
     if (!editor) return;
-    // Lấy JSON từ editor
     const html = editor.getHTML();
-    // console.log(json);
     updateNode(id, (node) => ({
       ...node,
       data: {
@@ -78,16 +83,7 @@ function Content({ id, content }: { id: string; content: string | undefined }) {
         content: html,
       },
     }));
-    // console.log(json);
   };
-
-  const nodes = useStore((state) => state.nodes);
-
-  useEffect(() => {
-    nodes.map((n) => {
-      if (n.id === id) console.log("content: ", n.data.content);
-    });
-  }, [nodes]);
 
   return (
     <div className="w-full h-screen">
