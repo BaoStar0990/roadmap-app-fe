@@ -10,23 +10,35 @@ import {
   type Connection,
   type Edge,
   type EdgeChange,
+  type Node,
   type NodeChange,
   type NodeTypes,
+  type ReactFlowInstance,
 } from "@xyflow/react";
 
 import "@xyflow/react/dist/style.css";
 import { Allotment } from "allotment";
 import "allotment/dist/style.css";
 import { useCallback, useEffect, useState } from "react";
-import data from "../../../public/data.json";
+import { createMouse, mouseSender } from "../../socket/mouse-actions";
+import socket from "../../socket/socket";
 import { StraightEdge } from "./components/edges/Edges";
-import LeftPanel from "./components/leftPanel/LeftPanel";
+import LeftPanel from "./components/LeftPanel/LeftPanel";
 import RoundedRectangle from "./components/nodes/RoundedRectangle";
-import RightPanel from "./components/rightPanel";
-import type { Topic } from "./types/Node";
-import { convertToEdges, convertToTopics } from "./utils/ConvertData";
+import RightPanel from "./components/RightPanel/RightPanel";
+import { RoadmapService } from "./services/roadmap.service";
+import {
+  convertEdgeChangesToEdges,
+  convertNodeChangesToNodes,
+  convertToEdgeRequest,
+  convertToEdges,
+  convertToNodeRequest,
+  convertToTopics,
+} from "./utils/convert-data";
 
-function Roadmap() {
+function RoadmapCanvas({ roadmapId }: { roadmapId: string }) {
+  const [reactFlowInstance, setReactFlowInstance] =
+    useState<ReactFlowInstance | null>(null);
   const nodes = useStore((state) => state.nodes);
   const edges = useStore((state) => state.edges);
   const setNodes = useStore((state) => state.setNodes);
@@ -37,43 +49,30 @@ function Roadmap() {
     null
   );
 
-  // const dispatch = useAppDispatch();
-  // const selectedComponent = useAppSelector(
-  //   (state) => state.roadmap.editor.selectedComponent
-  // );
-  // const typeComponent = useAppSelector(
-  //   (state) => state.roadmap.editor.typeComponent
-  // );
-
-  // lấy dữ liệu từ json
-  useEffect(() => {
-    setNodes(convertToTopics(data.nodes));
-    setEdges(convertToEdges(data.edges));
-    console.log(edges)
-  }, [data]);
-
-  const handleNodeClick = (_event: React.MouseEvent, node: Topic) => {
+  const handleNodeClick = (_event: React.MouseEvent, node: Node) => {
     setSelectedId(node.id);
     setTypeComponent("TOPIC");
-    // dispatch(setSelectedComponent(node));
-    // dispatch(setTypeComponent("TOPIC"));
   };
   const handleEdgeClick = (_event: React.MouseEvent, edge: Edge) => {
     setSelectedId(edge.id);
     setTypeComponent("EDGE");
-    // dispatch(setSelectedComponent(edge));
-    // dispatch(setTypeComponent("EDGE"));
   };
   const handlePaneClick = () => {
     setSelectedId(null);
     setTypeComponent(null);
-    // dispatch(setSelectedComponent(null));
-    // dispatch(setTypeComponent(null));
   };
   // thêm trình xử lý sự kiện
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
       setNodes(applyNodeChanges(changes, nodes));
+      const nodeChanges = convertNodeChangesToNodes(changes, nodes);
+      nodeChanges.map((n) => {
+        console.log(n);
+        socket.emit("update_node", {
+          room: roadmapId,
+          node: convertToNodeRequest(n),
+        });
+      });
     },
     [nodes, setNodes]
   );
@@ -81,6 +80,13 @@ function Roadmap() {
   const onEdgesChange = useCallback(
     (changes: EdgeChange[]) => {
       setEdges(applyEdgeChanges(changes, edges));
+      const edgeChanges = convertEdgeChangesToEdges(changes, edges);
+      edgeChanges.map((n) => {
+        socket.emit("update_edge", {
+          room: roadmapId,
+          edge: convertToEdgeRequest(n),
+        });
+      });
     },
     [edges, setEdges]
   );
@@ -115,7 +121,7 @@ function Roadmap() {
     if (!nodeType) return;
     const position = { x: event.clientX - 250, y: event.clientY - 40 };
 
-    const newNode: Topic = {
+    const newNode: Node = {
       id: crypto.randomUUID(),
       position: { x: position.x, y: position.y },
       data: {
@@ -128,18 +134,76 @@ function Roadmap() {
     setNodes([...nodes, newNode]);
   };
 
-  useEffect(() => {
-    // console.log("Current nodes:", nodes);
-    // console.log("Current edges:", edges);
-  }, [nodes]);
+  // useEffect(() => {
+  //   console.log("Current nodes:", nodes);
+  //   console.log("Current edges:", edges);
+  // }, [nodes, edges]);
 
   // useEffect(() => {
   //   console.log(selectedId)
   // }, [selectedId]);
 
+  // useEffect(() => {
+  //   console.log("Selected id change");
+  // }, [selectedId]);
+
   useEffect(() => {
-    console.log("Selected id change");
-  }, [selectedId]);
+    RoadmapService.getAll()
+      .then((res) => {
+        // console.log(res?.metadata);
+        const { roadmaps } = res?.metadata || [];
+        const roadmap = roadmaps.find((r) => r.id === "roadmap-01");
+        // console.log(roadmap?.nodes);
+        setNodes(convertToTopics(roadmap?.nodes || []));
+        setEdges(convertToEdges(roadmap?.edges || []));
+      })
+      .catch((err) => console.log(err));
+  }, []);
+
+  useEffect(() => {
+    if (!roadmapId) return;
+    if (!reactFlowInstance) return;
+
+    const handleMouseMove = ({
+      x,
+      y,
+      id,
+    }: {
+      x: number;
+      y: number;
+      id: string;
+    }) => {
+      const screenPos = reactFlowInstance.flowToScreenPosition({
+        x,
+        y,
+      });
+
+      const container = document.querySelector(".react-flow") as HTMLElement;
+      if (!container) return;
+
+      const pointer = document.querySelector(
+        `svg[data-socket-id="${id}"]`
+      ) as SVGSVGElement | null;
+      if (!pointer) {
+        const pointer = createMouse(id);
+        container.appendChild(pointer);
+      }
+      if (!pointer) return;
+      // return position anh dimension so voi view port
+      const rect = container.getBoundingClientRect();
+
+      pointer.style.left = `${screenPos.x - rect.left}px`;
+      pointer.style.top = `${screenPos.y - rect.top}px`;
+    };
+    const cleanupSender = mouseSender(roadmapId, reactFlowInstance);
+    socket.on("mouse_move", handleMouseMove);
+
+    return () => {
+      cleanupSender?.();
+      socket.off("mouse_move", handleMouseMove);
+    };
+  }, [roadmapId, reactFlowInstance]);
+
   return (
     <div className="h-screen w-full">
       <Allotment defaultSizes={[40, 200]}>
@@ -170,11 +234,14 @@ function Roadmap() {
                 onNodeClick={handleNodeClick}
                 onEdgeClick={handleEdgeClick}
                 onPaneClick={handlePaneClick}
-                className="h-full w-full"
+                onInit={(instance) => {
+                  setReactFlowInstance(instance);
+                }}
+                className="h-full w-full relative"
               >
                 <Background />
                 <Controls />
-                <MiniMap nodeStrokeWidth={3} zoomable pannable />
+                <MiniMap zoomable pannable />
               </ReactFlow>
             </Allotment.Pane>
 
@@ -195,4 +262,4 @@ function Roadmap() {
   );
 }
 
-export default Roadmap;
+export default RoadmapCanvas;

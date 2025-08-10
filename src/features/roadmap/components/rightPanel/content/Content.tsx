@@ -19,7 +19,8 @@ import {
   TaskList,
 } from "@tiptap/extension-list";
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
-import { Video } from "../../../utils/tiptapExtension/Video";
+import { Video } from "../../../utils/tiptap-extensions/Video";
+import { useEffect } from "react";
 
 const lowlight = createLowlight(all);
 
@@ -61,14 +62,7 @@ const extensions = [
 function Content({ id, content }: { id: string; content: string | undefined }) {
   const editor = useEditor({
     extensions,
-    content: `
-     <p>This is an video:</p>
-    <video
-  controls
-  width="640"
-  height="360"
-  src="https://res.cloudinary.com/duknvzvix/video/upload/v1754321161/bandicam_2025-08-04_13-43-59-252_tunit0.mp4">
-</video>`,
+    content: content || "",
   });
 
   const updateNode = useUpdateNode();
@@ -84,7 +78,11 @@ function Content({ id, content }: { id: string; content: string | undefined }) {
       },
     }));
   };
-
+  useEffect(() => {
+    if (editor && content !== undefined) {
+      editor.commands.setContent(content);
+    }
+  }, [content, editor]);
   return (
     <div className="w-full h-screen">
       <button onClick={handleSave} className="px-2 py-1 bg-green-700 rounded">

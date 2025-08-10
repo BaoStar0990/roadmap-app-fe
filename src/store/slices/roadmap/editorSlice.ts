@@ -1,32 +1,38 @@
 // src/store/slices/roadmap/editorSlice.ts
-import { createSlice } from "@reduxjs/toolkit";
-import type { PayloadAction } from "@reduxjs/toolkit";
-import type { Edge } from "@xyflow/react";
-import type { Topic } from "../../../features/roadmap/types/Node";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 export interface EditorState {
-  selectedComponent: Topic | Edge | null;
-  typeComponent: "TOPIC" | "EDGE" | null;
+  pointers: string[];
 }
 
 const initialState: EditorState = {
-  selectedComponent: null,
-  typeComponent: null,
+  pointers: [],
 };
 
 const editorSlice = createSlice({
   name: "editor",
   initialState,
   reducers: {
-    setSelectedComponent(state, action: PayloadAction<Topic | Edge | null>) {
-      state.selectedComponent =
-        action.payload as typeof state.selectedComponent;
+    setPointer(state, action) {
+      state.pointers = action.payload;
     },
-    setTypeComponent(state, action: PayloadAction<"TOPIC" | "EDGE" | null>) {
-      state.typeComponent = action.payload;
+    addPointer(state, action) {
+      state.pointers = [...state.pointers, action.payload];
+    },
+    removePointerById(state, action: PayloadAction<string>) {
+      const idToRemove = action.payload;
+      state.pointers = state.pointers.filter((p) => p !== idToRemove);
+
+      const pointer = document.querySelector(
+        `svg[data-socket-id="${idToRemove}"]`
+      );
+      if (pointer) {
+        pointer.remove();
+      }
     },
   },
 });
 
-export const { setSelectedComponent, setTypeComponent } = editorSlice.actions;
+export const { addPointer, removePointerById, setPointer } =
+  editorSlice.actions;
 export default editorSlice.reducer;

@@ -1,0 +1,44 @@
+import type { EdgeMarkerType } from "@xyflow/react";
+import type { CSSProperties } from "react";
+
+export type RoadmapResponse = {
+  id: string;
+  name?: string;
+  nodes: NodeResponse[];
+  edges: EdgeResponse[];
+};
+
+export type NodeResponse = {
+  id: string;
+  content: string | undefined;
+  label: string | undefined;
+  status: string | undefined;
+  style: {
+    position: {
+      x: number | undefined;
+      y: number | undefined;
+    };
+    measured: {
+      width: number | undefined;
+      height: number | undefined;
+    };
+    type: string | undefined;
+    decoration: CSSProperties | undefined;
+  };
+};
+
+export type EdgeResponse = {
+  id: string;
+  source: string;
+  target: string;
+  style: {
+    sourceHandle: string | null | undefined;
+    targetHandle: string | null | undefined;
+    type: string | undefined;
+    animated: boolean | undefined;
+    decoration: CSSProperties | undefined;
+    markerEnd: EdgeMarkerType | undefined;
+    markerStart: EdgeMarkerType | undefined;
+    [key: string]: unknown;
+  };
+};

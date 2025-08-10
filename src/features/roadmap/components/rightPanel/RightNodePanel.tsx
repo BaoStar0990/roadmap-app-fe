@@ -1,14 +1,15 @@
 import type { XYPosition } from "@xyflow/react";
-import { useState } from "react";
-import type { NodeData } from "../../types/Node";
-import Properties from "./properties/Properties";
-import Content from "./content";
+import { useState, type CSSProperties } from "react";
+import type { NodeData } from "../../../../types/Node";
+import Properties from "./Properties/Properties";
+import Content from "./Content/Content";
 
 interface RightNodePanelProps {
   id: string;
   data: NodeData;
   position: XYPosition;
   measured?: { width?: number; height?: number };
+  style: CSSProperties | undefined;
 }
 
 function RightNodePanel(props: RightNodePanelProps) {

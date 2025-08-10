@@ -1,31 +1,30 @@
 import type { XYPosition } from "@xyflow/react";
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
-import type { NodeData } from "../../../types/Node";
+import type { NodeData } from "../../../../../types/Node";
 import BackgroundNode from "./BackgroundNode";
 import BorderNode from "./BorderNode";
 import Dimension from "./Dimension";
 import NodeColor from "./NodeColor";
+import { useEffect, type CSSProperties } from "react";
 
 interface PropertiesProps {
   id: string;
   data: NodeData;
   position: XYPosition;
   measured?: { width?: number; height?: number };
+  style: CSSProperties | undefined;
 }
 
-function Properties({ id, data, position, measured }: PropertiesProps) {
+function Properties({ id, data, position, measured, style }: PropertiesProps) {
   const updateNode = useUpdateNode();
 
   const handleSetColor = (bg: string, border: string) => {
     updateNode(id, (node) => ({
       ...node,
-      data: {
-        ...node.data,
-        styles: {
-          ...node.data.styles,
-          backgroundColor: bg,
-          borderColor: border,
-        },
+      style: {
+        ...node.style,
+        backgroundColor: bg,
+        borderColor: border,
       },
     }));
   };
@@ -33,24 +32,18 @@ function Properties({ id, data, position, measured }: PropertiesProps) {
     console.log("background-node: ", color);
     updateNode(id, (node) => ({
       ...node,
-      data: {
-        ...node.data,
-        styles: {
-          ...node.data.styles,
-          backgroundColor: color,
-        },
+      style: {
+        ...node.style,
+        backgroundColor: color,
       },
     }));
   };
   const handleSetBorderColor = (color: string) => {
     updateNode(id, (node) => ({
       ...node,
-      data: {
-        ...node.data,
-        styles: {
-          ...node.data.styles,
-          borderColor: color,
-        },
+      style: {
+        ...node.style,
+        borderColor: color,
       },
     }));
   };
@@ -73,6 +66,9 @@ function Properties({ id, data, position, measured }: PropertiesProps) {
     }));
   };
 
+  useEffect(() => {
+    
+  }, [updateNode]);
   return (
     <div className="flex flex-col gap-4">
       <div>
@@ -102,17 +98,17 @@ function Properties({ id, data, position, measured }: PropertiesProps) {
           NODE COLOR
         </div>
         <NodeColor
-          bgColor={data?.styles?.backgroundColor || "#fbbf24"}
-          borderColor={data?.styles?.borderColor || "#000000ff"}
+          bgColor={style?.backgroundColor || "#fbbf24"}
+          borderColor={style?.borderColor || "#000000"}
           onChange={handleSetColor}
         />
       </div>
       <BackgroundNode
-        color={data?.styles?.backgroundColor || "#fbbf24"}
+        color={style?.backgroundColor || "#fbbf24"}
         onChange={handleSetBgColor}
       />
       <BorderNode
-        color={data?.styles?.borderColor || "#000000ff"}
+        color={style?.borderColor || "#000000"}
         onChange={handleSetBorderColor}
       />
     </div>

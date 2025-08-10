@@ -3,23 +3,23 @@ import {
   NodeResizer,
   Position,
   useStore,
+  type Node,
   type NodeProps,
 } from "@xyflow/react";
 import { useState } from "react";
-import type { Topic } from "../../types/Node";
 import { useUpdateNode } from "../../hooks/useUpdateNode";
 
-export const RoundedRectangle = (props: NodeProps<Topic>) => {
+export const RoundedRectangle = (props: NodeProps<Node>) => {
   const { id, data, selected } = props;
 
+  const node = useStore((state) => state.nodes.find((n) => n.id === id));
   const updateNode = useUpdateNode();
 
   const [isHover, setIsHover] = useState(false);
   const [editing, setEditing] = useState(false);
 
-  const measured = useStore(
-    (state) => state.nodes.find((n) => n.id === id)?.measured
-  );
+  const measured = node?.measured;
+  const style = node?.style;
 
   const handleDoubleClick = () => {
     setEditing(true);
@@ -36,12 +36,12 @@ export const RoundedRectangle = (props: NodeProps<Topic>) => {
   return (
     <div
       style={{
-        backgroundColor: data?.styles?.backgroundColor || "#fbbf24",
-        borderColor: data?.styles?.borderColor || "#000000ff",
+        backgroundColor: style?.backgroundColor || "#fbbf24",
+        borderColor: style?.borderColor || "#000000ff",
         width: measured?.width,
         height: measured?.height,
       }}
-      className={`p-2 border-3  rounded-md bg-red text-center `}
+      className={`p-2 border-2  rounded-md  text-center .react-flow__node-customNode`}
       onDoubleClick={handleDoubleClick}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
@@ -84,13 +84,13 @@ export const RoundedRectangle = (props: NodeProps<Topic>) => {
       {editing ? (
         <input
           autoFocus
-          value={data.label}
+          value={data?.label as string}
           onChange={(e) => handleTextChange(e.target.value)}
           className="nodrag focus:outline-none"
         />
       ) : (
-        <div className="w-full h-full flex items-center justify-center">
-          {data.label}
+        <div className="w-full h-full flex items-center justify-center font-bold">
+          {data?.label as string}
         </div>
       )}
       <Handle

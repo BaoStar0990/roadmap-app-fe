@@ -130,3 +130,7 @@
     }
   }
 }
+
+.react-flow__node-rounded-rectangle {
+  background-color: transparent !important;
+}

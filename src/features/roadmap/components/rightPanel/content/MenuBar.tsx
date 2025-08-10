@@ -1,6 +1,6 @@
 import { Editor, useEditorState } from "@tiptap/react";
 import { useCallback, useState } from "react";
-import { Icons } from "../../../../../constants/icons";
+import { Icons } from "../../../../../assets/icons";
 import AddImage from "./AddImage";
 
 const highlightColors = [
@@ -103,18 +103,18 @@ function Menubar({ editor }: { editor: Editor }) {
   const [openList, setOpenList] = useState(false);
   const [addImage, setAddImage] = useState(false);
 
-  let headingIcon = Icons.Heading;
-  if (editorState.isHeading1) headingIcon = Icons.Heading1;
-  else if (editorState.isHeading2) headingIcon = Icons.Heading2;
-  else if (editorState.isHeading3) headingIcon = Icons.Heading3;
-  else if (editorState.isHeading4) headingIcon = Icons.Heading4;
-  else if (editorState.isHeading5) headingIcon = Icons.Heading5;
-  else if (editorState.isHeading6) headingIcon = Icons.Heading6;
+  let headingIcon = Icons.Editor.Heading;
+  if (editorState.isHeading1) headingIcon = Icons.Editor.Heading1;
+  else if (editorState.isHeading2) headingIcon = Icons.Editor.Heading2;
+  else if (editorState.isHeading3) headingIcon = Icons.Editor.Heading3;
+  else if (editorState.isHeading4) headingIcon = Icons.Editor.Heading4;
+  else if (editorState.isHeading5) headingIcon = Icons.Editor.Heading5;
+  else if (editorState.isHeading6) headingIcon = Icons.Editor.Heading6;
 
-  let listIcon = Icons.List;
-  if (editorState.isBulletList) listIcon = Icons.BulletList;
-  else if (editorState.isOrderedList) listIcon = Icons.OrderedList;
-  else if (editorState.isTaskList) listIcon = Icons.TaskList;
+  let listIcon = Icons.Editor.List;
+  if (editorState.isBulletList) listIcon = Icons.Editor.BulletList;
+  else if (editorState.isOrderedList) listIcon = Icons.Editor.OrderedList;
+  else if (editorState.isTaskList) listIcon = Icons.Editor.TaskList;
 
   return (
     <div className="flex flex-wrap gap-2 items-center">
@@ -123,14 +123,14 @@ function Menubar({ editor }: { editor: Editor }) {
         onClick={() => editor.chain().focus().undo().run()}
         disabled={!editorState.canUndo}
       >
-        {Icons.Undo}
+        {Icons.Editor.Undo}
       </button>
       <button
         className="tiptap-button"
         onClick={() => editor.chain().focus().redo().run()}
         disabled={!editorState.canRedo}
       >
-        {Icons.Redo}
+        {Icons.Editor.Redo}
       </button>
       <div className="tiptap-separator"></div>
       <div className="relative inline-block">
@@ -139,7 +139,7 @@ function Menubar({ editor }: { editor: Editor }) {
           onClick={() => setOpenHeading(!openHeading)}
         >
           <div>{headingIcon}</div>
-          <div className="w-1/4 ">{Icons.Dropdown}</div>
+          <div className="w-1/4 ">{Icons.Editor.Dropdown}</div>
         </div>
         {openHeading && (
           <div
@@ -156,7 +156,7 @@ function Menubar({ editor }: { editor: Editor }) {
                 editor.chain().focus().toggleHeading({ level: 1 }).run()
               }
             >
-              {Icons.Heading1}
+              {Icons.Editor.Heading1}
               <span>Heading{"\u00A0"}1</span>
             </div>
 
@@ -170,7 +170,7 @@ function Menubar({ editor }: { editor: Editor }) {
                 editor.chain().focus().toggleHeading({ level: 2 }).run()
               }
             >
-              {Icons.Heading2}
+              {Icons.Editor.Heading2}
               <span>Heading{"\u00A0"}2</span>
             </div>
 
@@ -183,7 +183,7 @@ function Menubar({ editor }: { editor: Editor }) {
                 editor.chain().focus().toggleHeading({ level: 3 }).run()
               }
             >
-              {Icons.Heading3}
+              {Icons.Editor.Heading3}
               <span>Heading{"\u00A0"}3</span>
             </div>
 
@@ -196,7 +196,7 @@ function Menubar({ editor }: { editor: Editor }) {
                 editor.chain().focus().toggleHeading({ level: 4 }).run()
               }
             >
-              {Icons.Heading4}
+              {Icons.Editor.Heading4}
               <span>Heading{"\u00A0"}4</span>
             </div>
             <div
@@ -208,7 +208,7 @@ function Menubar({ editor }: { editor: Editor }) {
                 editor.chain().focus().toggleHeading({ level: 5 }).run()
               }
             >
-              {Icons.Heading5}
+              {Icons.Editor.Heading5}
               <span>Heading{"\u00A0"}5</span>
             </div>
             <div
@@ -220,7 +220,7 @@ function Menubar({ editor }: { editor: Editor }) {
                 editor.chain().focus().toggleHeading({ level: 6 }).run()
               }
             >
-              {Icons.Heading6}
+              {Icons.Editor.Heading6}
               <span>Heading{"\u00A0"}6</span>
             </div>
           </div>
@@ -242,7 +242,7 @@ function Menubar({ editor }: { editor: Editor }) {
           onClick={() => setOpenList(!openList)}
         >
           <div>{listIcon}</div>
-          <div className="w-1/4">{Icons.Dropdown}</div>
+          <div className="w-1/4">{Icons.Editor.Dropdown}</div>
         </div>
         {openList && (
           <div
@@ -256,7 +256,7 @@ function Menubar({ editor }: { editor: Editor }) {
              }`}
               onClick={() => editor.chain().focus().toggleBulletList().run()}
             >
-              {Icons.BulletList}
+              {Icons.Editor.BulletList}
               <span>Bullet{"\u00A0"}List</span>
             </div>
             <div
@@ -266,7 +266,7 @@ function Menubar({ editor }: { editor: Editor }) {
              }`}
               onClick={() => editor.chain().focus().toggleOrderedList().run()}
             >
-              {Icons.OrderedList}
+              {Icons.Editor.OrderedList}
               <span>Ordered{"\u00A0"}List</span>
             </div>
             <div
@@ -276,7 +276,7 @@ function Menubar({ editor }: { editor: Editor }) {
              }`}
               onClick={() => editor.chain().focus().toggleTaskList().run()}
             >
-              {Icons.TaskList}
+              {Icons.Editor.TaskList}
               <span>Task{"\u00A0"}List</span>
             </div>
           </div>
@@ -297,7 +297,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
       >
-        {Icons.Blockquote}
+        {Icons.Editor.Blockquote}
       </button>
       <button
         className={`tiptap-button ${
@@ -305,7 +305,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().toggleCodeBlock().run()}
       >
-        {Icons.CodeBlock}
+        {Icons.Editor.CodeBlock}
       </button>
       <div className="tiptap-separator"></div>
       <button
@@ -314,7 +314,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().toggleBold().run()}
       >
-        {Icons.Bold}
+        {Icons.Editor.Bold}
       </button>
       <button
         className={`tiptap-button ${
@@ -322,7 +322,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().toggleItalic().run()}
       >
-        {Icons.Italic}
+        {Icons.Editor.Italic}
       </button>
       <button
         className={`tiptap-button ${
@@ -330,7 +330,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().toggleStrike().run()}
       >
-        {Icons.Strike}
+        {Icons.Editor.Strike}
       </button>
       <button
         className={`tiptap-button ${
@@ -338,7 +338,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().toggleCode().run()}
       >
-        {Icons.Code}
+        {Icons.Editor.Code}
       </button>
       <button
         className={`tiptap-button ${
@@ -346,7 +346,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().toggleUnderline().run()}
       >
-        {Icons.Underline}
+        {Icons.Editor.Underline}
       </button>
       <div className="relative inline-block">
         <button
@@ -358,7 +358,7 @@ function Menubar({ editor }: { editor: Editor }) {
             console.log("highlight");
           }}
         >
-          {Icons.Highlight}
+          {Icons.Editor.Highlight}
         </button>
         {openHighlight && (
           <div
@@ -391,7 +391,7 @@ function Menubar({ editor }: { editor: Editor }) {
                   setOpenHighlight(false);
                 }}
               >
-                {Icons.Remove}
+                {Icons.Editor.Remove}
               </button>
             </div>
           </div>
@@ -410,7 +410,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={setLink}
       >
-        {Icons.Link}
+        {Icons.Editor.Link}
       </button>
       <div className="tiptap-separator"></div>
       <button
@@ -419,7 +419,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().toggleSuperscript().run()}
       >
-        {Icons.Superscript}
+        {Icons.Editor.Superscript}
       </button>
       <button
         className={`tiptap-button ${
@@ -427,7 +427,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().toggleSubscript().run()}
       >
-        {Icons.Subscript}
+        {Icons.Editor.Subscript}
       </button>
       <div className="tiptap-separator"></div>
       <button
@@ -436,7 +436,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().setTextAlign("left").run()}
       >
-        {Icons.AlignLeft}
+        {Icons.Editor.AlignLeft}
       </button>
       <button
         className={`tiptap-button ${
@@ -444,7 +444,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().setTextAlign("center").run()}
       >
-        {Icons.AlignCenter}
+        {Icons.Editor.AlignCenter}
       </button>
       <button
         className={`tiptap-button ${
@@ -452,7 +452,7 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().setTextAlign("right").run()}
       >
-        {Icons.AlignRight}
+        {Icons.Editor.AlignRight}
       </button>
       <button
         className={`tiptap-button ${
@@ -460,14 +460,14 @@ function Menubar({ editor }: { editor: Editor }) {
         }`}
         onClick={() => editor.chain().focus().setTextAlign("justify").run()}
       >
-        {Icons.AlignJustify}
+        {Icons.Editor.AlignJustify}
       </button>
       <div className="tiptap-separator"></div>
       <div
         className="tiptap-button flex items-center justify-between"
         onClick={() => setAddImage(!addImage)}
       >
-        <div>{Icons.AddImage}</div>
+        <div>{Icons.Editor.AddImage}</div>
         <span className="pr-2">Add</span>
       </div>
       {addImage && <AddImage editor={editor} />}

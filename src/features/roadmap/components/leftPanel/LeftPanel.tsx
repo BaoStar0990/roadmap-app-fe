@@ -1,5 +1,13 @@
+import { useStore } from "@xyflow/react";
 import { useState, type JSX } from "react";
-import { Icons } from "../../../../constants/icons";
+import { Icons } from "../../../../assets/icons";
+import { RoadmapService } from "../../services/roadmap.service";
+import {
+  convertToEdgeRequest,
+  convertToEdges,
+  convertToNodeRequest,
+  convertToTopics,
+} from "../../utils/convert-data";
 
 interface LeftPanelProps {
   selectedEdgeType: string;
@@ -20,7 +28,7 @@ const itemGroups: ItemGroup[] = [
       {
         type: "rounded-rectangle",
         label: "Rounded Rectangle",
-        img: Icons.RoundedRectangle,
+        img: Icons.Shapes.RoundedRectangle,
       },
     ],
   },
@@ -30,7 +38,7 @@ const itemGroups: ItemGroup[] = [
       {
         type: "rounded-rectangle",
         label: "Rounded Rectangle",
-        img: Icons.RoundedRectangle,
+        img: Icons.Shapes.RoundedRectangle,
       },
     ],
   },
@@ -38,11 +46,33 @@ const itemGroups: ItemGroup[] = [
 
 function LeftPanel({ selectedEdgeType, setSelectedEdgeType }: LeftPanelProps) {
   const [openGroup, setOpenGroup] = useState<string[] | null>(["Chung"]);
+  const nodes = useStore((state) => state.nodes);
+  const edges = useStore((state) => state.edges);
+  const setNodes = useStore((state) => state.setNodes);
+  const setEdges = useStore((state) => state.setEdges);
 
   const onDragStart = (event: React.DragEvent, nodeType: string) => {
     // Gán dữ liệu vào đối tượng drag
     event.dataTransfer.setData("application/reactflow", nodeType);
     event.dataTransfer.effectAllowed = "move";
+  };
+
+  const updateRoadmap = async () => {
+    const nodeReqs = nodes.map((n) => convertToNodeRequest(n));
+    const edgeRess = edges.map((e) => convertToEdgeRequest(e));
+    RoadmapService.updateRoadmap("roadmap-01", {
+      id: "roadmap-01",
+      nodes: nodeReqs,
+      edges: edgeRess,
+    })
+      .then((res) => {
+        console.log(res);
+        setNodes(convertToTopics(res.metadata.nodes));
+        setEdges(convertToEdges(res.metadata.edges));
+      })
+      .catch((err) => {
+        console.log(err);
+      });
   };
 
   return (
@@ -90,6 +120,7 @@ function LeftPanel({ selectedEdgeType, setSelectedEdgeType }: LeftPanelProps) {
         <option value="bezier-edge">Bezier Edge</option>
         <option value="straingt-edge">Straight Edge</option>
       </select>
+      <button onClick={updateRoadmap}>Update Roadmap</button>
     </div>
   );
 }

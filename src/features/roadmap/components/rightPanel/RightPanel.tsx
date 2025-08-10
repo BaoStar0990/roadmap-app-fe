@@ -30,11 +30,10 @@ function RightPanel(props: RightPanelProps) {
           data={selectedNode.data}
           position={selectedNode.position}
           measured={selectedNode.measured}
+          style={selectedNode.style}
         />
       ) : props.type === "EDGE" ? (
-        <RightEdgePanel
-          edge={selectedEdge}
-        />
+        <RightEdgePanel edge={selectedEdge} />
       ) : null}
     </div>
   );
