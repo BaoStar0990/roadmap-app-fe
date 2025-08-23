@@ -1,20 +1,24 @@
 import { useStore } from "@xyflow/react";
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
-import RoadmapCanvas from "../features/roadmap/RoadmapCanvas";
+import RoadmapCanvas from "../features/roadmap/RoadmapEditor";
 import {
   convertToEdge,
   convertToTopic,
 } from "../features/roadmap/utils/convert-data";
 import { createMouse } from "../socket/mouse-actions";
 import socket from "../socket/socket";
-import { useAppDispatch } from "../store/hooks";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
 import {
   addPointer,
   removePointerById,
   setPointer,
 } from "../store/slices/roadmap/editorSlice";
 import type { EdgeResponse, NodeResponse } from "../types/dto/Roadmap.dto";
+import { Allotment } from "allotment";
+import RightPanel from "../features/roadmap/components/RightPanel/RightPanel";
+import EditorHeader from "../components/Header/EditorHeader";
+import EditorToolbar from "../features/roadmap/components/EditorToolbar/EditorToolbar";
 
 function EditorRoadmapPage() {
   const { id } = useParams();
@@ -22,7 +26,11 @@ function EditorRoadmapPage() {
   const nodes = useStore((state) => state.nodes);
   const setEdges = useStore((state) => state.setEdges);
   const edges = useStore((state) => state.edges);
+
   const dispatch = useAppDispatch();
+  const selectedId = useAppSelector(
+    (state) => state.roadmap.editor.selectedComponent.id
+  );
 
   useEffect(() => {
     if (!id) return;
@@ -94,7 +102,28 @@ function EditorRoadmapPage() {
       socket.off("room_sockets", handleRoomSockets);
     };
   }, [id]);
-  return <RoadmapCanvas roadmapId={id || ""} />;
+  return (
+    <div className="h-screen w-full flex flex-col">
+      <EditorHeader />
+      <Allotment
+        key={selectedId ? "withRight" : "noRight"}
+        defaultSizes={selectedId ? [200, 50] : [200]}
+      >
+        {/* MIDDLE PANE */}
+        <Allotment.Pane className="h-full w-full relative">
+          <RoadmapCanvas roadmapId={id || ""} />
+          <EditorToolbar />
+        </Allotment.Pane>
+
+        {/* RIGHT PANEL */}
+        {selectedId && (
+          <Allotment.Pane>
+            <RightPanel key={selectedId} />
+          </Allotment.Pane>
+        )}
+      </Allotment>
+    </div>
+  );
 }
 
 export default EditorRoadmapPage;

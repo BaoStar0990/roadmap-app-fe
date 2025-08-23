@@ -16,7 +16,7 @@ function ColorPicker({ color, onChange }: ColorPickerProps) {
         className="w-8 h-6 p-0 rounded-sm"
       />
       <img
-        src="images/eyedropper.png"
+        src="/images/eyedropper.png"
         alt="Eyedropper"
         className="w-5 h-5 cursor-pointer"
         onClick={() => inputRef.current?.click()}
