@@ -21,6 +21,7 @@ import {
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
 import { Video } from "../../../utils/tiptap-extensions/Video";
 import { useEffect } from "react";
+import { IoCloseSharp } from "react-icons/io5";
 
 const lowlight = createLowlight(all);
 
@@ -59,10 +60,21 @@ const extensions = [
   Video,
 ];
 
-function Content({ id, content }: { id: string; content: string | undefined }) {
+function Content({
+  id,
+  content,
+  setOpenContent,
+  type,
+}: {
+  id: string;
+  content: string | undefined;
+  setOpenContent: (openContent: boolean) => void;
+  type: "edit" | "view";
+}) {
   const editor = useEditor({
     extensions,
     content: content || "",
+    editable: type === "edit" ? true : false,
   });
 
   const updateNode = useUpdateNode();
@@ -84,16 +96,30 @@ function Content({ id, content }: { id: string; content: string | undefined }) {
     }
   }, [content, editor]);
   return (
-    <div className="w-full h-screen">
-      <button onClick={handleSave} className="px-2 py-1 bg-green-700 rounded">
+    <div className="w-full h-full bg-white p-8 rounded-lg shadow-lg flex flex-col gap-2">
+      <div className="flex flex-row justify-between items-start">
+        <div>
+          <div className="text-2xl font-medium">Content</div>
+          <p className="text-[#979797] text-sm">
+            Modify the content of this node just like editing text in a
+            document.
+          </p>
+        </div>
+
+        <IoCloseSharp
+          className="p-2 w-[40px] h-[40px] rounded-lg cursor:pointer hover:bg-gray-200"
+          onClick={() => setOpenContent(false)}
+        />
+      </div>
+      {/* <button onClick={handleSave} className="px-2 py-1 bg-green-700 rounded">
         💾 Save
-      </button>
-      <MenuBar editor={editor} />
+      </button> */}
+      {type === "edit" && <MenuBar editor={editor} />}
       <div
         className="h-full max-h-[540px] overflow-y-auto mt-2 mb-2 border-2
        border-gray-300 rounded-sm p-2"
       >
-        <EditorContent editor={editor} className="tiptap-content" />
+        <EditorContent editor={editor} className="tiptap-content p-3" />
       </div>
     </div>
   );

@@ -1,11 +1,11 @@
 import type { XYPosition } from "@xyflow/react";
-import { useUpdateNode } from "../../../hooks/useUpdateNode";
+import { useEffect, type CSSProperties } from "react";
 import type { NodeData } from "../../../../../types/Node";
+import { useUpdateNode } from "../../../hooks/useUpdateNode";
 import BackgroundNode from "./BackgroundNode";
 import BorderNode from "./BorderNode";
 import Dimension from "./Dimension";
 import NodeColor from "./NodeColor";
-import { useEffect, type CSSProperties } from "react";
 
 interface PropertiesProps {
   id: string;
@@ -66,9 +66,7 @@ function Properties({ id, data, position, measured, style }: PropertiesProps) {
     }));
   };
 
-  useEffect(() => {
-    
-  }, [updateNode]);
+  useEffect(() => {}, [updateNode]);
   return (
     <div className="flex flex-col gap-4">
       <div>
