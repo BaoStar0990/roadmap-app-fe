@@ -3,10 +3,18 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 export interface EditorState {
   pointers: string[];
+  selectedComponent: {
+    id: string | null;
+    type: "NODE" | "EDGE" | null;
+  };
 }
 
 const initialState: EditorState = {
   pointers: [],
+  selectedComponent: {
+    id: null,
+    type: null,
+  },
 };
 
 const editorSlice = createSlice({
@@ -30,9 +38,17 @@ const editorSlice = createSlice({
         pointer.remove();
       }
     },
+    setSelectedComponent(state, action) {
+      state.selectedComponent.id = action.payload?.id;
+      state.selectedComponent.type = action.payload?.type;
+    },
   },
 });
 
-export const { addPointer, removePointerById, setPointer } =
-  editorSlice.actions;
+export const {
+  addPointer,
+  removePointerById,
+  setPointer,
+  setSelectedComponent,
+} = editorSlice.actions;
 export default editorSlice.reducer;

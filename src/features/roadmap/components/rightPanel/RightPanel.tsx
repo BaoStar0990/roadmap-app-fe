@@ -2,18 +2,21 @@ import { useStore } from "@xyflow/react";
 import RightNodePanel from "./RightNodePanel";
 import { useEffect } from "react";
 import RightEdgePanel from "./RightEdgePanel";
+import { useAppSelector } from "../../../../store/hooks";
 
-interface RightPanelProps {
-  type: "TOPIC" | "EDGE" | null;
-  componentId: string | null;
-}
-function RightPanel(props: RightPanelProps) {
+function RightPanel() {
+  const componentId = useAppSelector(
+    (state) => state.roadmap.editor.selectedComponent.id
+  );
+  const componentType = useAppSelector(
+    (state) => state.roadmap.editor.selectedComponent.type
+  );
   const selectedNode = useStore((state) =>
-    state.nodes.find((n) => n.id === props.componentId)
+    state.nodes.find((n) => n.id === componentId)
   );
 
   const selectedEdge = useStore((state) =>
-    state.edges.find((n) => n.id === props.componentId)
+    state.edges.find((n) => n.id === componentId)
   );
 
   useEffect(() => {
@@ -24,7 +27,7 @@ function RightPanel(props: RightPanelProps) {
   }, [selectedEdge]);
   return (
     <div>
-      {props.type === "TOPIC" && selectedNode ? (
+      {componentType === "NODE" && selectedNode ? (
         <RightNodePanel
           id={selectedNode.id}
           data={selectedNode.data}
@@ -32,7 +35,7 @@ function RightPanel(props: RightPanelProps) {
           measured={selectedNode.measured}
           style={selectedNode.style}
         />
-      ) : props.type === "EDGE" ? (
+      ) : componentType === "EDGE" ? (
         <RightEdgePanel edge={selectedEdge} />
       ) : null}
     </div>

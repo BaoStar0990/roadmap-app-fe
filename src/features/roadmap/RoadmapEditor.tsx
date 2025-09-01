@@ -17,15 +17,14 @@ import {
 } from "@xyflow/react";
 
 import "@xyflow/react/dist/style.css";
-import { Allotment } from "allotment";
 import "allotment/dist/style.css";
 import { useCallback, useEffect, useState } from "react";
 import { createMouse, mouseSender } from "../../socket/mouse-actions";
 import socket from "../../socket/socket";
+import { useAppDispatch } from "../../store/hooks";
+import { setSelectedComponent } from "../../store/slices/roadmap/editorSlice";
 import { StraightEdge } from "./components/edges/Edges";
-import LeftPanel from "./components/LeftPanel/LeftPanel";
 import RoundedRectangle from "./components/nodes/RoundedRectangle";
-import RightPanel from "./components/RightPanel/RightPanel";
 import { RoadmapService } from "./services/roadmap.service";
 import {
   convertEdgeChangesToEdges,
@@ -36,31 +35,26 @@ import {
   convertToTopics,
 } from "./utils/convert-data";
 
-function RoadmapCanvas({ roadmapId }: { roadmapId: string }) {
+function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
   const [reactFlowInstance, setReactFlowInstance] =
     useState<ReactFlowInstance | null>(null);
   const nodes = useStore((state) => state.nodes);
   const edges = useStore((state) => state.edges);
   const setNodes = useStore((state) => state.setNodes);
   const setEdges = useStore((state) => state.setEdges);
-  const [selectedEdgeType, setSelectedEdgeType] = useState("default");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [typeComponent, setTypeComponent] = useState<"TOPIC" | "EDGE" | null>(
-    null
-  );
+
+  const dispatch = useAppDispatch();
 
   const handleNodeClick = (_event: React.MouseEvent, node: Node) => {
-    setSelectedId(node.id);
-    setTypeComponent("TOPIC");
+    dispatch(setSelectedComponent({ id: node.id, type: "NODE" }));
   };
   const handleEdgeClick = (_event: React.MouseEvent, edge: Edge) => {
-    setSelectedId(edge.id);
-    setTypeComponent("EDGE");
+    dispatch(setSelectedComponent({ id: edge.id, type: "EDGE" }));
   };
   const handlePaneClick = () => {
-    setSelectedId(null);
-    setTypeComponent(null);
+    dispatch(setSelectedComponent({ id: null, type: null }));
   };
+
   // thêm trình xử lý sự kiện
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
@@ -93,11 +87,9 @@ function RoadmapCanvas({ roadmapId }: { roadmapId: string }) {
 
   const onConnect = useCallback(
     (params: Connection) => {
-      setEdges(
-        addEdge({ ...params, animated: false, type: selectedEdgeType }, edges)
-      );
+      setEdges(addEdge({ ...params, animated: false }, edges));
     },
-    [edges, selectedEdgeType, setEdges]
+    [edges, setEdges]
   );
 
   // định nghĩa các loại custom node, edge
@@ -152,7 +144,7 @@ function RoadmapCanvas({ roadmapId }: { roadmapId: string }) {
       .then((res) => {
         // console.log(res?.metadata);
         const { roadmaps } = res?.metadata || [];
-        const roadmap = roadmaps.find((r) => r.id === "roadmap-01");
+        const roadmap = roadmaps.find((r) => r.id === roadmapId);
         // console.log(roadmap?.nodes);
         setNodes(convertToTopics(roadmap?.nodes || []));
         setEdges(convertToEdges(roadmap?.edges || []));
@@ -205,61 +197,29 @@ function RoadmapCanvas({ roadmapId }: { roadmapId: string }) {
   }, [roadmapId, reactFlowInstance]);
 
   return (
-    <div className="h-screen w-full">
-      <Allotment defaultSizes={[40, 200]}>
-        {/* LEFT PANE */}
-        <Allotment.Pane>
-          <LeftPanel
-            selectedEdgeType={selectedEdgeType}
-            setSelectedEdgeType={setSelectedEdgeType}
-          />
-        </Allotment.Pane>
-        <Allotment.Pane>
-          <Allotment
-            key={selectedId ? "withRight" : "noRight"}
-            defaultSizes={selectedId ? [125, 75] : [200]}
-          >
-            {/* MIDDLE PANE */}
-            <Allotment.Pane className="h-full w-full">
-              <ReactFlow
-                nodes={nodes}
-                edges={edges}
-                nodeTypes={nodeTypes}
-                edgeTypes={edgeTypes}
-                onNodesChange={onNodesChange}
-                onEdgesChange={onEdgesChange}
-                onConnect={onConnect}
-                onDragOver={onDragOver}
-                onDrop={onDrop}
-                onNodeClick={handleNodeClick}
-                onEdgeClick={handleEdgeClick}
-                onPaneClick={handlePaneClick}
-                onInit={(instance) => {
-                  setReactFlowInstance(instance);
-                }}
-                className="h-full w-full relative"
-              >
-                <Background />
-                <Controls />
-                <MiniMap zoomable pannable />
-              </ReactFlow>
-            </Allotment.Pane>
-
-            {/* RIGHT PANEL */}
-            {selectedId && (
-              <Allotment.Pane>
-                <RightPanel
-                  key={selectedId}
-                  componentId={selectedId}
-                  type={typeComponent}
-                />
-              </Allotment.Pane>
-            )}
-          </Allotment>
-        </Allotment.Pane>
-      </Allotment>
-    </div>
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      nodeTypes={nodeTypes}
+      edgeTypes={edgeTypes}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      onConnect={onConnect}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+      onNodeClick={handleNodeClick}
+      onEdgeClick={handleEdgeClick}
+      onPaneClick={handlePaneClick}
+      onInit={(instance) => {
+        setReactFlowInstance(instance);
+      }}
+      fitView
+    >
+      <Background />
+      <Controls />
+      <MiniMap zoomable pannable />
+    </ReactFlow>
   );
 }
 
-export default RoadmapCanvas;
+export default RoadmapEditor;
