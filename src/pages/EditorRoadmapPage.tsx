@@ -14,7 +14,7 @@ import {
   removePointerById,
   setPointer,
 } from "../store/slices/roadmap/editorSlice";
-import type { EdgeResponse, NodeResponse } from "../types/dto/Roadmap.dto";
+import type { EdgeResponse, NodeResponse } from "../types/dto/roadmap.dto";
 import { Allotment } from "allotment";
 import RightPanel from "../features/roadmap/components/RightPanel/RightPanel";
 import EditorHeader from "../components/Header/EditorHeader";

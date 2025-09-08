@@ -10,10 +10,11 @@ function Footer() {
   return (
     <div className="text-white pl-10 pr-10 pt-5">
       <div
-        className="grid lg:grid-cols-[0.5fr_1fr_1fr_1fr_2fr] 
-        sm:grid-cols-2 md:grid-cols-4 gap-2
-        justify-items-center rounded-[32px] 
-      bg-[#212A2B] pl-[40px] pr-[40px] pt-[80px] pb-[80px]"
+        className="grid  grid-cols-2 sm:grid-cols-2 md:grid-cols-4
+        lg:grid-cols-[0.5fr_1fr_1fr_1fr_2fr]
+        justify-items-center rounded-[32px]  gap-3
+        bg-[#212A2B] lg:px-[40px] lg:py-[80px] md:px-[20px] lg:py-[40px] 
+        sm:px-[10px] sm:py-[20px] px-[10px] py-[20px]"
       >
         <div>
           <img
@@ -71,7 +72,7 @@ function Footer() {
             </Link>
           </div>
         </div>
-        <div className="sm:col-span-2 md:col-span-4 lg:col-span-1">
+        <div className="col-span-2 sm:col-span-2 md:col-span-4 lg:col-span-1 ">
           <p className="font-bold text-white text-[18px] mb-3">
             Memap News Weekly
           </p>
@@ -82,9 +83,9 @@ function Footer() {
           <div className="w-full flex gap-0">
             <input
               placeholder="Your email"
-              className="flex-1 bg-white text-black pl-[24px] pr-[24px] pt-[15px] pb-[15px] rounded-l-[15px]"
+              className="flex-1 bg-white text-black lg:px-[24px] lg:py-[15px] rounded-l-[15px]"
             ></input>
-            <button className="pl-[24px] pr-[24px] pt-[15px] pb-[15px] bg-[#5818D8] text-white rounded-r-[15px]">
+            <button className="px-[24px]  py-[15px] bg-[#5818D8] text-white rounded-r-[15px]">
               Subcribe
             </button>
           </div>
