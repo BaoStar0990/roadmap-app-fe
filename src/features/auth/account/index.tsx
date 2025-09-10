@@ -54,9 +54,7 @@ function Account() {
       // Gọi API logout
       await authenticateService.logout();
       // Xoá token khỏi localStorage
-      localStorage.removeItem(StorageKeys.ACCESS_TOKEN);
       localStorage.removeItem(StorageKeys.PROFILE);
-      localStorage.removeItem(StorageKeys.USER_ROLES);
       // Chuyển hướng về trang home
       navigate("/");
     } catch (error) {

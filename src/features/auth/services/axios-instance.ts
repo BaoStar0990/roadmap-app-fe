@@ -1,6 +1,5 @@
 import axios from "axios";
 import { API_PROFILE_CONFIG } from "../../../constants/api-config";
-import { StorageKeys } from "../../../constants/storage-key";
 
 const axiosInstance = axios.create({
   baseURL: API_PROFILE_CONFIG.BASE_URL,
@@ -13,10 +12,7 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use(
   function (config) {
     // Do something before request is sent
-    const accessToken = localStorage.getItem(StorageKeys.ACCESS_TOKEN);
-    if (accessToken && config.headers) {
-      config.headers["Authorization"] = `Bearer ${accessToken}`;
-    }
+
     return config;
   },
   function (error) {
@@ -50,21 +46,10 @@ axiosInstance.interceptors.response.use(
       console.log("Response: ", error.response.data);
       if (error.response.data?.code === 2003) {
         console.log("refresh token");
-        const token = error.response.data?.result?.accessToken;
-        if (token) {
-          localStorage.setItem(StorageKeys.ACCESS_TOKEN, token);
-
-          // Cập nhật token mới vào headers mặc định
-          axiosInstance.defaults.headers.common[
-            "Authorization"
-          ] = `Bearer ${token}`;
-
-          // Thêm token mới vào request gốc
-          originalRequest.headers["Authorization"] = `Bearer ${token}`;
-
-          // Retry request gốc với token mới
-          return axiosInstance(originalRequest);
-        }
+        // Retry request gốc với token mới
+        return axiosInstance(originalRequest);
+      } else if (error.response.data?.code === 2004) {
+        window.location.href = "/login";
       }
     }
     return Promise.reject(error);

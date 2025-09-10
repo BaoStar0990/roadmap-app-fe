@@ -3,7 +3,10 @@ import {
   createSlice,
   type PayloadAction,
 } from "@reduxjs/toolkit";
-import type { UserResponse } from "../../../types/dto/user.dto";
+import type {
+  RegisterRequest,
+  UserResponse,
+} from "../../../types/dto/user.dto";
 import { authenticateService } from "../../../features/auth/services/authenticate.service";
 import { toast } from "react-toastify";
 import { StorageKeys } from "../../../constants/storage-key";
@@ -11,15 +14,11 @@ import { userService } from "../../../features/auth/services/user.service";
 
 interface UserState {
   user: UserResponse | null;
-  roles: string[];
   loading: boolean;
-  accessToken: string | null;
 }
 const initialState: UserState = {
   user: null,
-  roles: [],
   loading: false,
-  accessToken: localStorage.getItem(StorageKeys.ACCESS_TOKEN) || null,
 };
 
 export const login = createAsyncThunk(
@@ -37,6 +36,24 @@ export const login = createAsyncThunk(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.log("Login failed:", error);
+      return rejectWithValue({
+        code: error?.response.data?.code,
+        message: error?.response.data?.message,
+      });
+    }
+  }
+);
+
+export const register = createAsyncThunk(
+  "user/register",
+  async (params: RegisterRequest, { rejectWithValue }) => {
+    try {
+      const response = await userService.register(params);
+
+      return response.result;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      console.log("Register failed: ", error);
       return rejectWithValue({
         code: error?.response.data?.code,
         message: error?.response.data?.message,
@@ -69,23 +86,13 @@ const userSlice = createSlice({
     setUser(state, action: PayloadAction<UserResponse>) {
       state.user = action.payload;
     },
-    setRoles(state, action: PayloadAction<string[]>) {
-      state.roles = action.payload;
-    },
   },
   extraReducers: (builder) => {
     builder
       .addCase(login.pending, (state) => {
         state.loading = true;
       })
-      .addCase(login.fulfilled, (state, action) => {
-        if (action.payload?.accessToken) {
-          state.accessToken = action.payload?.accessToken;
-          localStorage.setItem(
-            StorageKeys.ACCESS_TOKEN,
-            action.payload?.accessToken
-          );
-        }
+      .addCase(login.fulfilled, (state) => {
         state.loading = false;
       })
       .addCase(login.rejected, (state, action) => {
@@ -94,6 +101,19 @@ const userSlice = createSlice({
           | { code?: string; message?: string }
           | undefined;
         toast.error(errorPayload?.message || "Có lỗi xảy ra khi đăng nhập");
+      })
+      .addCase(register.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(register.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(register.rejected, (state, action) => {
+        state.loading = false;
+        const errorPayload = action.payload as
+          | { code?: string; message?: string }
+          | undefined;
+        toast.error(errorPayload?.message || "Có lỗi xảy ra khi đăng ký");
       })
       .addCase(getprofile.pending, (state) => {
         state.loading = true;
@@ -116,5 +136,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { setUser, setRoles } = userSlice.actions;
+export const { setUser } = userSlice.actions;
 export default userSlice.reducer;
