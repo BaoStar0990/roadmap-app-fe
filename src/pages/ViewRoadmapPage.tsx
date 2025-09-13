@@ -8,6 +8,7 @@ import { RiDeleteBin6Line } from "react-icons/ri";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../components/Button/Button";
 import RoadmapViewer from "../features/roadmap/RoadmapViewer";
+import ActionDropdown from "../components/ActionDropdown/ActionDropdown";
 
 function ViewRoadmapPage() {
   const [openAction, setOpenAction] = useState(false);
@@ -17,7 +18,24 @@ function ViewRoadmapPage() {
   const handleEditRoadmap = () => {
     navigate(`/roadmap/edt/${id}`);
   };
-
+  // ds các action trong dropdown
+  const dropdownItems = [
+    {
+      icon: <FaRegEdit className="w-[14px] h-[14px]" />,
+      label: "Edit",
+      onClick: handleEditRoadmap,
+    },
+    {
+      icon: <IoLockClosedOutline className="w-[14px] h-[14px]" />,
+      label: "Sharing",
+      onClick: () => console.log("Sharing clicked"),
+    },
+    {
+      icon: <RiDeleteBin6Line className="w-[14px] h-[14px]" />,
+      label: "Delete",
+      onClick: () => console.log("Delete clicked"),
+    },
+  ];
   return (
     <div className="bg-white ">
       {openAction && (
@@ -53,35 +71,8 @@ function ViewRoadmapPage() {
                   onClick={() => setOpenAction(true)}
                   border={true}
                 />
-                {openAction && (
-                  <div
-                    className="absolute z-200 bottom-x translate-y-1 flex flex-col justify-start
-                    right-0 w-[150px] bg-[#090B0C] p-2 rounded-[8px] shadow-sm"
-                  >
-                    <div
-                      className="text-white flex flex-row items-center justify-start gap-2
-                       p-2  cursor-pointer hover:bg-[#2c353a]"
-                      onClick={handleEditRoadmap}
-                    >
-                      <FaRegEdit className="w-[14px] h-[14px]" /> Edit
-                    </div>
-                    <div
-                      className="text-white flex flex-row items-center justify-start gap-2 
-                      p-2 cursor-pointer hover:bg-[#2c353a]"
-                      onClick={handleEditRoadmap}
-                    >
-                      <IoLockClosedOutline className="w-[14px] h-[14px]" />
-                      Sharing
-                    </div>
-                    <div
-                      className="text-white flex flex-row items-center justify-start gap-2 
-                      p-2 cursor-pointer hover:bg-[#2c353a]"
-                      onClick={handleEditRoadmap}
-                    >
-                      <RiDeleteBin6Line className="w-[14px] h-[14px]" /> Delete
-                    </div>
-                  </div>
-                )}
+                {/* dropdown */}
+                <ActionDropdown isOpen={openAction} items={dropdownItems} />
               </div>
             </div>
           </div>

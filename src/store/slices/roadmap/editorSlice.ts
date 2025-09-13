@@ -1,4 +1,3 @@
-// src/store/slices/roadmap/editorSlice.ts
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 export interface EditorState {

@@ -1,9 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
 import roadmapReducer from "./slices/roadmap";
+import authReducer from "./slices/auth";
 
 export const rootStore = configureStore({
   reducer: {
     roadmap: roadmapReducer,
+    auth: authReducer,
   },
 });
 

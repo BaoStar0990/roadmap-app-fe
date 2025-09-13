@@ -1,9 +1,9 @@
 import axios from "axios";
-import { API_CONFIG } from "../../../constants/config";
+import { API_ROADMAP_CONFIG } from "../../../constants/api-config";
 
 const axiosInstance = axios.create({
-  baseURL: API_CONFIG.BASE_URL,
-  timeout: API_CONFIG.TIMEOUT,
+  baseURL: API_ROADMAP_CONFIG.BASE_URL,
+  timeout: API_ROADMAP_CONFIG.TIMEOUT,
   headers: { "Content-Type": "application/json" },
 });
 
