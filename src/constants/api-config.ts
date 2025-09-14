@@ -1,15 +1,9 @@
 export const API_ROADMAP_CONFIG = {
-  BASE_URL: "http://localhost:3000/v1/api/",
+  BASE_URL: import.meta.env.VITE_ROADMAP_SERVICE,
   TIMEOUT: 10000,
 };
 
 export const API_PROFILE_CONFIG = {
-  BASE_URL: "http://localhost:8082/profile",
+  BASE_URL: import.meta.env.VITE_PROFILE_SERVICE,
   TIMEOUT: 10000,
-};
-
-export const KEYCLOACK_CONFIG = {
-  url: "http://localhost:8180/",
-  realm: "techmap",
-  clientId: "techmap_webapp",
 };

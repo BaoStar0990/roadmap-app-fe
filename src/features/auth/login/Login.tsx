@@ -336,7 +336,7 @@ function Login() {
                       options={[
                         { value: "MALE", label: "Male" },
                         { value: "FEMALE", label: "Female" },
-                        { value: "OTHER", label: "Student" },
+                        { value: "OTHER", label: "Other" },
                       ]}
                     />
                   </div>
