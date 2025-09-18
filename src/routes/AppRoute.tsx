@@ -9,13 +9,14 @@ import HomePage from "../pages/HomePage";
 import Layout from "../pages/Layout";
 import ViewRoadmapPage from "../pages/ViewRoadmapPage";
 import ProtectedRoute from "./ProtectedRoute";
+import SocialNetwork from "../pages/SocialNetwork";
 
 function AppRoute() {
   return (
     <div>
       <Routes>
         <Route path="/" element={<Layout />}>
-          <Route path="/" element={<HomePage />}></Route>
+          <Route index element={<HomePage />}></Route>
           <Route path="/auth" element={<Login />} />
           <Route
             path="/dashboard"
@@ -47,13 +48,17 @@ function AppRoute() {
               </ProtectedRoute>
             }
           />
+          <Route index element={<HomePage />}></Route>
+          <Route path="/dashboard" element={<Dashboard />}></Route>
+          <Route path="/social" element={<SocialNetwork />} />
+          <Route path="/roadmap/:id" element={<ViewRoadmapPage />} />
         </Route>
         <Route
           path="/roadmap/edt/:id"
           element={
-            <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
-              <EditorRoadmapPage />
-            </ProtectedRoute>
+            // <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
+            <EditorRoadmapPage />
+            // </ProtectedRoute>
           }
         ></Route>
         <Route path="/forbidden" element={<Forbidden />} />
