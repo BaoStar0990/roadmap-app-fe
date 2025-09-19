@@ -1,4 +1,4 @@
-import { useStore } from "@xyflow/react";
+import { useStore, type Edge } from "@xyflow/react";
 import RightNodePanel from "./RightNodePanel";
 import { useEffect } from "react";
 import RightEdgePanel from "./RightEdgePanel";
@@ -15,7 +15,7 @@ function RightPanel() {
     state.nodes.find((n) => n.id === componentId)
   );
 
-  const selectedEdge = useStore((state) =>
+  const selectedEdge = useStore<Edge | undefined>((state) =>
     state.edges.find((n) => n.id === componentId)
   );
 
@@ -36,7 +36,7 @@ function RightPanel() {
           style={selectedNode.style}
         />
       ) : componentType === "EDGE" ? (
-        <RightEdgePanel edge={selectedEdge} />
+        <RightEdgePanel id={selectedEdge?.id!} />
       ) : null}
     </div>
   );

@@ -16,7 +16,7 @@ import {
 } from "../store/slices/roadmap/editorSlice";
 import type { EdgeResponse, NodeResponse } from "../types/dto/roadmap.dto";
 import { Allotment } from "allotment";
-import RightPanel from "../features/roadmap/components/RightPanel/RightPanel";
+import RightPanel from "../features/roadmap/components/rightPanel/RightPanel";
 import EditorHeader from "../components/Header/EditorHeader";
 import EditorToolbar from "../features/roadmap/components/EditorToolbar/EditorToolbar";
 

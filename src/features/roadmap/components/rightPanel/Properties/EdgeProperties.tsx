@@ -1,23 +1,28 @@
+import type { MarkerType } from "@xyflow/react";
 import { useUpdateEdge } from "../../../hooks/userUpdateEdge";
 import EdgeArrow from "./EdgeArrow";
 import EdgeColor from "./EdgeColor";
 import EdgePath from "./EdgePath";
 import EdgeStroke from "./EdgeStroke";
 
-export default function EdgeProperties({ id }) {
+type EdgeProp = {
+    id: string
+};
+
+export default function EdgeProperties(prop: EdgeProp) {
 
     const updateEdge = useUpdateEdge();
 
-    const handleEdgeColor = (color) => {
-        updateEdge(id, (edge) => ({
+    const handleEdgeColor = (color: string) => {
+        updateEdge(prop.id, (edge) => ({
             ...edge,
             style: {
                 stroke: color
             }
         }));
     };
-    const handleEdgeStroke = (dashed) => {
-        updateEdge(id, (edge) => ({
+    const handleEdgeStroke = (dashed: number) => {
+        updateEdge(prop.id, (edge) => ({
             ...edge,
             style: {
                 ...edge.style,
@@ -25,17 +30,17 @@ export default function EdgeProperties({ id }) {
             }
         }));
     };
-    const handleEdgeType = (type) => {
-        updateEdge(id, (edge) => ({
+    const handleEdgeType = (type: string) => {
+        updateEdge(prop.id, (edge) => ({
             ...edge,
             type: type
         }));
     };
-    const handleEdgeArrow = (arrow) => {
-        updateEdge(id, (edge) => ({
+    const handleEdgeArrow = (arrow: string) => {
+        updateEdge(prop.id, (edge) => ({
             ...edge,
             markerEnd: {
-                type: arrow,
+                type: arrow as MarkerType,
                 width: 20,
                 height: 20,
             }

@@ -1,8 +1,13 @@
 import { useState } from "react";
 import EdgeProperties from "./Properties/EdgeProperties";
+import type { Edge } from "@xyflow/react";
 
-export default function RightEdgePanel({ edge }) {
-  const { data } = edge;
+
+type RightEdgePanelProps = {
+  id: string
+};
+
+export default function RightEdgePanel(prop: RightEdgePanelProps) {
   const [activeTab, setActiveTab] = useState("properties");
   return (
     <div className="h-full w-full p-4">
@@ -10,21 +15,19 @@ export default function RightEdgePanel({ edge }) {
         <div className="flex flex-row gap-4">
           <button
             onClick={() => setActiveTab("properties")}
-            className={`cursor-pointer rounded-lg pr-2 pl-2 pt-1 pb-1  ${
-              activeTab === "properties"
-                ? "bg-gray-200 font-bold"
-                : "hover:bg-gray-100"
-            }`}
+            className={`cursor-pointer rounded-lg pr-2 pl-2 pt-1 pb-1  ${activeTab === "properties"
+              ? "bg-gray-200 font-bold"
+              : "hover:bg-gray-100"
+              }`}
           >
             Properties
           </button>
           <button
             onClick={() => setActiveTab("content")}
-            className={`cursor-pointer rounded-lg pr-2 pl-2 pt-1 pb-1 ${
-              activeTab === "content"
-                ? "bg-gray-200 font-bold"
-                : "hover:bg-gray-100"
-            }`}
+            className={`cursor-pointer rounded-lg pr-2 pl-2 pt-1 pb-1 ${activeTab === "content"
+              ? "bg-gray-200 font-bold"
+              : "hover:bg-gray-100"
+              }`}
           >
             Content
           </button>
@@ -32,7 +35,7 @@ export default function RightEdgePanel({ edge }) {
         <div>
           {activeTab === "properties" ? (
             <div>
-              <EdgeProperties {...edge} />
+              <EdgeProperties {...prop} />
             </div>
           ) : (
             <div>

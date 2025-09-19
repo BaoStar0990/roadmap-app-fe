@@ -5,10 +5,15 @@ const colors = [
     { name: "Amber", color: "#fbbf24" },
 ];
 
-export default function EdgeColor({ changeColor }) {
+type EdgeColorHelper = {
+    changeColor: (type: string) => void;
+};
 
-    const onChange = (color) => {
-        changeColor(color)
+
+export default function EdgeColor(func: EdgeColorHelper) {
+
+    const onChange = (color: string) => {
+        func.changeColor(color)
     }
 
     return (
