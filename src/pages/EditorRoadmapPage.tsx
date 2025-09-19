@@ -18,7 +18,7 @@ import { Allotment } from "allotment";
 import EditorHeader from "../components/Header/EditorHeader";
 import EditorToolbar from "../features/roadmap/components/editor-toolbar/EditorToolbar";
 import RightPanel from "../features/roadmap/components/right-panel/RightPanel";
-import type { EdgeResponse, NodeResponse } from "../types/dto/tmp.dto";
+import type { EdgeResponse, NodeResponse } from "../types/dto/roadmap.dto";
 
 function EditorRoadmapPage() {
   const { id } = useParams();
