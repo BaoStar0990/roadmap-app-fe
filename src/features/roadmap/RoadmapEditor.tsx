@@ -23,8 +23,8 @@ import { createMouse, mouseSender } from "../../socket/mouse-actions";
 import socket from "../../socket/socket";
 import { useAppDispatch } from "../../store/hooks";
 import { setSelectedComponent } from "../../store/slices/roadmap/editorSlice";
-import { StraightEdge } from "./components/Edges/Edges";
-import RoundedRectangle from "./components/Nodes/RoundedRectangle";
+import { StraightEdge } from "./components/edges/Edges";
+import RoundedRectangle from "./components/nodes/RoundedRectangle";
 import { RoadmapService } from "./services/roadmap.service";
 import {
   convertEdgeChangesToEdges,

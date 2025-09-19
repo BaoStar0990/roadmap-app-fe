@@ -9,9 +9,9 @@ import {
 import "@xyflow/react/dist/style.css";
 import "allotment/dist/style.css";
 import { useEffect, useState } from "react";
-import { StraightEdge } from "./components/Edges/Edges";
-import RoundedRectangle from "./components/Nodes/RoundedRectangle";
-import Content from "./components/RightPanel/Content/Content";
+import { StraightEdge } from "./components/edges/Edges";
+import RoundedRectangle from "./components/nodes/RoundedRectangle";
+import Content from "./components/right-panel/Content/Content";
 import { RoadmapService } from "./services/roadmap.service";
 import { convertToEdges, convertToTopics } from "./utils/convert-data";
 

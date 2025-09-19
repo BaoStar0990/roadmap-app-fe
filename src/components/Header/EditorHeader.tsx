@@ -4,7 +4,7 @@ import { PiDotsThreeBold } from "react-icons/pi";
 import Button from "../Button/Button";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { useState } from "react";
-import Acess from "../../features/roadmap/components/Acess/Acess";
+import Acess from "../../features/roadmap/components/access/Access";
 
 function EditorHeader() {
   const [openAcess, setOpenAcess] = useState(false);

@@ -8,7 +8,7 @@ import { useState } from "react";
 import PrivateContent from "./PrivateContent";
 import PublicContent from "./PublicContent";
 
-function Acess({ setOpen }: { setOpen: (open: boolean) => void }) {
+function Access({ setOpen }: { setOpen: (open: boolean) => void }) {
   const [accessScope, setAccessScope] = useState<
     "PUBLIC" | "PRIVATE" | "GROUP"
   >();
@@ -85,4 +85,4 @@ function Acess({ setOpen }: { setOpen: (open: boolean) => void }) {
   );
 }
 
-export default Acess;
+export default Access;

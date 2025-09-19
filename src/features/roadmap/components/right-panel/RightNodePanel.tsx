@@ -3,7 +3,7 @@ import { useState, type CSSProperties } from "react";
 import type { NodeData } from "../../../../types/Node";
 import Properties from "./Properties/Properties";
 import Button from "../../../../components/Button/Button";
-import Content from "./Content/Content";
+import Content from "./content/Content";
 
 interface RightNodePanelProps {
   id: string;

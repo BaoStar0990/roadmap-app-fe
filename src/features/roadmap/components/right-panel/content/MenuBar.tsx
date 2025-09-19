@@ -1,7 +1,7 @@
 import { Editor, useEditorState } from "@tiptap/react";
 import { useCallback, useState } from "react";
 import { Icons } from "../../../../../assets/icons";
-import AddImage from "./AddImage";
+import AddImage from "../content/AddImage";
 
 const highlightColors = [
   {
