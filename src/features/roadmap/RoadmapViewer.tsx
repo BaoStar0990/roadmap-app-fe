@@ -11,7 +11,7 @@ import "allotment/dist/style.css";
 import { useEffect, useState } from "react";
 import { StraightEdge } from "./components/edges/Edges";
 import RoundedRectangle from "./components/nodes/RoundedRectangle";
-import Content from "./components/right-panel/Content/Content";
+import Content from "./components/right-panel/content/Content";
 import { RoadmapService } from "./services/roadmap.service";
 import { convertToEdges, convertToTopics } from "./utils/convert-data";
 

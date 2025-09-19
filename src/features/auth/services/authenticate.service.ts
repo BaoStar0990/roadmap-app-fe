@@ -1,4 +1,4 @@
-import type { ApiResponse } from "../../../types/dto/ApiResponse.dto";
+import type { ApiResponse } from "../../../types/dto/api-response.dto";
 import axiosInstance from "./axios-instance";
 
 export const authenticateService = {

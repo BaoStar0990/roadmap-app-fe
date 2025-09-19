@@ -1,5 +1,5 @@
-import type { SuccessResponse } from "../../../types/dto/ApiResponse.dto";
-import type { RoadmapResponse } from "../../../types/dto/roadmap.dto";
+import type { SuccessResponse } from "../../../types/dto/api-response.dto";
+import type { RoadmapResponse } from "../../../types/dto/tmp.dto";
 import axiosInstance from "./axios-instance";
 
 export const RoadmapService = {

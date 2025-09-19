@@ -1,8 +1,5 @@
 import type { Edge, EdgeChange, Node, NodeChange } from "@xyflow/react";
-import type {
-  EdgeResponse,
-  NodeResponse,
-} from "../../../types/dto/roadmap.dto";
+import type { EdgeResponse, NodeResponse } from "../../../types/dto/tmp.dto";
 
 export function convertToTopic(response: NodeResponse): Node {
   return {
