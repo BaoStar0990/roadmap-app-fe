@@ -1,4 +1,4 @@
-function Activity(props) {
+function Activity() {
   return <div>Activity</div>;
 }
 

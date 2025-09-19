@@ -40,11 +40,11 @@ function AppRoute() {
           <Route
             path="/account/:section"
             element={
-              <ProtectedRoute
-                requiredRoles={[USER_ROLES.STUDENT, USER_ROLES.TEACHER]}
-              >
-                <Account />
-              </ProtectedRoute>
+              // <ProtectedRoute
+              //   requiredRoles={[USER_ROLES.STUDENT, USER_ROLES.TEACHER]}
+              // >
+              <Account />
+              // </ProtectedRoute>
             }
           />
         </Route>

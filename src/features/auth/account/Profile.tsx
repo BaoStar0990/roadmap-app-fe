@@ -1,21 +1,160 @@
-import { useEffect } from "react";
-import { useAppDispatch, useAppSelector } from "../../../store/hooks";
-import { getprofile } from "../../../store/slices/auth/userSlice";
+import StandardInput from "../../../components/StandardInput/StandardInput";
+import { useAppSelector } from "../../../store/hooks";
+import * as yup from "yup";
+import DOMPurify from "dompurify";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import FloatingSelect from "../../../components/FloatingSelect/FloatingSelect";
+import Button from "../../../components/Button/Button";
+
+type ProfileFormInputs = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  gender: "MALE" | "FEMALE" | "OTHER";
+};
 
 function Profile() {
-  const dispatch = useAppDispatch();
-  const { accessToken } = useAppSelector((state) => state.auth.user);
+  const profile = useAppSelector((state) => state.auth.user.profile);
 
-  useEffect(() => {
-    const fetchProfile = async () => {
-      if (accessToken) {
-        await dispatch(getprofile());
-      }
-    };
-    fetchProfile();
-  }, [accessToken]);
+  const schema = yup.object({
+    firstName: yup
+      .string()
+      .required("Please enter first name")
+      .transform((value) => DOMPurify.sanitize(value)),
+    lastName: yup
+      .string()
+      .required("Please enter last name")
+      .transform((value) => DOMPurify.sanitize(value)),
+    email: yup
+      .string()
+      .email("Please enter a valid email")
+      .required("Please enter email")
+      .oneOf([profile?.email ?? ""]),
+    gender: yup
+      .string<"MALE" | "FEMALE" | "OTHER">()
+      .required()
+      .oneOf(["MALE", "FEMALE", "OTHER"]),
+  });
 
-  return <div>Profile</div>;
+  // const { control, handleSubmit } = useForm<ProfileFormInputs>({
+  //   defaultValues: {
+  //     firstName: profile?.firstName,
+  //     lastName: profile?.lastName,
+  //     email: profile?.email,
+  //     role: profile?.role,
+  //     gender: profile?.gender,
+  //   },
+  //   resolver: yupResolver(schema),
+  // });
+  const { control, handleSubmit } = useForm<ProfileFormInputs>({
+    defaultValues: {
+      firstName: "Cao Thị Xuân",
+      lastName: "Hương",
+      email: "22110156@student.hcmute.edu.vn",
+      gender: "FEMALE",
+    },
+    resolver: yupResolver(schema),
+  });
+
+  const handleSaveProfile = async (data: ProfileFormInputs) => {
+    try {
+      console.log(data);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+  return (
+    <div>
+      <div className="text-3xl font-bold ">Profile</div>
+      <div className="my-4 relative lg:w-[120px] md:w-[100px] w-[60px] ">
+        <img
+          className="w-full h-auto rounded-full"
+          src="/images/avatar.jpg"
+          alt="logo-icon"
+        />
+        <div className="absolute right-0 bottom-0">
+          <button className="border-3 border-white bg-gray-700 text-white rounded-md md:px-3 px-1 md:py-0.5 px-0 text-sm ">
+            Edit
+          </button>
+        </div>
+      </div>
+      <form
+        id="profileForm"
+        method="POST"
+        onSubmit={handleSubmit(handleSaveProfile)}
+      >
+        <StandardInput
+          id="firstName"
+          label="First Name"
+          control={control}
+          required
+        />
+        <StandardInput
+          id="lastName"
+          label="Last Name"
+          control={control}
+          required
+        />
+        <StandardInput
+          id="email"
+          type="email"
+          label="Email"
+          control={control}
+          required
+          disable
+        />
+        <div className="flex flex-row gap-4 justify-between items-start">
+          <div className="flex-1/2">
+            <FloatingSelect
+              id="gender"
+              label="Gender"
+              control={control}
+              options={[
+                { value: "MALE", label: "Male" },
+                { value: "FEMALE", label: "Female" },
+                { value: "OTHER", label: "Other" },
+              ]}
+            />
+          </div>
+
+          <div
+            className="w-full flex-1/2 pr-8 bg-transparent border-b-2 
+              border-black relative text-black outline-none py-2 text-base"
+          >
+            <label htmlFor="role" className="absolute text-sm -top-3">
+              Account Type
+            </label>
+            <div id="role" className="">
+              {profile?.role === "STUDENT" ? "Student" : "Teacher"}
+            </div>
+          </div>
+        </div>
+      </form>
+      <div className="flex flex-row justify-end gap-2 ">
+        {/* btn change password */}
+        <Button
+          text="Change Password"
+          backgroundColor="#FFFFFF"
+          textColor="#000000"
+          border
+          borderColor="#000000"
+          hoverColor="#b5b5b51b"
+          paddingBottom={8}
+          paddingTop={8}
+        />
+        {/* btn save profile */}
+        <Button
+          onClick={handleSubmit(handleSaveProfile)}
+          text="Save Profile"
+          backgroundColor="#000000"
+          textColor="#FFFFFF"
+          paddingBottom={8}
+          paddingTop={8}
+        />
+      </div>
+    </div>
+  );
 }
 
 export default Profile;

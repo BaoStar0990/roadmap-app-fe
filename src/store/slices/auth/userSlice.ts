@@ -13,11 +13,13 @@ import { StorageKeys } from "../../../constants/storage-key";
 import { userService } from "../../../features/auth/services/user.service";
 
 interface UserState {
-  user: UserResponse | null;
+  profile: UserResponse | null;
   loading: boolean;
 }
 const initialState: UserState = {
-  user: null,
+  profile: localStorage.getItem(StorageKeys.PROFILE)
+    ? JSON.parse(localStorage.getItem(StorageKeys.PROFILE) || "{}")
+    : null,
   loading: false,
 };
 
@@ -84,7 +86,7 @@ const userSlice = createSlice({
   initialState,
   reducers: {
     setUser(state, action: PayloadAction<UserResponse>) {
-      state.user = action.payload;
+      state.profile = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -119,11 +121,13 @@ const userSlice = createSlice({
         state.loading = true;
       })
       .addCase(getprofile.fulfilled, (state, action) => {
-        if (action.payload) state.user = action.payload;
-        localStorage.setItem(
-          StorageKeys.PROFILE,
-          JSON.stringify(action.payload)
-        );
+        if (action.payload) {
+          state.profile = action.payload;
+          localStorage.setItem(
+            StorageKeys.PROFILE,
+            JSON.stringify(action.payload)
+          );
+        }
         state.loading = false;
       })
       .addCase(getprofile.rejected, (state, action) => {

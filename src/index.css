@@ -129,6 +129,59 @@
       }
     }
   }
+
+  .float-select-dark {
+    @apply w-full pr-8 bg-transparent border-b-2 border-cyan-400
+         focus:border-cyan-300 text-white outline-none py-2 text-base
+         transition-colors duration-300 appearance-none;
+  }
+  .float-select-label-dark {
+    @apply absolute left-0
+                  text-cyan-400
+                  transition-all
+                  duration-300
+                  cursor-pointer;
+  }
+  .float-select-label-dark-active {
+    @apply -top-3 text-sm;
+  }
+  .float-select-label-dark-unactive {
+    @apply top-2 text-base text-white/90;
+  }
+  .float-select-icon-dark {
+    @apply absolute right-0 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none;
+  }
+  .float-select-option-dark {
+    @apply bg-[#021731] text-white;
+  }
+  .float-select-light {
+    @apply w-full pr-8 bg-transparent border-b-2 border-black
+         focus:border-gray-700 text-black outline-none py-2 text-base
+         transition-colors duration-300 appearance-none;
+  }
+
+  .float-select-label-light {
+    @apply absolute left-0
+         text-black
+         transition-all
+         duration-300
+         cursor-pointer;
+  }
+
+  .float-select-label-light-active {
+    @apply -top-3 text-sm;
+  }
+
+  .float-select-label-light-unactive {
+    @apply top-2 text-base text-gray-500;
+  }
+
+  .float-select-icon-light {
+    @apply absolute right-0 top-1/2 -translate-y-1/2 text-black pointer-events-none;
+  }
+  .float-select-option-light {
+    @apply bg-white text-black;
+  }
 }
 
 .react-flow__node-rounded-rectangle {

@@ -63,7 +63,7 @@ function MainHeader() {
         <FaBell className="cursor-pointer h-[18px] w-[18px] text-white" />
         <img
           className="cursor-pointer rounded-full w-[38px] h-[38px]"
-          src="/images/avatar.png"
+          src="/images/avatar.jpg"
           alt="avatar"
           onClick={() => setOpenAccount(!openAccount)}
         />

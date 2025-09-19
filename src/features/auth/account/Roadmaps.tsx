@@ -1,4 +1,4 @@
-function Roadmaps(props) {
+function Roadmaps() {
   return <div>Roadmaps</div>;
 }
 

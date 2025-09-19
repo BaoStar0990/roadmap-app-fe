@@ -1,12 +1,14 @@
 import { type ReactNode } from "react";
 import { Controller, type Control, type Path } from "react-hook-form";
 
+type Theme = "dark" | "light";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface FloatingSelectProps<T extends Record<string, any>> {
   id: Path<T>;
   label: string;
   icon?: ReactNode;
   control: Control<T>;
+  theme?: Theme;
   options: { value: string; label: string }[];
 }
 
@@ -16,6 +18,7 @@ export default function FloatingSelect<T extends Record<string, any>>({
   label,
   icon,
   control,
+  theme = "light",
   options,
 }: FloatingSelectProps<T>) {
   return (
@@ -33,19 +36,9 @@ export default function FloatingSelect<T extends Record<string, any>>({
                 id={id}
                 {...field}
                 className={`
-                  w-full
-                  pr-8
-                  bg-transparent
-                  border-b-2
-                  border-cyan-400
-                  focus:border-cyan-300
-                  text-white
-                  outline-none
-                  py-2
-                  text-base
-                  transition-colors
-                  duration-300
-                  appearance-none
+                 ${
+                   theme === "dark" ? "float-select-dark" : "float-select-light"
+                 }
                 `}
               >
                 <option value="" disabled hidden>
@@ -55,7 +48,7 @@ export default function FloatingSelect<T extends Record<string, any>>({
                   <option
                     key={option.value}
                     value={option.value}
-                    className="bg-[#021731] text-white"
+                    className={`${theme === "dark" ? "" : ""}`}
                   >
                     {option.label}
                   </option>
@@ -66,15 +59,23 @@ export default function FloatingSelect<T extends Record<string, any>>({
               <label
                 htmlFor={id}
                 className={`
-                  absolute left-0
-                  text-cyan-400
-                  transition-all
-                  duration-300
-                  cursor-pointer
+                 ${
+                   theme === "dark"
+                     ? "float-select-label-dark"
+                     : "float-select-label-light"
+                 } 
                   ${
                     isActive
-                      ? "-top-3 text-sm"
-                      : "top-2 text-base text-white/90"
+                      ? `${
+                          theme === "dark"
+                            ? "float-select-label-dark-active"
+                            : "float-select-label-light-active"
+                        } `
+                      : `${
+                          theme === "dark"
+                            ? "float-select-label-dark-unactive"
+                            : "float-select-label-light-unactive"
+                        } `
                   }
                 `}
               >
@@ -83,7 +84,7 @@ export default function FloatingSelect<T extends Record<string, any>>({
 
               {/* Icon */}
               {icon && (
-                <span className="absolute right-0 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none">
+                <span className={`${theme === "dark" ? "float-select-icon-dark" : "float-select-icon-light"}`}>
                   {icon}
                 </span>
               )}

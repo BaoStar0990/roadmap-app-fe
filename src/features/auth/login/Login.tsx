@@ -331,6 +331,7 @@ function Login() {
                   <div className="flex-1/2">
                     <FloatingSelect
                       id="gender"
+                      theme="dark"
                       label="Gender"
                       control={registerFormControl.control}
                       options={[
@@ -352,6 +353,7 @@ function Login() {
                   <div className="flex-1/2">
                     <FloatingSelect
                       id="role"
+                      theme="dark"
                       label="Account type"
                       control={registerFormControl.control}
                       options={[

@@ -7,13 +7,18 @@ import { useNavigate, useParams } from "react-router-dom";
 import MenuItem from "./components/MenuItem";
 import { authenticateService } from "../services/authenticate.service";
 import { StorageKeys } from "../../../constants/storage-key";
+import Profile from "./Profile";
+import Roadmaps from "./Roadmaps";
+import Activity from "./Activity";
 
-enum AccountSections {
-  PROFILE = "profile",
-  ROADMAPS = "roadmaps",
-  ACTIVITY = "activity",
-  LOGOUT = "log-out",
-}
+const AccountSections = {
+  PROFILE: "profile",
+  ROADMAPS: "roadmaps",
+  ACTIVITY: "activity",
+  LOGOUT: "log-out",
+} as const;
+
+type AccountSections = (typeof AccountSections)[keyof typeof AccountSections];
 
 // config menu items
 const menuItems = [
@@ -98,9 +103,9 @@ function Account() {
 
       {/* Content */}
       <div className="flex-1">
-        {content === AccountSections.PROFILE && <div>Profile</div>}
-        {content === AccountSections.ROADMAPS && <div>Roadmaps</div>}
-        {content === AccountSections.ACTIVITY && <div>Activity</div>}
+        {content === AccountSections.PROFILE && <Profile />}
+        {content === AccountSections.ROADMAPS && <Roadmaps />}
+        {content === AccountSections.ACTIVITY && <Activity />}
         {content === AccountSections.LOGOUT && <div>Log out</div>}
       </div>
     </div>
