@@ -23,8 +23,8 @@ import { createMouse, mouseSender } from "../../socket/mouse-actions";
 import socket from "../../socket/socket";
 import { useAppDispatch } from "../../store/hooks";
 import { setSelectedComponent } from "../../store/slices/roadmap/editorSlice";
-import { StraightEdge } from "./components/edges/Edges";
-import RoundedRectangle from "./components/nodes/RoundedRectangle";
+import { StraightEdge } from "./components/Edges/Edges";
+import RoundedRectangle from "./components/Nodes/RoundedRectangle";
 import { RoadmapService } from "./services/roadmap.service";
 import {
   convertEdgeChangesToEdges,
@@ -68,7 +68,7 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
         });
       });
     },
-    [nodes, setNodes]
+    [nodes, roadmapId, setNodes]
   );
 
   const onEdgesChange = useCallback(
@@ -82,7 +82,7 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
         });
       });
     },
-    [edges, setEdges]
+    [edges, roadmapId, setEdges]
   );
 
   const onConnect = useCallback(

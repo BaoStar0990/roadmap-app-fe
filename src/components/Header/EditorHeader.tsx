@@ -6,7 +6,7 @@ import { IoMdArrowDropdown } from "react-icons/io";
 import { useState } from "react";
 import Acess from "../../features/roadmap/components/Acess/Acess";
 
-function EditorHeader(props) {
+function EditorHeader() {
   const [openAcess, setOpenAcess] = useState(false);
 
   return (

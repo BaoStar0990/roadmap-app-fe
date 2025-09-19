@@ -2,8 +2,8 @@ import type { XYPosition } from "@xyflow/react";
 import { useState, type CSSProperties } from "react";
 import type { NodeData } from "../../../../types/Node";
 import Properties from "./Properties/Properties";
-import Content from "./Content/Content";
 import Button from "../../../../components/Button/Button";
+import Content from "./Content/Content";
 
 interface RightNodePanelProps {
   id: string;

@@ -16,9 +16,9 @@ import {
 } from "../store/slices/roadmap/editorSlice";
 import type { EdgeResponse, NodeResponse } from "../types/dto/roadmap.dto";
 import { Allotment } from "allotment";
-import RightPanel from "../features/roadmap/components/rightPanel/RightPanel";
 import EditorHeader from "../components/Header/EditorHeader";
 import EditorToolbar from "../features/roadmap/components/EditorToolbar/EditorToolbar";
+import RightPanel from "../features/roadmap/components/RightPanel/RightPanel";
 
 function EditorRoadmapPage() {
   const { id } = useParams();
@@ -101,7 +101,7 @@ function EditorRoadmapPage() {
       socket.off("leave_roadmap", handleLeaveRoadmap);
       socket.off("room_sockets", handleRoomSockets);
     };
-  }, [id]);
+  }, [dispatch, id]);
   return (
     <div className="h-screen w-full flex flex-col">
       <EditorHeader />
@@ -118,7 +118,7 @@ function EditorRoadmapPage() {
         {/* RIGHT PANEL */}
         {selectedId && (
           <Allotment.Pane>
-            <RightPanel key={selectedId} />
+            <RightPanel />
           </Allotment.Pane>
         )}
       </Allotment>

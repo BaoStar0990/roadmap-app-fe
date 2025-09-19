@@ -1,7 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import { USER_ROLES } from "../constants/app-config";
 import Account from "../features/auth/account";
-import Login from "../features/auth/login/Login";
+import Login from "../features/auth/Login/Login";
 import Dashboard from "../pages/Dashboard";
 import EditorRoadmapPage from "../pages/EditorRoadmapPage";
 import Forbidden from "../pages/errors/Forbidden";

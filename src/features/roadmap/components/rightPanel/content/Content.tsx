@@ -1,4 +1,3 @@
-import MenuBar from "./MenuBar";
 import StarterKit from "@tiptap/starter-kit";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import { EditorContent, useEditor } from "@tiptap/react";
@@ -22,6 +21,7 @@ import { useUpdateNode } from "../../../hooks/useUpdateNode";
 import { Video } from "../../../utils/tiptap-extensions/Video";
 import { useEffect } from "react";
 import { IoCloseSharp } from "react-icons/io5";
+import Menubar from "./MenuBar";
 
 const lowlight = createLowlight(all);
 
@@ -111,10 +111,10 @@ function Content({
           onClick={() => setOpenContent(false)}
         />
       </div>
-      {/* <button onClick={handleSave} className="px-2 py-1 bg-green-700 rounded">
+      <button onClick={handleSave} className="px-2 py-1 bg-green-700 rounded">
         💾 Save
-      </button> */}
-      {type === "edit" && <MenuBar editor={editor} />}
+      </button>
+      {type === "edit" && <Menubar editor={editor} />}
       <div
         className="h-full max-h-[540px] overflow-y-auto mt-2 mb-2 border-2
        border-gray-300 rounded-sm p-2"

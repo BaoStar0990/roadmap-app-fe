@@ -1,6 +1,5 @@
 import { useState } from "react";
 import EdgeProperties from "./Properties/EdgeProperties";
-import type { Edge } from "@xyflow/react";
 
 
 type RightEdgePanelProps = {
