@@ -8,16 +8,12 @@ import {
 
 import "@xyflow/react/dist/style.css";
 import "allotment/dist/style.css";
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 import { StraightEdge } from "./components/edges/Edges";
 import RoundedRectangle from "./components/nodes/RoundedRectangle";
 import Content from "./components/right-panel/content/Content";
-import { RoadmapService } from "./services/roadmap.service";
-import { convertToEdges, convertToTopics } from "./utils/convert-data";
 
-function RoadmapViewer({ roadmapId }: { roadmapId: string }) {
-  const [nodes, setNodes] = useState<Node[]>([]);
-  const [edges, setEdges] = useState<Edge[]>([]);
+function RoadmapViewer({ nodes, edges }: { nodes: Node[], edges: Edge[] }) {
   const [openContent, setOpenContent] = useState(false);
   const [content, setContent] = useState<string>();
   const [idNode, setIdNode] = useState<string>();
@@ -35,19 +31,6 @@ function RoadmapViewer({ roadmapId }: { roadmapId: string }) {
   const edgeTypes = {
     "straingt-edge": StraightEdge,
   };
-
-  useEffect(() => {
-    RoadmapService.getAll()
-      .then((res) => {
-        // console.log(res?.metadata);
-        const { roadmaps } = res?.metadata || [];
-        const roadmap = roadmaps.find((r) => r.id === roadmapId);
-        // console.log(roadmap?.nodes);
-        setNodes(convertToTopics(roadmap?.nodes || []));
-        setEdges(convertToEdges(roadmap?.edges || []));
-      })
-      .catch((err) => console.log(err));
-  }, []);
 
   return (
     <>

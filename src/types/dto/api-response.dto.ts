@@ -14,3 +14,11 @@ export type ApiResponse<T> = {
   message?: string;
   result?: T;
 };
+
+export type PageResponse<T> = {
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+  totalElements: number;
+  data: T;
+};

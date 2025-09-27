@@ -14,23 +14,29 @@ function GroupContent() {
         <div className="flex flex-row justify-center items-center p-2 gap-2 h-full">
           <img
             className="rounded-full w-full h-full"
-            src="/images/avatar.png"
+            src="/images/avatar.jpg"
           />
           <div className="flex flex-col gap-0">
             <p className="text-sm font-bold">22110156@student.hcmute.edu.vn</p>
             <p className="text-xs">22110156@student.hcmute.edu.vn</p>
           </div>
         </div>
-        <div className="flex flex-row justify-center items-center gap-2  h-full">
-          <img className="rounded-full" src="/images/avatar.png" />
-          <div>
+        <div className="flex flex-row justify-center items-center p-2 gap-2 h-full">
+          <img
+            className="rounded-full w-full h-full"
+            src="/images/avatar.jpg"
+          />
+          <div className="flex flex-col gap-0">
             <p className="text-sm font-bold">22110156@student.hcmute.edu.vn</p>
             <p className="text-xs">22110156@student.hcmute.edu.vn</p>
           </div>
         </div>
-        <div className="flex flex-row justify-center items-center gap-2  h-full">
-          <img className="rounded-full" src="/images/avatar.png" />
-          <div>
+        <div className="flex flex-row justify-center items-center p-2 gap-2 h-full">
+          <img
+            className="rounded-full w-full h-full"
+            src="/images/avatar.jpg"
+          />
+          <div className="flex flex-col gap-0">
             <p className="text-sm font-bold">22110156@student.hcmute.edu.vn</p>
             <p className="text-xs">22110156@student.hcmute.edu.vn</p>
           </div>

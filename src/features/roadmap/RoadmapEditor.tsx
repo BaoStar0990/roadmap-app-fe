@@ -25,14 +25,11 @@ import { useAppDispatch } from "../../store/hooks";
 import { setSelectedComponent } from "../../store/slices/roadmap/editorSlice";
 import { StraightEdge } from "./components/edges/Edges";
 import RoundedRectangle from "./components/nodes/RoundedRectangle";
-import { RoadmapService } from "./services/roadmap.service";
 import {
   convertEdgeChangesToEdges,
   convertNodeChangesToNodes,
   convertToEdgeRequest,
-  convertToEdges,
   convertToNodeRequest,
-  convertToTopics,
 } from "./utils/convert-data";
 
 function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
@@ -139,19 +136,7 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
   //   console.log("Selected id change");
   // }, [selectedId]);
 
-  useEffect(() => {
-    RoadmapService.getAll()
-      .then((res) => {
-        // console.log(res?.metadata);
-        const { roadmaps } = res?.metadata || [];
-        const roadmap = roadmaps.find((r) => r.id === roadmapId);
-        // console.log(roadmap?.nodes);
-        setNodes(convertToTopics(roadmap?.nodes || []));
-        setEdges(convertToEdges(roadmap?.edges || []));
-      })
-      .catch((err) => console.log(err));
-  }, []);
-
+  // handle mouse move
   useEffect(() => {
     if (!roadmapId) return;
     if (!reactFlowInstance) return;

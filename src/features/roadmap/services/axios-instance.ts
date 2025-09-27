@@ -4,6 +4,7 @@ import { API_ROADMAP_CONFIG } from "../../../constants/api-config";
 const axiosInstance = axios.create({
   baseURL: API_ROADMAP_CONFIG.BASE_URL,
   timeout: API_ROADMAP_CONFIG.TIMEOUT,
+  withCredentials: true,
   headers: { "Content-Type": "application/json" },
 });
 

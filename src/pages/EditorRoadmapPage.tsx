@@ -1,10 +1,12 @@
 import { useStore } from "@xyflow/react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import RoadmapCanvas from "../features/roadmap/RoadmapEditor";
 import {
   convertToEdge,
+  convertToEdges,
   convertToTopic,
+  convertToTopics,
 } from "../features/roadmap/utils/convert-data";
 import { createMouse } from "../socket/mouse-actions";
 import socket from "../socket/socket";
@@ -18,14 +20,22 @@ import { Allotment } from "allotment";
 import EditorHeader from "../components/Header/EditorHeader";
 import EditorToolbar from "../features/roadmap/components/editor-toolbar/EditorToolbar";
 import RightPanel from "../features/roadmap/components/right-panel/RightPanel";
-import type { EdgeResponse, NodeResponse } from "../types/dto/roadmap.dto";
+import type {
+  EdgeResponse,
+  NodeResponse,
+  RoadmapResponse,
+} from "../types/dto/roadmap.dto";
+import { RoadmapService } from "../features/roadmap/services/roadmap.service";
+import { Bounce, toast, ToastContainer } from "react-toastify";
 
 function EditorRoadmapPage() {
   const { id } = useParams();
+
   const setNodes = useStore((state) => state.setNodes);
   const nodes = useStore((state) => state.nodes);
   const setEdges = useStore((state) => state.setEdges);
   const edges = useStore((state) => state.edges);
+  const [roadmap, setRoadmap] = useState<RoadmapResponse>();
 
   const dispatch = useAppDispatch();
   const selectedId = useAppSelector(
@@ -102,26 +112,64 @@ function EditorRoadmapPage() {
       socket.off("room_sockets", handleRoomSockets);
     };
   }, [dispatch, id]);
+
+  // fetch data roadmap
+  useEffect(() => {
+    if (id === undefined) {
+      toast.error("URR is invalid");
+      return;
+    }
+    RoadmapService.getRoadmapById(id)
+      .then((res) => {
+        const roadmap = res?.result;
+        setRoadmap(roadmap);
+
+        setNodes(convertToTopics(roadmap?.nodes || []));
+        setEdges(convertToEdges(roadmap?.edges || []));
+      })
+      .catch((err) => {
+        console.log(err);
+        toast.error("Error loading data");
+      });
+  }, [id]);
+
   return (
     <div className="h-screen w-full flex flex-col">
-      <EditorHeader />
-      <Allotment
-        key={selectedId ? "withRight" : "noRight"}
-        defaultSizes={selectedId ? [200, 50] : [200]}
-      >
-        {/* MIDDLE PANE */}
-        <Allotment.Pane className="h-full w-full relative">
-          <RoadmapCanvas roadmapId={id || ""} />
-          <EditorToolbar />
-        </Allotment.Pane>
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick={false}
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+        transition={Bounce}
+      />
+      {roadmap && (
+        <>
+          <EditorHeader roadmap={roadmap} />
+          <Allotment
+            key={selectedId ? "withRight" : "noRight"}
+            defaultSizes={selectedId ? [200, 50] : [200]}
+          >
+            {/* MIDDLE PANE */}
+            <Allotment.Pane className="h-full w-full relative">
+              <RoadmapCanvas roadmapId={id || ""} />
+              <EditorToolbar />
+            </Allotment.Pane>
 
-        {/* RIGHT PANEL */}
-        {selectedId && (
-          <Allotment.Pane>
-            <RightPanel />
-          </Allotment.Pane>
-        )}
-      </Allotment>
+            {/* RIGHT PANEL */}
+            {selectedId && (
+              <Allotment.Pane>
+                <RightPanel />
+              </Allotment.Pane>
+            )}
+          </Allotment>
+        </>
+      )}
     </div>
   );
 }
