@@ -22,26 +22,6 @@ const itemGroups: ItemGroup[] = [
         label: "Rounded Rectangle",
         img: <Icons.Shapes.RoundedRectangle />,
       },
-      {
-        type: "rounded-re",
-        label: "Ro",
-        img: Icons.Editor.AlignRight,
-      },
-      {
-        type: "rounded-rect",
-        label: "Rounde",
-        img: Icons.Editor.Code,
-      },
-    ],
-  },
-  {
-    name: "title",
-    items: [
-      {
-        type: "rounded-rectangle",
-        label: "Rounded ghg",
-        img: <Icons.Shapes.RoundedRectangle />,
-      },
     ],
   },
   {
@@ -50,21 +30,6 @@ const itemGroups: ItemGroup[] = [
       {
         type: "rounded-rectangle",
         label: "Rounded Rectangle",
-        img: <Icons.Shapes.RoundedRectangle />,
-      },
-      {
-        type: "rounded-re",
-        label: "Ro",
-        img: Icons.Editor.AlignRight,
-      },
-      {
-        type: "rounded-rect",
-        label: "Rounde",
-        img: Icons.Editor.Code,
-      },
-      {
-        type: "rounded-rectan",
-        label: "Rounded ghg",
         img: <Icons.Shapes.RoundedRectangle />,
       },
     ],
@@ -76,14 +41,6 @@ const itemChoosesInit: Map<string, Item> = new Map([
     {
       type: "rounded-rectangle",
       label: "Rounded Rectangle",
-      img: <Icons.Shapes.RoundedRectangle />,
-    },
-  ],
-  [
-    "title",
-    {
-      type: "rounded-rectangle",
-      label: "Rounded ghg",
       img: <Icons.Shapes.RoundedRectangle />,
     },
   ],
@@ -128,7 +85,7 @@ function EditorToolbar() {
                   bg-white flex flex-row items-stretch justify-center gap-1 shadow-lg"
       >
         {itemGroups.map((group) => (
-          <>
+          <div key={group.name}>
             {group.name === "all" && (
               <div className="m-1 w-[1px] grow bg-gray-300"></div>
             )}
@@ -140,7 +97,7 @@ function EditorToolbar() {
               handleChooseItem={handleChooseItem}
               handleDragStart={onDragStart}
             />
-          </>
+          </div>
         ))}
       </div>
     </div>

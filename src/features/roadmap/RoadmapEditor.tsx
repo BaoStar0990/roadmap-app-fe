@@ -6,19 +6,18 @@ import {
   Controls,
   MiniMap,
   ReactFlow,
-  useStore,
+  useReactFlow,
   type Connection,
   type Edge,
   type EdgeChange,
   type Node,
   type NodeChange,
   type NodeTypes,
-  type ReactFlowInstance,
 } from "@xyflow/react";
 
 import "@xyflow/react/dist/style.css";
 import "allotment/dist/style.css";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { createMouse, mouseSender } from "../../socket/mouse-actions";
 import socket from "../../socket/socket";
 import { useAppDispatch } from "../../store/hooks";
@@ -32,13 +31,20 @@ import {
   convertToNodeRequest,
 } from "./utils/convert-data";
 
-function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
-  const [reactFlowInstance, setReactFlowInstance] =
-    useState<ReactFlowInstance | null>(null);
-  const nodes = useStore((state) => state.nodes);
-  const edges = useStore((state) => state.edges);
-  const setNodes = useStore((state) => state.setNodes);
-  const setEdges = useStore((state) => state.setEdges);
+function RoadmapEditor({
+  roadmapId,
+  nodes,
+  edges,
+  setNodes,
+  setEdges,
+}: {
+  roadmapId: string;
+  nodes: Node[];
+  edges: Edge[];
+  setNodes: (nodes: Node[]) => void;
+  setEdges: (edges: Edge[]) => void;
+}) {
+  const reactFlow = useReactFlow();
 
   const dispatch = useAppDispatch();
 
@@ -52,10 +58,10 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
     dispatch(setSelectedComponent({ id: null, type: null }));
   };
 
-  // thêm trình xử lý sự kiện
+  // // thêm trình xử lý sự kiện
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
-      setNodes(applyNodeChanges(changes, nodes));
+      const updated = applyNodeChanges(changes, nodes);
       const nodeChanges = convertNodeChangesToNodes(changes, nodes);
       nodeChanges.map((n) => {
         console.log(n);
@@ -64,13 +70,14 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
           node: convertToNodeRequest(n),
         });
       });
+      setNodes(updated);
     },
-    [nodes, roadmapId, setNodes]
+    [nodes]
   );
 
   const onEdgesChange = useCallback(
     (changes: EdgeChange[]) => {
-      setEdges(applyEdgeChanges(changes, edges));
+      const updated = applyEdgeChanges(changes, edges);
       const edgeChanges = convertEdgeChangesToEdges(changes, edges);
       edgeChanges.map((n) => {
         socket.emit("update_edge", {
@@ -78,13 +85,14 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
           edge: convertToEdgeRequest(n),
         });
       });
+      setEdges(updated);
     },
-    [edges, roadmapId, setEdges]
+    [edges]
   );
 
   const onConnect = useCallback(
     (params: Connection) => {
-      setEdges(addEdge({ ...params, animated: false }, edges));
+      setEdges(addEdge({ ...params }, edges));
     },
     [edges, setEdges]
   );
@@ -94,7 +102,7 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
     "rounded-rectangle": RoundedRectangle,
   };
   const edgeTypes = {
-    "straingt-edge": StraightEdge,
+    "straight-edge": StraightEdge,
   };
 
   // Cho phép drop
@@ -114,9 +122,8 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
       id: crypto.randomUUID(),
       position: { x: position.x, y: position.y },
       data: {
-        label: "Text",
+        label: "New Node",
         content: "Nội dung của node",
-        status: "pending",
       },
       type: nodeType,
     };
@@ -139,7 +146,7 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
   // handle mouse move
   useEffect(() => {
     if (!roadmapId) return;
-    if (!reactFlowInstance) return;
+    if (!reactFlow) return;
 
     const handleMouseMove = ({
       x,
@@ -150,7 +157,7 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
       y: number;
       id: string;
     }) => {
-      const screenPos = reactFlowInstance.flowToScreenPosition({
+      const screenPos = reactFlow.flowToScreenPosition({
         x,
         y,
       });
@@ -172,14 +179,14 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
       pointer.style.left = `${screenPos.x - rect.left}px`;
       pointer.style.top = `${screenPos.y - rect.top}px`;
     };
-    const cleanupSender = mouseSender(roadmapId, reactFlowInstance);
+    const cleanupSender = mouseSender(roadmapId, reactFlow);
     socket.on("mouse_move", handleMouseMove);
 
     return () => {
       cleanupSender?.();
       socket.off("mouse_move", handleMouseMove);
     };
-  }, [roadmapId, reactFlowInstance]);
+  }, [roadmapId, reactFlow]);
 
   return (
     <ReactFlow
@@ -195,9 +202,7 @@ function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
       onNodeClick={handleNodeClick}
       onEdgeClick={handleEdgeClick}
       onPaneClick={handlePaneClick}
-      onInit={(instance) => {
-        setReactFlowInstance(instance);
-      }}
+      onInit={(instance) => instance}
       fitView
     >
       <Background />

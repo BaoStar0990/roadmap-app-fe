@@ -1,7 +1,18 @@
-import { useStore } from "@xyflow/react";
+import {
+  useEdgesState,
+  useNodesState,
+  type Edge,
+  type Node,
+} from "@xyflow/react";
+import { Allotment } from "allotment";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { Bounce, toast, ToastContainer } from "react-toastify";
+import EditorHeader from "../components/Header/EditorHeader";
+import EditorToolbar from "../features/roadmap/components/editor-toolbar/EditorToolbar";
+import RightPanel from "../features/roadmap/components/right-panel/RightPanel";
 import RoadmapCanvas from "../features/roadmap/RoadmapEditor";
+import { RoadmapService } from "../features/roadmap/services/roadmap.service";
 import {
   convertToEdge,
   convertToEdges,
@@ -16,25 +27,17 @@ import {
   removePointerById,
   setPointer,
 } from "../store/slices/roadmap/editorSlice";
-import { Allotment } from "allotment";
-import EditorHeader from "../components/Header/EditorHeader";
-import EditorToolbar from "../features/roadmap/components/editor-toolbar/EditorToolbar";
-import RightPanel from "../features/roadmap/components/right-panel/RightPanel";
 import type {
   EdgeResponse,
   NodeResponse,
   RoadmapResponse,
 } from "../types/dto/roadmap.dto";
-import { RoadmapService } from "../features/roadmap/services/roadmap.service";
-import { Bounce, toast, ToastContainer } from "react-toastify";
 
 function EditorRoadmapPage() {
   const { id } = useParams();
 
-  const setNodes = useStore((state) => state.setNodes);
-  const nodes = useStore((state) => state.nodes);
-  const setEdges = useStore((state) => state.setEdges);
-  const edges = useStore((state) => state.edges);
+  const [nodes, setNodes] = useNodesState<Node>([]);
+  const [edges, setEdges] = useEdgesState<Edge>([]);
   const [roadmap, setRoadmap] = useState<RoadmapResponse>();
 
   const dispatch = useAppDispatch();
@@ -157,7 +160,13 @@ function EditorRoadmapPage() {
           >
             {/* MIDDLE PANE */}
             <Allotment.Pane className="h-full w-full relative">
-              <RoadmapCanvas roadmapId={id || ""} />
+              <RoadmapCanvas
+                roadmapId={id || ""}
+                nodes={nodes}
+                edges={edges}
+                setNodes={setNodes}
+                setEdges={setEdges}
+              />
               <EditorToolbar />
             </Allotment.Pane>
 

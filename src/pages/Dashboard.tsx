@@ -20,7 +20,6 @@ function Dashboard() {
   const [yourCustomRoadmap, setYourCustomRoadmap] = useState<RoadmapResponse[]>(
     []
   );
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [yourSharedRoadmap, setYourSharedRoadmap] = useState<RoadmapResponse[]>(
     []
   );
@@ -49,6 +48,7 @@ function Dashboard() {
       }
     };
     fetchYourCustomRoadmap();
+    setYourSharedRoadmap([]);
   }, []);
 
   return (

@@ -27,9 +27,30 @@ axiosInstance.interceptors.response.use(
     // Do something with response data
     return response.data;
   },
-  function (error) {
-    // Any status codes that falls outside the range of 2xx cause this function to trigger
-    // Do something with response error
+  function async(error) {
+    const originalRequest = error.config;
+
+    if (!error.response || error.response.status !== 401) {
+      return Promise.reject(error);
+    }
+    // Avoid infinite loop
+    if (originalRequest._retry) {
+      return Promise.reject(error);
+    }
+
+    // Đánh dấu request đã retry 1 lần
+    originalRequest._retry = true;
+
+    if (error.response && error.response.status === 401) {
+      console.log("Response: ", error.response.data);
+      if (error.response.data?.code === 2003) {
+        console.log("refresh token");
+        // Retry request gốc với token mới
+        return axiosInstance(originalRequest);
+      } else if (error.response.data?.code === 2004) {
+        window.location.href = "/login";
+      }
+    }
     return Promise.reject(error);
   }
 );
