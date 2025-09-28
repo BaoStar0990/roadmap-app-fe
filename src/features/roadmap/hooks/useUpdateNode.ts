@@ -1,10 +1,11 @@
-import { useStore, type Node } from "@xyflow/react";
+import { useReactFlow, type Node } from "@xyflow/react";
 import socket from "../../../socket/socket";
 import { convertToNodeRequest } from "../utils/convert-data";
 
 export function useUpdateNode() {
-  const setNodes = useStore((state) => state.setNodes);
-  const nodes = useStore((state) => state.nodes);
+  const reactFlow = useReactFlow();
+
+  const nodes = reactFlow.getNodes();
 
   const updateNode = (id: string, updater: (node: Node) => Node) => {
     let updatedNode: Node | null = null;
@@ -17,7 +18,7 @@ export function useUpdateNode() {
       return n;
     });
 
-    setNodes(newNodes);
+    reactFlow.setNodes(newNodes);
 
     if (updatedNode) {
       const roadmapId = "roadmap-01";

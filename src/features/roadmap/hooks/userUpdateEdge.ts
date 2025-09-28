@@ -1,10 +1,10 @@
-import { useStore, type Edge } from "@xyflow/react";
+import { useReactFlow, type Edge } from "@xyflow/react";
 import { convertToEdgeRequest } from "../utils/convert-data";
 import socket from "../../../socket/socket";
 
 export function useUpdateEdge() {
-  const setEdges = useStore((state) => state.setEdges);
-  const edges = useStore((state) => state.edges);
+  const reactFlow = useReactFlow();
+  const edges = reactFlow.getEdges();
 
   const updateEdge = (id: string, updater: (edges: Edge) => Edge) => {
     let updateEdge = null;
@@ -15,7 +15,7 @@ export function useUpdateEdge() {
       }
       return n;
     });
-    setEdges(newEdges);
+    reactFlow.setEdges(newEdges);
     if (updateEdge) {
       const roadmapId = "roadmap-01";
       const edgeReq = convertToEdgeRequest(updateEdge);

@@ -3,7 +3,18 @@ import type { CSSProperties } from "react";
 
 export type RoadmapResponse = {
   id: string;
-  name?: string;
+  name: string;
+  description?: string;
+  nodes: NodeResponse[];
+  edges: EdgeResponse[];
+  privileges: {
+    [key: string]: boolean;
+  };
+};
+
+export type CreateRoadmapRequest = {
+  name: string;
+  description: string | null;
   nodes: NodeResponse[];
   edges: EdgeResponse[];
 };

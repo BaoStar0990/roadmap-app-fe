@@ -5,8 +5,9 @@ import Button from "../Button/Button";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { useState } from "react";
 import Acess from "../../features/roadmap/components/access/Access";
+import type { RoadmapResponse } from "../../types/dto/roadmap.dto";
 
-function EditorHeader() {
+function EditorHeader({ roadmap }: { roadmap: RoadmapResponse }) {
   const [openAcess, setOpenAcess] = useState(false);
 
   return (
@@ -24,11 +25,15 @@ function EditorHeader() {
       )}
       <div className="">
         <div className="flex flex-row gap-1 items-center">
-          <div className="font-bold text-[18px]">Front End</div>
+          <div className="font-bold text-[18px]">{roadmap.name}</div>
           <FaRegEdit className="cursor-pointer" />
           <PiDotsThreeBold className="cursor-pointer" />
         </div>
-        <div>Description for roadmap</div>
+        <div className="line-clamp-1">
+          {roadmap.description && roadmap.description.length > 100
+            ? roadmap.description.slice(0, 100) + "..."
+            : roadmap.description}
+        </div>
       </div>
       <div className="flex flex-row gap-3 pt-1 pb-1">
         <div

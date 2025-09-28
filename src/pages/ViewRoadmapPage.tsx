@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { FaRegEdit } from "react-icons/fa";
 import { IoMdArrowBack } from "react-icons/io";
@@ -9,9 +9,19 @@ import { useNavigate, useParams } from "react-router-dom";
 import Button from "../components/Button/Button";
 import RoadmapViewer from "../features/roadmap/RoadmapViewer";
 import ActionDropdown from "../components/ActionDropdown/ActionDropdown";
+import { RoadmapService } from "../features/roadmap/services/roadmap.service";
+import {
+  convertToEdges,
+  convertToTopics,
+} from "../features/roadmap/utils/convert-data";
+import type { Edge, Node } from "@xyflow/react";
+import type { RoadmapResponse } from "../types/dto/roadmap.dto";
 
 function ViewRoadmapPage() {
   const [openAction, setOpenAction] = useState(false);
+  const [roadmap, setRoadmap] = useState<RoadmapResponse>();
+  const [nodes, setNodes] = useState<Node[]>([]);
+  const [edges, setEdges] = useState<Edge[]>([]);
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -36,6 +46,19 @@ function ViewRoadmapPage() {
       onClick: () => console.log("Delete clicked"),
     },
   ];
+
+  useEffect(() => {
+    RoadmapService.getRoadmapById(id || "")
+      .then((res) => {
+        // console.log(res?.metadata);
+        setRoadmap(res?.result);
+        // console.log(roadmap?.nodes);
+        setNodes(convertToTopics(roadmap?.nodes || []));
+        setEdges(convertToEdges(roadmap?.edges || []));
+      })
+      .catch((err) => console.log(err));
+  }, [id]);
+
   return (
     <div className="bg-white ">
       {openAction && (
@@ -48,8 +71,8 @@ function ViewRoadmapPage() {
         <div className="col-span-2 col-start-2">
           <div className="flex flex-col gap-3">
             <div>Create by Xuân Hương</div>
-            <div className="text-[32px] font-bold">Front end</div>
-            <div className="text-[#8A8A8A]">Description for roadmap</div>
+            <div className="text-[32px] font-bold">{roadmap?.name}</div>
+            <div className="text-[#8A8A8A]">{roadmap?.description}</div>
             <div className="flex flex-row justify-between">
               <div className="flex flex-row gap-4">
                 <Button
@@ -64,16 +87,18 @@ function ViewRoadmapPage() {
                   backgroundColor="#FDC700"
                 />
               </div>
-              <div className="relative">
-                <Button
-                  text="Action"
-                  icon={<BsThreeDotsVertical />}
-                  onClick={() => setOpenAction(true)}
-                  border={true}
-                />
-                {/* dropdown */}
-                <ActionDropdown isOpen={openAction} items={dropdownItems} />
-              </div>
+              {roadmap?.privileges?.["edit"] && (
+                <div className="relative">
+                  <Button
+                    text="Action"
+                    icon={<BsThreeDotsVertical />}
+                    onClick={() => setOpenAction(true)}
+                    border={true}
+                  />
+                  {/* dropdown */}
+                  <ActionDropdown isOpen={openAction} items={dropdownItems} />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -100,7 +125,7 @@ function ViewRoadmapPage() {
         </div>
       </div>
       <div className="h-[800px]">
-        <RoadmapViewer roadmapId={id || ""} />
+        <RoadmapViewer nodes={nodes} edges={edges} />
       </div>
     </div>
   );

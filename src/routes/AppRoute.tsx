@@ -41,11 +41,11 @@ function AppRoute() {
           <Route
             path="/account/:section"
             element={
-              // <ProtectedRoute
-              //   requiredRoles={[USER_ROLES.STUDENT, USER_ROLES.TEACHER]}
-              // >
-              <Account />
-              // </ProtectedRoute>
+              <ProtectedRoute
+                requiredRoles={[USER_ROLES.STUDENT, USER_ROLES.TEACHER]}
+              >
+                <Account />
+              </ProtectedRoute>
             }
           />
           <Route index element={<HomePage />}></Route>
@@ -56,9 +56,9 @@ function AppRoute() {
         <Route
           path="/roadmap/edt/:id"
           element={
-            // <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
-            <EditorRoadmapPage />
-            // </ProtectedRoute>
+            <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
+              <EditorRoadmapPage />
+            </ProtectedRoute>
           }
         ></Route>
         <Route path="/forbidden" element={<Forbidden />} />
