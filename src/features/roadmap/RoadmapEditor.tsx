@@ -18,18 +18,26 @@ import {
 import "@xyflow/react/dist/style.css";
 import "allotment/dist/style.css";
 import { useCallback, useEffect } from "react";
+import {
+  ContentNodeTypes,
+  CustomeNodeTypes,
+} from "../../constants/roadmap-config";
 import { createMouse, mouseSender } from "../../socket/mouse-actions";
 import socket from "../../socket/socket";
 import { useAppDispatch } from "../../store/hooks";
 import { setSelectedComponent } from "../../store/slices/roadmap/editorSlice";
 import { StraightEdge } from "./components/edges/Edges";
-import RoundedRectangle from "./components/nodes/RoundedRectangle";
+import LabelNode from "./components/nodes/LabelNode";
+import RoundedRectangleNode from "./components/nodes/RectangleNode";
+import TitleNode from "./components/nodes/ParagraphNode";
 import {
   convertEdgeChangesToEdges,
   convertNodeChangesToNodes,
   convertToEdgeRequest,
   convertToNodeRequest,
 } from "./utils/convert-data";
+import type { NodeData } from "../../types/Node";
+import { GroupNode } from "./components/nodes/LabeledGroupNode";
 
 function RoadmapEditor({
   roadmapId,
@@ -99,7 +107,10 @@ function RoadmapEditor({
 
   // định nghĩa các loại custom node, edge
   const nodeTypes: NodeTypes = {
-    "rounded-rectangle": RoundedRectangle,
+    [CustomeNodeTypes.RECTANGLE_TOPIC]: RoundedRectangleNode,
+    [CustomeNodeTypes.LABEL]: LabelNode,
+    [CustomeNodeTypes.PARAGRAPH]: TitleNode,
+    [CustomeNodeTypes.LABELED_GROUP]: GroupNode,
   };
   const edgeTypes = {
     "straight-edge": StraightEdge,
@@ -118,16 +129,55 @@ function RoadmapEditor({
     if (!nodeType) return;
     const position = { x: event.clientX - 250, y: event.clientY - 40 };
 
-    const newNode: Node = {
-      id: crypto.randomUUID(),
-      position: { x: position.x, y: position.y },
-      data: {
-        label: "New Node",
-        content: "Nội dung của node",
-      },
-      type: nodeType,
+    const baseData: NodeData = {
+      label: `${nodeType}`,
+      type: "NO_TOPIC_NODE",
     };
-    setNodes([...nodes, newNode]);
+
+    if (ContentNodeTypes.has(nodeType)) {
+      baseData.type = "TOPIC_NODE";
+    }
+
+    if (nodeType === CustomeNodeTypes.LABELED_GROUP) {
+      const groupId = crypto.randomUUID();
+
+      const groupNode: Node = {
+        id: groupId,
+        type: CustomeNodeTypes.LABELED_GROUP,
+        position,
+        data: { label: "Group Node", position: "top-right" },
+        width: 380,
+        height: 200,
+      };
+
+      const child1: Node = {
+        id: crypto.randomUUID(),
+        position: { x: 50, y: 100 },
+        data: { label: "Node" },
+        type: CustomeNodeTypes.RECTANGLE_TOPIC,
+        parentId: groupId,
+        extent: "parent",
+      };
+
+      const child2: Node = {
+        id: crypto.randomUUID(),
+        position: { x: 200, y: 50 },
+        data: { label: "Node" },
+        type: CustomeNodeTypes.RECTANGLE_TOPIC,
+        parentId: groupId,
+        extent: "parent",
+      };
+
+      setNodes([...nodes, groupNode, child1, child2]);
+    } else {
+      const newNode: Node = {
+        id: crypto.randomUUID(),
+        position,
+        data: baseData,
+        type: nodeType,
+      };
+      setNodes([...nodes, newNode]);
+    }
   };
 
   // useEffect(() => {

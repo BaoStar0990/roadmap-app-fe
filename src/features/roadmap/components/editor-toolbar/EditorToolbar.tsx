@@ -1,7 +1,11 @@
 import React, { useState, type JSX } from "react";
-import { Icons } from "../../../../assets/icons";
-import Tool from "./Tool";
+import { BsTextParagraph } from "react-icons/bs";
 import { HiOutlineViewGridAdd } from "react-icons/hi";
+import { IoTextOutline } from "react-icons/io5";
+import { PiRectangleLight } from "react-icons/pi";
+import { CustomeNodeTypes } from "../../../../constants/roadmap-config";
+import Tool from "./Tool";
+import { AiOutlineGroup } from "react-icons/ai";
 
 export interface Item {
   type: string;
@@ -15,12 +19,37 @@ export interface ItemGroup {
 
 const itemGroups: ItemGroup[] = [
   {
-    name: "reactangle",
+    name: "topic",
     items: [
       {
-        type: "rounded-rectangle",
-        label: "Rounded Rectangle",
-        img: <Icons.Shapes.RoundedRectangle />,
+        type: CustomeNodeTypes.RECTANGLE_TOPIC,
+        label: "Reactangle topic",
+        img: <PiRectangleLight />,
+      },
+    ],
+  },
+  {
+    name: "label",
+    items: [
+      {
+        type: CustomeNodeTypes.LABEL,
+        label: "Label",
+        img: <IoTextOutline />,
+      },
+      {
+        type: CustomeNodeTypes.LABELED_GROUP,
+        label: "Labeled group",
+        img: <AiOutlineGroup />,
+      },
+    ],
+  },
+  {
+    name: "paragraph",
+    items: [
+      {
+        type: CustomeNodeTypes.PARAGRAPH,
+        label: "Paragraph",
+        img: <BsTextParagraph />,
       },
     ],
   },
@@ -28,20 +57,46 @@ const itemGroups: ItemGroup[] = [
     name: "all",
     items: [
       {
-        type: "rounded-rectangle",
-        label: "Rounded Rectangle",
-        img: <Icons.Shapes.RoundedRectangle />,
+        type: CustomeNodeTypes.RECTANGLE_TOPIC,
+        label: "Reactangle topic",
+        img: <PiRectangleLight />,
+      },
+      {
+        type: CustomeNodeTypes.LABEL,
+        label: "Label",
+        img: <IoTextOutline />,
+      },
+      {
+        type: CustomeNodeTypes.PARAGRAPH,
+        label: "Paragraph",
+        img: <BsTextParagraph />,
       },
     ],
   },
 ];
 const itemChoosesInit: Map<string, Item> = new Map([
   [
-    "reactangle",
+    "topic",
     {
-      type: "rounded-rectangle",
-      label: "Rounded Rectangle",
-      img: <Icons.Shapes.RoundedRectangle />,
+      type: CustomeNodeTypes.RECTANGLE_TOPIC,
+      label: "Reactangle topic",
+      img: <PiRectangleLight />,
+    },
+  ],
+  [
+    "label",
+    {
+      type: CustomeNodeTypes.LABEL,
+      label: "Label",
+      img: <IoTextOutline />,
+    },
+  ],
+  [
+    "paragraph",
+    {
+      type: CustomeNodeTypes.PARAGRAPH,
+      label: "Paragraph",
+      img: <BsTextParagraph />,
     },
   ],
   [

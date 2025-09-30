@@ -2,6 +2,7 @@ export type NodeData = {
   label?: string;
   content?: string;
   status?: NodeStatus;
+  type?: string;
   [key: string]: unknown;
 };
 

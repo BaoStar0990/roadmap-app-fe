@@ -2,10 +2,7 @@ import type { XYPosition } from "@xyflow/react";
 import { useEffect, type CSSProperties } from "react";
 import type { NodeData } from "../../../../../types/Node";
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
-import BackgroundNode from "./BackgroundNode";
-import BorderNode from "./BorderNode";
 import Dimension from "./Dimension";
-import NodeColor from "./NodeColor";
 
 interface PropertiesProps {
   id: string;
@@ -15,38 +12,14 @@ interface PropertiesProps {
   style: CSSProperties | undefined;
 }
 
-function Properties({ id, data, position, measured, style }: PropertiesProps) {
+function ParagraphProperties({
+  id,
+  data,
+  position,
+  measured,
+}: PropertiesProps) {
   const updateNode = useUpdateNode();
 
-  const handleSetColor = (bg: string, border: string) => {
-    updateNode(id, (node) => ({
-      ...node,
-      style: {
-        ...node.style,
-        backgroundColor: bg,
-        borderColor: border,
-      },
-    }));
-  };
-  const handleSetBgColor = (color: string) => {
-    console.log("background-node: ", color);
-    updateNode(id, (node) => ({
-      ...node,
-      style: {
-        ...node.style,
-        backgroundColor: color,
-      },
-    }));
-  };
-  const handleSetBorderColor = (color: string) => {
-    updateNode(id, (node) => ({
-      ...node,
-      style: {
-        ...node.style,
-        borderColor: color,
-      },
-    }));
-  };
   const handlePositionChange = (position: { x: number; y: number }) => {
     updateNode(id, (node) => ({
       ...node,
@@ -91,26 +64,8 @@ function Properties({ id, data, position, measured, style }: PropertiesProps) {
         onPositionChange={handlePositionChange}
         onMeasuredChange={handleMeasuredChange}
       />
-      <div>
-        <div className="font-thin text-sm text-gray-600 text-[14px]">
-          NODE COLOR
-        </div>
-        <NodeColor
-          bgColor={style?.backgroundColor || "#fbbf24"}
-          borderColor={style?.borderColor || "#000000"}
-          onChange={handleSetColor}
-        />
-      </div>
-      <BackgroundNode
-        color={style?.backgroundColor || "#fbbf24"}
-        onChange={handleSetBgColor}
-      />
-      <BorderNode
-        color={style?.borderColor || "#000000"}
-        onChange={handleSetBorderColor}
-      />
     </div>
   );
 }
 
-export default Properties;
+export default ParagraphProperties;

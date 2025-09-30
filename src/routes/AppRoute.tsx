@@ -56,9 +56,10 @@ function AppRoute() {
         <Route
           path="/roadmap/edt/:id"
           element={
-            <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
-              <EditorRoadmapPage />
-            </ProtectedRoute>
+            // <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
+            //   <EditorRoadmapPage />
+            // </ProtectedRoute>
+            <EditorRoadmapPage />
           }
         ></Route>
         <Route path="/forbidden" element={<Forbidden />} />

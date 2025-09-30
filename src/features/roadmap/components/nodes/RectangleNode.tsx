@@ -2,47 +2,32 @@ import {
   Handle,
   NodeResizer,
   Position,
-  useStore,
+  useNodes,
   type Node,
   type NodeProps,
 } from "@xyflow/react";
 import { useState } from "react";
-import { useUpdateNode } from "../../hooks/useUpdateNode";
 
-export const RoundedRectangle = (props: NodeProps<Node>) => {
+export const RectangleNode = (props: NodeProps<Node>) => {
   const { id, data, selected } = props;
 
-  const node = useStore((state) => state.nodes.find((n) => n.id === id));
-  const updateNode = useUpdateNode();
+  const nodes = useNodes();
+  const node = nodes.find((n) => n.id === id);
 
   const [isHover, setIsHover] = useState(false);
-  const [editing, setEditing] = useState(false);
 
   const measured = node?.measured;
   const style = node?.style;
-
-  const handleDoubleClick = () => {
-    setEditing(true);
-  };
-
-  const handleTextChange = (text: string) => {
-    // setEditing(false);
-    updateNode(id, (node) => ({
-      ...node,
-      data: { ...node.data, label: text },
-    }));
-  };
 
   return (
     <div
       style={{
         backgroundColor: style?.backgroundColor || "#fbbf24",
         borderColor: style?.borderColor || "#000000ff",
-        width: measured?.width,
-        height: measured?.height,
+        width: measured?.width || 184,
+        height: measured?.height || 44,
       }}
-      className={`p-2 border-2  rounded-md  text-center .react-flow__node-customNode`}
-      onDoubleClick={handleDoubleClick}
+      className={`p-2 border-2 h-full w-full rounded-md  text-center .react-flow__node-customNode`}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
     >
@@ -81,18 +66,14 @@ export const RoundedRectangle = (props: NodeProps<Node>) => {
         minWidth={100}
         minHeight={30}
       />
-      {editing ? (
-        <input
-          autoFocus
-          value={data?.label as string}
-          onChange={(e) => handleTextChange(e.target.value)}
-          className="nodrag focus:outline-none"
-        />
-      ) : (
-        <div className="w-full h-full flex items-center justify-center font-bold">
-          {data?.label as string}
-        </div>
-      )}
+      {/* text */}
+      <div
+        style={{ fontSize: style?.fontSize || 14 }}
+        className="w-full h-full flex items-center justify-center font-bold"
+      >
+        {data?.label as string}
+      </div>
+
       <Handle
         id="right-in"
         type="target"
@@ -126,4 +107,4 @@ export const RoundedRectangle = (props: NodeProps<Node>) => {
   );
 };
 
-export default RoundedRectangle;
+export default RectangleNode;

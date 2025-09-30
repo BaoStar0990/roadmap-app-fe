@@ -8,12 +8,12 @@ import {
 
 import "@xyflow/react/dist/style.css";
 import "allotment/dist/style.css";
-import {  useState } from "react";
+import { useState } from "react";
 import { StraightEdge } from "./components/edges/Edges";
-import RoundedRectangle from "./components/nodes/RoundedRectangle";
+import RoundedRectangle from "./components/nodes/RectangleNode";
 import Content from "./components/right-panel/content/Content";
 
-function RoadmapViewer({ nodes, edges }: { nodes: Node[], edges: Edge[] }) {
+function RoadmapViewer({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
   const [openContent, setOpenContent] = useState(false);
   const [content, setContent] = useState<string>();
   const [idNode, setIdNode] = useState<string>();

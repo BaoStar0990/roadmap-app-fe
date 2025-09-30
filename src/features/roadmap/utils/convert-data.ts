@@ -12,7 +12,8 @@ export function convertToTopic(response: NodeResponse): Node {
     data: {
       label: response.label,
       content: response.content,
-      status: response.status,
+      type: response.type,
+      progressStatus: response.progressStatus,
     },
     style: response.style?.decoration,
     measured: response.style.measured,
@@ -47,7 +48,8 @@ export function convertToNodeRequest(request: Node): NodeResponse {
     id: request.id,
     content: request.data?.content as string | undefined,
     label: request.data?.label as string | undefined,
-    status: request.data?.status as string | undefined,
+    progressStatus: request.data?.progressStatus as string | undefined,
+    type: request.data?.type as string,
     style: {
       position: request.position,
       measured: {
