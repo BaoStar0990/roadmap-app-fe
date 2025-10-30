@@ -22,6 +22,7 @@ export const RectangleNode = (props: NodeProps<Node>) => {
   return (
     <div
       style={{
+        display: "inline-block",
         backgroundColor: style?.backgroundColor || "#fbbf24",
         borderColor: style?.borderColor || "#000000ff",
         width: measured?.width || 184,

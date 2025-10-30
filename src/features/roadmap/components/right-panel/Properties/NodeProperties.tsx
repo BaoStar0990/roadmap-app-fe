@@ -7,6 +7,7 @@ import BorderNode from "./BorderNode";
 import Dimension from "./Dimension";
 import NodeColor from "./NodeColor";
 import TextSize from "./TextSize";
+import TextColor from "./components/TextColor";
 
 interface PropertiesProps {
   id: string;
@@ -51,6 +52,15 @@ function NodeProperties({
       style: {
         ...node.style,
         borderColor: color,
+      },
+    }));
+  };
+  const handleSetTextColor = (color: string) => {
+    updateNode(id, (node) => ({
+      ...node,
+      style: {
+        ...node.style,
+        color: color,
       },
     }));
   };
@@ -123,6 +133,10 @@ function NodeProperties({
       <BorderNode
         color={style?.borderColor || "#000000"}
         onChange={handleSetBorderColor}
+      />
+      <TextColor
+        color={style?.color || "#000000ff"}
+        onChange={handleSetTextColor}
       />
       <TextSize
         textSize={style?.fontSize || 14}

@@ -2,7 +2,12 @@ import type { XYPosition } from "@xyflow/react";
 import { useEffect, type CSSProperties } from "react";
 import type { NodeData } from "../../../../../types/Node";
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
+import BackgroundNode from "./BackgroundNode";
+import BorderNode from "./BorderNode";
+import TextColor from "./components/TextColor";
 import Dimension from "./Dimension";
+import TextSize from "./TextSize";
+import TextAlign from "./components/TextAlign";
 
 interface PropertiesProps {
   id: string;
@@ -17,6 +22,7 @@ function ParagraphProperties({
   data,
   position,
   measured,
+  style,
 }: PropertiesProps) {
   const updateNode = useUpdateNode();
 
@@ -29,6 +35,53 @@ function ParagraphProperties({
       },
     }));
   };
+
+  const handleSetBgColor = (color: string) => {
+    console.log("background-node: ", color);
+    updateNode(id, (node) => ({
+      ...node,
+      style: {
+        ...node.style,
+        backgroundColor: color,
+      },
+    }));
+  };
+  const handleSetBorderColor = (color: string) => {
+    updateNode(id, (node) => ({
+      ...node,
+      style: {
+        ...node.style,
+        borderColor: color,
+      },
+    }));
+  };
+  const handleSetTextSize = (size: string | number) => {
+    updateNode(id, (node) => ({
+      ...node,
+      style: {
+        ...node.style,
+        fontSize: size,
+      },
+    }));
+  };
+  const handleSetTextAlign = (align: "left" | "center" | "right" | "justify") => {
+    updateNode(id, (node) => ({
+      ...node,
+      style: {
+        ...node.style,
+        textAlign: align,
+      },
+    }));
+  };
+  const handleSetTextColor = (color: string) => {
+    updateNode(id, (node) => ({
+      ...node,
+      style: {
+        ...node.style,
+        color: color,
+      },
+    }));
+  };
   const handleMeasuredChange = (measured: { w: number; h: number }) => {
     updateNode(id, (node) => ({
       ...node,
@@ -38,13 +91,23 @@ function ParagraphProperties({
       },
     }));
   };
-
   useEffect(() => {}, [updateNode]);
+
+  const safeTextAlign = ((): "left" | "center" | "right" | "justify" => {
+    const a = style?.textAlign as string | undefined;
+    if (a === "left" || a === "center" || a === "right" || a === "justify") {
+      return a;
+    }
+    return "center";
+  })();
+
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <div className="font-thin text-sm text-gray-600 text-[14px]">LABEL</div>
-        <input
+        <div className="font-thin text-sm text-gray-600 text-[14px]">
+          PARAGRAPH
+        </div>
+        <textarea
           value={data.label}
           onChange={(e) =>
             updateNode(id, (node) => ({
@@ -63,6 +126,27 @@ function ParagraphProperties({
         position={position}
         onPositionChange={handlePositionChange}
         onMeasuredChange={handleMeasuredChange}
+      />
+
+      <BackgroundNode
+        color={style?.backgroundColor || "#fbbf24"}
+        onChange={handleSetBgColor}
+      />
+      <BorderNode
+        color={style?.borderColor || "#000000"}
+        onChange={handleSetBorderColor}
+      />
+      <TextColor
+        color={style?.color || "#000000ff"}
+        onChange={handleSetTextColor}
+      />
+      <TextSize
+        textSize={style?.fontSize || 14}
+        onTextSizeChange={handleSetTextSize}
+      />
+      <TextAlign
+        textAlign={safeTextAlign}
+        onChange={handleSetTextAlign}
       />
     </div>
   );

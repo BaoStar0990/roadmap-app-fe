@@ -29,7 +29,7 @@ import { setSelectedComponent } from "../../store/slices/roadmap/editorSlice";
 import { StraightEdge } from "./components/edges/Edges";
 import LabelNode from "./components/nodes/LabelNode";
 import RoundedRectangleNode from "./components/nodes/RectangleNode";
-import TitleNode from "./components/nodes/ParagraphNode";
+import ParagraphNode from "./components/nodes/ParagraphNode";
 import {
   convertEdgeChangesToEdges,
   convertNodeChangesToNodes,
@@ -109,7 +109,7 @@ function RoadmapEditor({
   const nodeTypes: NodeTypes = {
     [CustomeNodeTypes.RECTANGLE_TOPIC]: RoundedRectangleNode,
     [CustomeNodeTypes.LABEL]: LabelNode,
-    [CustomeNodeTypes.PARAGRAPH]: TitleNode,
+    [CustomeNodeTypes.PARAGRAPH]: ParagraphNode,
     [CustomeNodeTypes.LABELED_GROUP]: GroupNode,
   };
   const edgeTypes = {

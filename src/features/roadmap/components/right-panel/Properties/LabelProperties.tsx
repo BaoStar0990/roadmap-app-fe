@@ -4,6 +4,7 @@ import { HiOutlineArrowsRightLeft } from "react-icons/hi2";
 import type { NodeData } from "../../../../../types/Node";
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
 import TextSize from "./TextSize";
+import TextColor from "./components/TextColor";
 
 interface PropertiesProps {
   id: string;
@@ -18,12 +19,7 @@ const round = (value?: number, decimals = 1) => {
   return Math.round(value * factor) / factor;
 };
 
-function LabelProperties({
-  id,
-  data,
-  position,
-  style,
-}: PropertiesProps) {
+function LabelProperties({ id, data, position, style }: PropertiesProps) {
   const updateNode = useUpdateNode();
 
   const handlePositionChange = (position: { x: number; y: number }) => {
@@ -42,6 +38,15 @@ function LabelProperties({
       style: {
         ...node.style,
         fontSize: size,
+      },
+    }));
+  };
+  const handleSetTextColor = (color: string) => {
+    updateNode(id, (node) => ({
+      ...node,
+      style: {
+        ...node.style,
+        color: color,
       },
     }));
   };
@@ -97,6 +102,10 @@ function LabelProperties({
         <HiOutlineArrowsRightLeft />
         <div>Auto size</div>
       </div>
+      <TextColor
+        color={style?.color || "#000000ff"}
+        onChange={handleSetTextColor}
+      />
       <TextSize
         textSize={style?.fontSize || 14}
         onTextSizeChange={handleSetTextSize}
