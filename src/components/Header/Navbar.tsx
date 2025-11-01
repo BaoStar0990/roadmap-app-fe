@@ -12,6 +12,9 @@ function Navbar() {
       <Link to="/dashboard" className="text-white hover-pointer">
         Roadmap
       </Link>
+      <Link to="/social" className="text-white hover-pointer">
+        Community
+      </Link>
       <Link to="#" className="text-white hover-pointer">
         About
       </Link>
