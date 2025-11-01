@@ -84,7 +84,13 @@ export default function FloatingSelect<T extends Record<string, any>>({
 
               {/* Icon */}
               {icon && (
-                <span className={`${theme === "dark" ? "float-select-icon-dark" : "float-select-icon-light"}`}>
+                <span
+                  className={`${
+                    theme === "dark"
+                      ? "float-select-icon-dark"
+                      : "float-select-icon-light"
+                  }`}
+                >
                   {icon}
                 </span>
               )}

@@ -1,19 +1,19 @@
-import { useEffect, useState } from "react";
-import Button from "../components/Button/Button";
-import { FaCirclePlus } from "react-icons/fa6";
-import { RoadmapService } from "../features/roadmap/services/roadmap.service";
-import { Bounce, toast, ToastContainer } from "react-toastify";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { FaCirclePlus } from "react-icons/fa6";
+import { IoCloseSharp } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
+import { Bounce, ToastContainer } from "react-toastify";
+import * as yup from "yup";
+import Button from "../components/Button/Button";
+import StandardInput from "../components/StandardInput/StandardInput";
+import { RoadmapService } from "../features/roadmap/services/roadmap.service";
 import type {
   CreateRoadmapRequest,
   RoadmapResponse,
 } from "../types/dto/roadmap.dto";
-import { IoCloseSharp } from "react-icons/io5";
-import StandardInput from "../components/StandardInput/StandardInput";
-import * as yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useForm } from "react-hook-form";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -40,9 +40,7 @@ function Dashboard() {
         console.error("Error fetching my roadmap:", error);
         if (error instanceof AxiosError) {
           if (error.response?.data?.code === 1003) {
-            toast.error("Please log in to continue.", {
-              onClose: () => navigate("/auth/?section=sign-in"),
-            });
+            navigate("/auth/?section=sign-in");
           }
         }
       }
@@ -237,11 +235,8 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
         p-2 flex flex-col justify-center items-center"
       >
         <StandardInput id="name" label="Name" control={control} required />
-        <div className="flex flex-col gap-1 w-full">
-          <label
-            htmlFor="description"
-            className="text-sm font-medium text-gray-700"
-          >
+        <div className="flex flex-col gap-1 w-full mb-7">
+          <label htmlFor="description" className="text-sm font-medium">
             Description
           </label>
           <textarea
@@ -255,9 +250,10 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
         {/* <FloatingSelect
           id="category"
           label="Category"
+          theme="light"
           control={control}
           options={[
-            { value: "MALE", label: "Male" },
+            { value: "front-end", label: "Front-end" },
             { value: "FEMALE", label: "Female" },
             { value: "OTHER", label: "Other" },
           ]}
