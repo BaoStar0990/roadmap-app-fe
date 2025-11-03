@@ -166,9 +166,29 @@ body {
   .float-select-dark {
     @apply w-full pr-8 bg-transparent border-b-2 border-cyan-400 focus:border-cyan-300 text-white outline-none py-2 text-base transition-colors duration-300 appearance-none;
   }
+  .float-select-dark:hover {
+    @apply border-cyan-300;
+  }
+
+  .float-select-dark:focus {
+    @apply border-cyan-300 shadow-lg shadow-cyan-500/20;
+  }
+
+  /* Style option */
+  .float-select-dark option {
+    @apply bg-black text-white;
+  }
 
   .float-select-label-dark {
     @apply absolute left-0 text-cyan-400 transition-all duration-300 cursor-pointer;
+  }
+  .float-select-label-light {
+    @apply absolute left-0
+         text-black
+         transition-all
+         duration-300
+         cursor-pointer
+         font-bold;
   }
 
   .float-select-label-dark-active {
@@ -184,7 +204,7 @@ body {
   }
 
   .float-select-option-dark {
-    @apply bg-[#021731] text-white;
+    @apply bg-[#021731] text-black;
   }
 
   .float-select-light {
@@ -196,7 +216,7 @@ body {
   }
 
   .float-select-label-light-active {
-    @apply -top-3 text-sm;
+    @apply -top-3 text-sm font-medium;
   }
 
   .float-select-label-light-unactive {
