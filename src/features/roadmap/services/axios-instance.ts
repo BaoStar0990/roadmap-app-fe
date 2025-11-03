@@ -47,7 +47,7 @@ axiosInstance.interceptors.response.use(
         // Retry request gốc với token mới
         return axiosInstance(originalRequest);
       } else if (error.response.data?.code === 2004) {
-        window.location.href = "/login";
+        window.location.href = "/auth";
       }
     }
     return Promise.reject(error);

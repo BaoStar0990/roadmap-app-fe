@@ -2,7 +2,7 @@ import axios from "axios";
 import { API_PROFILE_CONFIG } from "../../../constants/api-config";
 
 const axiosInstance = axios.create({
-  baseURL: API_PROFILE_CONFIG.BASE_URL,
+  baseURL: API_PROFILE_CONFIG.BASE_URL || "http://localhost:8082/profile",
   timeout: API_PROFILE_CONFIG.TIMEOUT,
   headers: { "Content-Type": "application/json" },
   withCredentials: true,
@@ -30,6 +30,7 @@ axiosInstance.interceptors.response.use(
   },
   function async(error) {
     const originalRequest = error.config;
+    console.log("Error response: ", error.response);
 
     if (!error.response || error.response.status !== 401) {
       return Promise.reject(error);
@@ -48,7 +49,7 @@ axiosInstance.interceptors.response.use(
         // Retry request gốc với token mới
         return axiosInstance(originalRequest);
       } else if (error.response.data?.code === 2004) {
-        window.location.href = "/login";
+        window.location.href = "/auth";
       }
     }
     return Promise.reject(error);

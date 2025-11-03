@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { Box, Button, Typography, Paper } from "@mui/material"
-import {  Avatar,   } from "@mui/material"
 import chibi from "../../../assets/images/chibi.jpg"
 
 interface Person {
@@ -58,7 +57,9 @@ const SuggestionPeople = () => {
                             />
 
                             <Box className="flex flex-col gap-2">
-                                <Typography className="text-white font-semibold">{person.name}</Typography>
+                                <Typography className="text-white font-semibold truncate max-w-1/2">
+                                    {person.name}
+                                </Typography>
                                 <Box className="flex gap-[1rem]">
                                     <Typography
                                         className="text-white font-semibold"

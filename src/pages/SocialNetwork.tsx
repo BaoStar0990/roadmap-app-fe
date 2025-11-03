@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   Card,
@@ -13,6 +13,7 @@ import FeedCard from "../components/SocialComponents/LandingPageComps/FeedCard";
 import OptionMenu from "../components/SocialComponents/LandingPageComps/OptionMenu";
 import SuggestionPeople from "../components/SocialComponents/LandingPageComps/SuggestionPeople";
 import SuggestionFeed from "../components/SocialComponents/LandingPageComps/SuggestionFeed";
+import { feedService } from "../features/social-network/apis/feed.service";
 
 const mockPosts = [
   {
@@ -149,15 +150,30 @@ const mockPosts = [
 
 
 export default function SocialPage() {
-  const [posts, setPosts] = useState(mockPosts);
+  
+  const [feeds, setFeeds] = useState(mockPosts);
 
-  const handleLike = (postId: number) => {
-    setPosts(
-      posts.map((post) =>
-        post.id === postId ? { ...post, liked: !post.liked } : post
-      )
-    );
-  };
+  // const handleLike = (postId: number) => {
+  //   setPosts(
+  //     posts.map((post) =>
+  //       post.id === postId ? { ...post, liked: !post.liked } : post
+  //     )
+  //   );
+  // };
+
+  useEffect(() => {
+    
+    (async () => {
+      try {
+        const feeds = await feedService.getFeeds();
+        console.log('Fetched feeds:', feeds);
+        setFeeds(feeds.data.data.feeds);
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+      }
+    })();
+
+  }, []);
 
   return (
     <div className="min-h-screen">
@@ -173,11 +189,12 @@ export default function SocialPage() {
 
           {/* Center Feed */}
           <div className="md:col-span-2 lg:col-span-2 overflow-y-auto scrollbar-hide h-screen space-y-4 pr-2">
-            {posts.map((post) => (
+            {feeds.map((feed) => (
               <FeedCard
-                key={post.id}
-                post={post}
-                onLike={() => handleLike(post.id)}
+                key={feed.id}
+                feed={feed}
+              // post={post}
+              // onLike={() => handleLike(post.id)}
               />
             ))}
           </div>

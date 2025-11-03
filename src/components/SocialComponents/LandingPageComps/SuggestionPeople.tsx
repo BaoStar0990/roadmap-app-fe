@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Box, Button, Typography, Paper } from "@mui/material"
 import { Add } from "@mui/icons-material"
 import chibi from "../../../assets/images/chibi.jpg"
+import { Link } from "react-router-dom"
 
 interface Person {
     id: number
@@ -51,14 +52,16 @@ const SuggestionPeople = () => {
                         }}
                     >
                         <Box className="flex items-center gap-4">
-                            <img
+                            <Link to="/">
+                                <img
                                 src={person.image || "/placeholder.svg"}
                                 alt={person.name}
                                 className="w-14 h-14 rounded-full object-cover"
                             />
+                            </Link>
 
                             <Box className="flex flex-col gap-2">
-                                <Typography className="text-white font-semibold">{person.name}</Typography>
+                                <Link to="/"><Typography className="text-white font-semibold">{person.name}</Typography></Link>
                                 <Button
                                     variant="outlined"
                                     size="small"

@@ -19,7 +19,7 @@ export default function OptionMenu() {
           <Button
             key={index}
             fullWidth
-            className="flex items-center justify-start gap-4 px-6 py-4 text-left"
+            className="flex items-center justify-start gap-3 px-6 py-4 text-left"
             sx={{
               backgroundColor: "#1a1f2e",
               color: "#ffffff",
@@ -36,6 +36,9 @@ export default function OptionMenu() {
                 fontSize: "20px",
                 color: "#ffffff",
               },
+              justifyContent: "flex-start",
+              textAlign: "left",
+              paddingLeft: "1.5rem",
             }}
           >
             <Icon />
