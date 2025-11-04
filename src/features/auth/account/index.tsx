@@ -60,8 +60,8 @@ function Account() {
       await authenticateService.logout();
       // Xoá token khỏi localStorage
       localStorage.removeItem(StorageKeys.PROFILE);
-      // Chuyển hướng về trang home
-      navigate("/");
+      // Chuyển hướng về trang login
+      navigate("/auth");
     } catch (error) {
       console.log("Logout error: ", error);
     }

@@ -44,11 +44,10 @@ axiosInstance.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       console.log("Response: ", error.response.data);
       if (error.response.data?.code === 2003) {
-        console.log("refresh token");
         // Retry request gốc với token mới
         return axiosInstance(originalRequest);
       } else if (error.response.data?.code === 2004) {
-        window.location.href = "/login";
+        window.location.href = "/auth";
       }
     }
     return Promise.reject(error);

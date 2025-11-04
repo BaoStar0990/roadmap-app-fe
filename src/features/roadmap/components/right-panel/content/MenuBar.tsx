@@ -477,6 +477,33 @@ function Menubar({ editor }: { editor: Editor }) {
           onClick={() => setAddImage(false)}
         ></div>
       )}
+      <button
+        onClick={() => {
+          const url = prompt("Nhập image URL:");
+          if (url)
+            editor.commands.setResizableImage({
+              src: url,
+              width: "50%",
+              caption: "Image caption",
+            });
+        }}
+      >
+        Add Image
+      </button>
+      <button
+        onClick={() => {
+          const url = prompt("Nhập video URL:");
+          if (url)
+            editor.commands.setVideo({
+              src: url,
+              controls: true,
+              width: "33.33%",
+              align: "center",
+            });
+        }}
+      >
+        Add Video
+      </button>
     </div>
   );
 }

@@ -17,6 +17,7 @@ import * as yup from "yup";
 import DOMPurify from "dompurify";
 import { yupResolver } from "@hookform/resolvers/yup";
 import FloatingSelect from "../../../components/FloatingSelect/FloatingSelect";
+import { ForgotPasswordModal } from "../forgot-password/ForgotPasswordModal";
 
 type LoginFormInputs = {
   username: string;
@@ -40,6 +41,7 @@ function Login() {
   const [isLoginMode, setIsLoginMode] = useState(
     section === "sign-in" || section === null
   );
+  const [openForgotPassword, setOpenForgotPassword] = useState(false);
 
   const dispatch = useAppDispatch();
   const { loading } = useAppSelector((state) => state.auth.user);
@@ -243,7 +245,7 @@ function Login() {
                   >
                     {loading ? "Logging in..." : "Login"}
                   </button>
-                  <p className="text-sm">
+                  <p className="text-sm mt-2">
                     Don't have an account?{" "}
                     <span
                       className="text-[#157EFF] cursor-pointer"
@@ -251,6 +253,12 @@ function Login() {
                     >
                       Sign up
                     </span>
+                  </p>
+                  <p
+                    className="text-sm text-[#157EFF] cursor-pointer"
+                    onClick={() => setOpenForgotPassword(!openForgotPassword)}
+                  >
+                    Forgot password?
                   </p>
                 </motion.div>
               </form>
@@ -342,7 +350,6 @@ function Login() {
                     />
                   </div>
                 </div>
-
                 <div className="flex flex-row gap-3 w-full">
                   <FloatingInput
                     id="username"
@@ -363,7 +370,6 @@ function Login() {
                     />
                   </div>
                 </div>
-
                 <div className="flex flex-row gap-2">
                   <FloatingInput
                     id="password"
@@ -380,7 +386,6 @@ function Login() {
                     control={registerFormControl.control}
                   />
                 </div>
-
                 <button
                   className={`w-full bg-gradient-to-r from-[#00157EFF] to-[#021731ff] 
               border-solid border-[#157EFF] border-[1.5px] hover:shadow-[0_0_10px_#1557ffff]
@@ -406,6 +411,13 @@ function Login() {
           )}
         </AnimatePresence>
       </div>
+
+      {/* forgot password modal */}
+      {openForgotPassword && (
+        <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-200">
+          <ForgotPasswordModal setOpen={setOpenForgotPassword} />
+        </div>
+      )}
     </div>
   );
 }

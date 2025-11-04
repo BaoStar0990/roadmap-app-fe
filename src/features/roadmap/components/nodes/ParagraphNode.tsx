@@ -9,7 +9,7 @@ import {
 import { useState } from "react";
 import { useUpdateNode } from "../../hooks/useUpdateNode";
 
-export const RoundedRectangle = (props: NodeProps<Node>) => {
+export const ParagraphNode = (props: NodeProps<Node>) => {
   const { id, data, selected } = props;
 
   const node = useStore((state) => state.nodes.find((n) => n.id === id));
@@ -36,10 +36,13 @@ export const RoundedRectangle = (props: NodeProps<Node>) => {
   return (
     <div
       style={{
-        backgroundColor: style?.backgroundColor || "#fbbf24",
+        backgroundColor: style?.backgroundColor || "transparent",
         borderColor: style?.borderColor || "#000000ff",
-        width: measured?.width,
-        height: measured?.height,
+        color: style?.color || "#000000ff",
+        display: "inline-block",
+        width: measured?.width || 184,
+        height: measured?.height || 44,
+        textAlign: style?.textAlign || "center",
       }}
       className={`p-2 border-2  rounded-md  text-center .react-flow__node-customNode`}
       onDoubleClick={handleDoubleClick}
@@ -126,4 +129,4 @@ export const RoundedRectangle = (props: NodeProps<Node>) => {
   );
 };
 
-export default RoundedRectangle;
+export default ParagraphNode;

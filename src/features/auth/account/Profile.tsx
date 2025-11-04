@@ -1,11 +1,16 @@
-import StandardInput from "../../../components/StandardInput/StandardInput";
-import { useAppSelector } from "../../../store/hooks";
-import * as yup from "yup";
-import DOMPurify from "dompurify";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import FloatingSelect from "../../../components/FloatingSelect/FloatingSelect";
+import DOMPurify from "dompurify";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Bounce, toast, ToastContainer } from "react-toastify";
+import * as yup from "yup";
 import Button from "../../../components/Button/Button";
+import FloatingSelect from "../../../components/FloatingSelect/FloatingSelect";
+import StandardInput from "../../../components/StandardInput/StandardInput";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { setUser } from "../../../store/slices/auth/userSlice";
+import { ChangePasswordModal } from "../change-pasword/ChangePasswordModal";
+import { userService } from "../services/user.service";
 
 type ProfileFormInputs = {
   firstName: string;
@@ -15,7 +20,10 @@ type ProfileFormInputs = {
 };
 
 function Profile() {
+  const dispatch = useAppDispatch();
   const profile = useAppSelector((state) => state.auth.user.profile);
+
+  const [openChangePassword, setOpenChangePassword] = useState(false);
 
   const schema = yup.object({
     firstName: yup
@@ -37,22 +45,12 @@ function Profile() {
       .oneOf(["MALE", "FEMALE", "OTHER"]),
   });
 
-  // const { control, handleSubmit } = useForm<ProfileFormInputs>({
-  //   defaultValues: {
-  //     firstName: profile?.firstName,
-  //     lastName: profile?.lastName,
-  //     email: profile?.email,
-  //     role: profile?.role,
-  //     gender: profile?.gender,
-  //   },
-  //   resolver: yupResolver(schema),
-  // });
   const { control, handleSubmit } = useForm<ProfileFormInputs>({
     defaultValues: {
-      firstName: "Cao Thị Xuân",
-      lastName: "Hương",
-      email: "22110156@student.hcmute.edu.vn",
-      gender: "FEMALE",
+      firstName: profile?.firstName,
+      lastName: profile?.lastName,
+      email: profile?.email,
+      gender: profile?.gender,
     },
     resolver: yupResolver(schema),
   });
@@ -60,12 +58,35 @@ function Profile() {
   const handleSaveProfile = async (data: ProfileFormInputs) => {
     try {
       console.log(data);
+      const response = await userService.updateProfile(data);
+      if (response.result) {
+        dispatch(setUser(response.result));
+        toast.success("Updated profile successfully!");
+      } else {
+        toast.error(`Failed to update profile. ${response.message}`);
+      }
     } catch (err) {
       console.log(err);
+      toast.error(`Failed to update profile.`);
     }
   };
+
   return (
-    <div>
+    <div className="">
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick={false}
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+        transition={Bounce}
+      />
+
       <div className="text-3xl font-bold ">Profile</div>
       <div className="my-4 relative lg:w-[120px] md:w-[100px] w-[60px] ">
         <img
@@ -142,6 +163,7 @@ function Profile() {
           hoverColor="#b5b5b51b"
           paddingBottom={8}
           paddingTop={8}
+          onClick={() => setOpenChangePassword(!openChangePassword)}
         />
         {/* btn save profile */}
         <Button
@@ -153,6 +175,19 @@ function Profile() {
           paddingTop={8}
         />
       </div>
+      <div className="fixed z-200 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+        {openChangePassword && (
+          <div>
+            <ChangePasswordModal setOpen={setOpenChangePassword} />
+          </div>
+        )}
+      </div>
+      {openChangePassword && (
+        <div
+          onClick={() => setOpenChangePassword(false)}
+          className="fixed top-0 left-0 h-full w-full bg-black opacity-49 z-[119]"
+        ></div>
+      )}
     </div>
   );
 }

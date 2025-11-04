@@ -6,6 +6,8 @@ import BackgroundNode from "./BackgroundNode";
 import BorderNode from "./BorderNode";
 import Dimension from "./Dimension";
 import NodeColor from "./NodeColor";
+import TextSize from "./TextSize";
+import TextColor from "./components/TextColor";
 
 interface PropertiesProps {
   id: string;
@@ -15,7 +17,13 @@ interface PropertiesProps {
   style: CSSProperties | undefined;
 }
 
-function Properties({ id, data, position, measured, style }: PropertiesProps) {
+function NodeProperties({
+  id,
+  data,
+  position,
+  measured,
+  style,
+}: PropertiesProps) {
   const updateNode = useUpdateNode();
 
   const handleSetColor = (bg: string, border: string) => {
@@ -47,6 +55,15 @@ function Properties({ id, data, position, measured, style }: PropertiesProps) {
       },
     }));
   };
+  const handleSetTextColor = (color: string) => {
+    updateNode(id, (node) => ({
+      ...node,
+      style: {
+        ...node.style,
+        color: color,
+      },
+    }));
+  };
   const handlePositionChange = (position: { x: number; y: number }) => {
     updateNode(id, (node) => ({
       ...node,
@@ -65,7 +82,15 @@ function Properties({ id, data, position, measured, style }: PropertiesProps) {
       },
     }));
   };
-
+  const handleSetTextSize = (size: string | number) => {
+    updateNode(id, (node) => ({
+      ...node,
+      style: {
+        ...node.style,
+        fontSize: size,
+      },
+    }));
+  };
   useEffect(() => {}, [updateNode]);
   return (
     <div className="flex flex-col gap-4">
@@ -109,8 +134,16 @@ function Properties({ id, data, position, measured, style }: PropertiesProps) {
         color={style?.borderColor || "#000000"}
         onChange={handleSetBorderColor}
       />
+      <TextColor
+        color={style?.color || "#000000ff"}
+        onChange={handleSetTextColor}
+      />
+      <TextSize
+        textSize={style?.fontSize || 14}
+        onTextSizeChange={handleSetTextSize}
+      />
     </div>
   );
 }
 
-export default Properties;
+export default NodeProperties;

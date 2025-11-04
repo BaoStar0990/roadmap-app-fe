@@ -19,17 +19,13 @@ import {
   convertToTopic,
   convertToTopics,
 } from "../features/roadmap/utils/convert-data";
-import { createMouse } from "../socket/mouse-actions";
 import socket from "../socket/socket";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import {
-  addPointer,
-  removePointerById,
-  setPointer,
-} from "../store/slices/roadmap/editorSlice";
+import { setPointer, setRoadmapId } from "../store/slices/roadmap/editorSlice";
 import type {
   EdgeResponse,
   NodeResponse,
+  RoadmapCategory,
   RoadmapResponse,
 } from "../types/dto/roadmap.dto";
 
@@ -39,89 +35,106 @@ function EditorRoadmapPage() {
   const [nodes, setNodes] = useNodesState<Node>([]);
   const [edges, setEdges] = useEdgesState<Edge>([]);
   const [roadmap, setRoadmap] = useState<RoadmapResponse>();
+  const [roadmapCategories, setRoadmapCategories] = useState<RoadmapCategory[]>(
+    []
+  );
 
   const dispatch = useAppDispatch();
   const selectedId = useAppSelector(
     (state) => state.roadmap.editor.selectedComponent.id
   );
 
+  // nhận sự kiện cập nhật node từ server
+  socket.on("updated_node_roadmap", (res: NodeResponse) => {
+    console.log("receive node update: ", res);
+    const newNode = convertToTopic(res);
+    const newNodes = [...nodes.filter((e) => e.id !== newNode.id), newNode];
+    setNodes(newNodes);
+  });
+
+  // nhận sự kiện cập nhật edge từ server
+  socket.on("updated_edge_roadmap", (res: EdgeResponse) => {
+    console.log("receive edge update: ", res);
+    const newEdge = convertToEdge(res);
+    const newEdges = [...edges.filter((e) => e.id !== newEdge.id), newEdge];
+    setEdges(newEdges);
+  });
+
+  // nhận sự kiện thay đổi thông tin roadmap
+  socket.on(
+    "updated_info_roadmap",
+    (data: {
+      roadmapId: string;
+      name: string;
+      description: string;
+      roadmapCategoryId: string;
+    }) => {
+      console.log("receive info roadmap update: ", data);
+      setRoadmap((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          id: data.roadmapId ?? prev.id,
+          name: data.name ?? prev.name,
+          description: data.description ?? prev.description,
+          category:
+            roadmapCategories.find((c) => c.id === data.roadmapCategoryId) ??
+            prev.category,
+        };
+      });
+    }
+  );
+
   useEffect(() => {
     if (!id) return;
+    // const handleJoinRoadmap = (id: string) => {
+    //   const container = document.querySelector(".react-flow") as HTMLElement;
+    //   if (!container) return;
+    //   const pointerSvg = createMouse(id, name);
+    //   container.appendChild(pointerSvg);
 
-    const handlerNode = (res: NodeResponse) => {
-      const newNode = convertToTopic(res);
-      const newNodes = nodes.map((n) => (n.id === newNode.id ? newNode : n));
-      setNodes(newNodes);
-    };
+    //   dispatch(addPointer(id));
+    // };
+    // const handleLeaveRoadmap = (id: string) => {
+    //   const pointer = document.querySelector(`svg[data-socket-id="${id}"]`);
+    //   if (pointer) {
+    //     pointer.remove();
+    //     console.log("pointer remove");
 
-    socket.on("update_node", handlerNode);
+    //     dispatch(removePointerById(id));
+    //   } else console.log("pointer null");
+    // };
+    // const handleRoomSockets = ({ sockets }: { sockets: string[] }) => {
+    //   dispatch(setPointer(sockets));
+    // };
 
-    return () => {
-      socket.off("update_node", handlerNode);
-    };
-  }, [id, nodes]);
+    // socket.on("update_move_mouse_roadmap", handleRoomSockets);
 
-  useEffect(() => {
-    if (!id) return;
-
-    const handlerEdge = (res: EdgeResponse) => {
-      const newEdge = convertToEdge(res);
-      const newEdges = edges.map((n) => (n.id === newEdge.id ? newEdge : n));
-      setEdges(newEdges);
-    };
-
-    socket.on("update_edge", handlerEdge);
-
-    return () => {
-      socket.off("update_edge", handlerEdge);
-    };
-  }, [id, edges]);
-
-  useEffect(() => {
-    if (!id) return;
-    const handleJoinRoadmap = (id: string) => {
-      const container = document.querySelector(".react-flow") as HTMLElement;
-      if (!container) return;
-      const pointerSvg = createMouse(id);
-      container.appendChild(pointerSvg);
-
-      dispatch(addPointer(id));
-    };
-    const handleLeaveRoadmap = (id: string) => {
-      const pointer = document.querySelector(`svg[data-socket-id="${id}"]`);
-      if (pointer) {
-        pointer.remove();
-        console.log("pointer remove");
-
-        dispatch(removePointerById(id));
-      } else console.log("pointer null");
-    };
-    const handleRoomSockets = ({ sockets }: { sockets: string[] }) => {
-      dispatch(setPointer(sockets));
-    };
-
-    socket.on("room_sockets", handleRoomSockets);
-
-    socket.on("join_roadmap", handleJoinRoadmap);
+    // socket.on("join_roadmap", handleJoinRoadmap);
     socket.emit("join_roadmap", id);
 
-    socket.on("leave_roadmap", handleLeaveRoadmap);
+    socket.on("joined_room_roadmap", (isJointed: boolean) => {
+      console.log("Joined room roadmap: ", isJointed);
+    });
+
+    // socket.on("leave_roadmap", handleLeaveRoadmap);
 
     return () => {
       socket.emit("leave_roadmap", id);
       dispatch(setPointer([]));
-      socket.off("join_roadmap", handleJoinRoadmap);
-      socket.off("leave_roadmap", handleLeaveRoadmap);
-      socket.off("room_sockets", handleRoomSockets);
+      // socket.off("join_roadmap", handleJoinRoadmap);
+      // socket.off("leave_roadmap", handleLeaveRoadmap);
+      // socket.off("room_sockets", handleRoomSockets);
     };
   }, [dispatch, id]);
 
-  // fetch data roadmap
+  // fetch data
   useEffect(() => {
     if (id === undefined) {
       toast.error("URR is invalid");
       return;
     }
+    // fetch data
     RoadmapService.getRoadmapById(id)
       .then((res) => {
         const roadmap = res?.result;
@@ -129,11 +142,24 @@ function EditorRoadmapPage() {
 
         setNodes(convertToTopics(roadmap?.nodes || []));
         setEdges(convertToEdges(roadmap?.edges || []));
+        dispatch(setRoadmapId(roadmap?.id));
       })
       .catch((err) => {
         console.log(err);
         toast.error("Error loading data");
       });
+
+    // fetch category
+    const getRoadmapCategories = async () => {
+      try {
+        const response = await RoadmapService.getRoadmapCategories();
+        console.log("Roadmap Categories:", response.result);
+        setRoadmapCategories(response.result || []);
+      } catch (error) {
+        console.error("Error fetching roadmap categories:", error);
+      }
+    };
+    getRoadmapCategories();
   }, [id]);
 
   return (
@@ -153,7 +179,7 @@ function EditorRoadmapPage() {
       />
       {roadmap && (
         <>
-          <EditorHeader roadmap={roadmap} />
+          <EditorHeader roadmap={roadmap} setRoadmap={setRoadmap} />
           <Allotment
             key={selectedId ? "withRight" : "noRight"}
             defaultSizes={selectedId ? [200, 50] : [200]}

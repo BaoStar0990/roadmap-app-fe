@@ -34,6 +34,7 @@ function RightPanel() {
           position={selectedNode.position}
           measured={selectedNode.measured}
           style={selectedNode.style}
+          type={selectedNode.type ?? "default"}
         />
       ) : componentType === "EDGE" && selectedEdge ? (
         <RightEdgePanel id={selectedEdge.id} />

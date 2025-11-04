@@ -1,10 +1,11 @@
 import { useReactFlow, type Node } from "@xyflow/react";
 import socket from "../../../socket/socket";
 import { convertToNodeRequest } from "../utils/convert-data";
+import { useAppSelector } from "../../../store/hooks";
 
 export function useUpdateNode() {
   const reactFlow = useReactFlow();
-
+  const roadmapId = useAppSelector((state) => state.roadmap.editor.roadmapId);
   const nodes = reactFlow.getNodes();
 
   const updateNode = (id: string, updater: (node: Node) => Node) => {
@@ -21,9 +22,17 @@ export function useUpdateNode() {
     reactFlow.setNodes(newNodes);
 
     if (updatedNode) {
-      const roadmapId = "roadmap-01";
+      // const roadmapId = "6908512e83f9be67a95d2afc";
+      if (!roadmapId) return;
       const nodeReq = convertToNodeRequest(updatedNode);
-      socket.emit("update_node", { room: roadmapId, node: nodeReq });
+      const requestData = {
+        roadmapId,
+        nodeId: nodeReq.nodeId,
+        label: nodeReq.label,
+        content: nodeReq.content,
+        style: nodeReq.style,
+      };
+      socket.emit("update_node_roadmap", requestData);
     }
   };
 

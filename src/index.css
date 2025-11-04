@@ -1,21 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
 @import "tailwindcss";
+
+body {
+  font-family: 'Roboto', 'Arial', sans-serif;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
 
 @layer components {
   .tiptap-content {
     @apply outline-none focus:outline-none;
   }
+
   .tiptap-content a {
     @apply underline text-sky-500 cursor-pointer;
   }
+
   .tiptap-content blockquote {
     @apply border-l-4 border-gray-700 pl-4;
   }
+
   .tiptap-button-icon {
     @apply transition-colors w-4 h-4;
   }
+
   .tiptap-button-icon-dropdown {
     @apply transition-colors w-3 h-3;
   }
+
   .tiptap-button {
     @apply cursor-pointer rounded-sm hover:bg-gray-200 p-2;
   }
@@ -25,8 +48,9 @@
     width: 1px;
     flex-shrink: 0;
   }
+
   .tiptap-is-active {
-    @apply bg-blue-700 text-stone-50  hover:bg-blue-700;
+    @apply bg-blue-700 text-stone-50 hover:bg-blue-700;
   }
 
   /* code */
@@ -65,24 +89,31 @@
   .tiptap-content .hljs-title {
     @apply text-pink-400 font-bold;
   }
+
   .tiptap-content h1 {
     @apply text-4xl font-bold my-4;
   }
+
   .tiptap-content h2 {
     @apply text-3xl font-bold my-3;
   }
+
   .tiptap-content h3 {
     @apply text-2xl font-bold my-3;
   }
+
   .tiptap-content h4 {
     @apply text-xl font-bold my-2;
   }
+
   .tiptap-content h5 {
     @apply text-lg font-bold my-2;
   }
+
   .tiptap-content h6 {
     @apply text-base font-bold my-1;
   }
+
   .tiptap-content {
     @apply leading-relaxed;
 
@@ -93,9 +124,11 @@
     ul {
       @apply list-disc;
     }
+
     ol {
       @apply list-decimal;
     }
+
     ul,
     ol {
       @apply px-4 my-5 mr-1 ml-[0.4rem];
@@ -111,11 +144,11 @@
       li {
         @apply flex items-start;
 
-        > label {
+        >label {
           @apply mr-2 select-none;
         }
 
-        > div {
+        >div {
           @apply flex-1;
         }
       }
@@ -131,45 +164,59 @@
   }
 
   .float-select-dark {
-    @apply w-full pr-8 bg-transparent border-b-2 border-cyan-400
-         focus:border-cyan-300 text-white outline-none py-2 text-base
-         transition-colors duration-300 appearance-none;
+    @apply w-full pr-8 bg-transparent border-b-2 border-cyan-400 focus:border-cyan-300 text-white outline-none py-2 text-base transition-colors duration-300 appearance-none;
   }
-  .float-select-label-dark {
-    @apply absolute left-0
-                  text-cyan-400
-                  transition-all
-                  duration-300
-                  cursor-pointer;
-  }
-  .float-select-label-dark-active {
-    @apply -top-3 text-sm;
-  }
-  .float-select-label-dark-unactive {
-    @apply top-2 text-base text-white/90;
-  }
-  .float-select-icon-dark {
-    @apply absolute right-0 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none;
-  }
-  .float-select-option-dark {
-    @apply bg-[#021731] text-white;
-  }
-  .float-select-light {
-    @apply w-full pr-8 bg-transparent border-b-2 border-black
-         focus:border-gray-700 text-black outline-none py-2 text-base
-         transition-colors duration-300 appearance-none;
+  .float-select-dark:hover {
+    @apply border-cyan-300;
   }
 
+  .float-select-dark:focus {
+    @apply border-cyan-300 shadow-lg shadow-cyan-500/20;
+  }
+
+  /* Style option */
+  .float-select-dark option {
+    @apply bg-black text-white;
+  }
+
+  .float-select-label-dark {
+    @apply absolute left-0 text-cyan-400 transition-all duration-300 cursor-pointer;
+  }
   .float-select-label-light {
     @apply absolute left-0
          text-black
          transition-all
          duration-300
-         cursor-pointer;
+         cursor-pointer
+         font-bold;
+  }
+
+  .float-select-label-dark-active {
+    @apply -top-3 text-sm;
+  }
+
+  .float-select-label-dark-unactive {
+    @apply top-2 text-base text-white/90;
+  }
+
+  .float-select-icon-dark {
+    @apply absolute right-0 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none;
+  }
+
+  .float-select-option-dark {
+    @apply bg-[#021731] text-black;
+  }
+
+  .float-select-light {
+    @apply w-full pr-8 bg-transparent border-b-2 border-black focus:border-gray-700 text-black outline-none py-2 text-base transition-colors duration-300 appearance-none;
+  }
+
+  .float-select-label-light {
+    @apply absolute left-0 text-black transition-all duration-300 cursor-pointer;
   }
 
   .float-select-label-light-active {
-    @apply -top-3 text-sm;
+    @apply -top-3 text-sm font-medium;
   }
 
   .float-select-label-light-unactive {
@@ -179,6 +226,7 @@
   .float-select-icon-light {
     @apply absolute right-0 top-1/2 -translate-y-1/2 text-black pointer-events-none;
   }
+
   .float-select-option-light {
     @apply bg-white text-black;
   }
@@ -186,4 +234,14 @@
 
 .react-flow__node-rounded-rectangle {
   background-color: transparent !important;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-sans;
+  }
 }

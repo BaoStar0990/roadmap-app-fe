@@ -1,9 +1,11 @@
 import { useReactFlow, type Edge } from "@xyflow/react";
 import { convertToEdgeRequest } from "../utils/convert-data";
 import socket from "../../../socket/socket";
+import { useAppSelector } from "../../../store/hooks";
 
 export function useUpdateEdge() {
   const reactFlow = useReactFlow();
+  const roadmapId = useAppSelector((state) => state.roadmap.editor.roadmapId);
   const edges = reactFlow.getEdges();
 
   const updateEdge = (id: string, updater: (edges: Edge) => Edge) => {
@@ -17,9 +19,16 @@ export function useUpdateEdge() {
     });
     reactFlow.setEdges(newEdges);
     if (updateEdge) {
-      const roadmapId = "roadmap-01";
+      if (!roadmapId) return;
       const edgeReq = convertToEdgeRequest(updateEdge);
-      socket.emit("update_edge", { room: roadmapId, edge: edgeReq });
+      const requestData = {
+        roadmapId,
+        edgeId: edgeReq.edgeId,
+        source: edgeReq.source,
+        target: edgeReq.target,
+        style: edgeReq.style,
+      };
+      socket.emit("update_edge_roadmap", requestData);
     }
   };
 

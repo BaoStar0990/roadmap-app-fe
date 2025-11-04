@@ -87,6 +87,7 @@ const userSlice = createSlice({
   reducers: {
     setUser(state, action: PayloadAction<UserResponse>) {
       state.profile = action.payload;
+      localStorage.setItem(StorageKeys.PROFILE, JSON.stringify(action.payload));
     },
   },
   extraReducers: (builder) => {
@@ -123,6 +124,7 @@ const userSlice = createSlice({
       .addCase(getprofile.fulfilled, (state, action) => {
         if (action.payload) {
           state.profile = action.payload;
+          console.log("Get profile success:", action.payload);
           localStorage.setItem(
             StorageKeys.PROFILE,
             JSON.stringify(action.payload)

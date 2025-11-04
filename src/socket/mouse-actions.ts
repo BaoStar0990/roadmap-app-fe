@@ -1,18 +1,16 @@
+import { StorageKeys } from "../constants/storage-key";
 import socket from "./socket";
 
 const COLORS = ["#F54927", "#F5276C", "#F5B027", "#009AEB", "#18DD39"];
 const randomIndex = Math.floor(Math.random() * COLORS.length);
 const svgNS = "http://www.w3.org/2000/svg";
-const username = "Xuân Hương";
-let usernameSlice = username;
-let textLength = username.length * 7;
-if (textLength > 100) {
-  usernameSlice = username.slice(0, 100 / 7) + "...";
-  textLength = (usernameSlice.length - 1) * 7;
-}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function mouseSender(room: string, reactFlowInstance: any) {
+  const profile = JSON.parse(localStorage.getItem(StorageKeys.PROFILE) || "{}");
+  const name = profile.firstName + " " + profile.lastName;
+  console.log("Mouse sender started for user: ", name);
+
   const handleMove = (e: MouseEvent) => {
     if (!reactFlowInstance) return;
 
@@ -22,10 +20,11 @@ export function mouseSender(room: string, reactFlowInstance: any) {
       y: e.clientY,
     });
 
-    socket.emit("mouse_move", {
+    socket.emit("update_move_mouse_roadmap", {
       x: flowPos.x,
       y: flowPos.y,
-      room,
+      name,
+      roadmapId: room,
     });
   };
 
@@ -33,7 +32,14 @@ export function mouseSender(room: string, reactFlowInstance: any) {
   return () => document.removeEventListener("mousemove", handleMove);
 }
 
-export function createMouse(id: string) {
+export function createMouse(id: string, name: string) {
+  // tính độ dài name
+  let usernameSlice = name;
+  let textLength = name.length * 7;
+  if (textLength > 100) {
+    usernameSlice = name.slice(0, 100 / 7) + "...";
+    textLength = (usernameSlice.length - 1) * 7;
+  }
   // SVG wrapper
   const pointerSvg = document.createElementNS(svgNS, "svg");
 
@@ -71,7 +77,7 @@ export function createMouse(id: string) {
   text.setAttribute("y", "14");
   text.setAttribute("fill", "white");
   text.setAttribute("font-size", "12");
-  text.textContent = usernameSlice;
+  text.textContent = name;
 
   group.appendChild(path);
   group.appendChild(rect);

@@ -1,19 +1,21 @@
-import { useEffect, useState } from "react";
-import Button from "../components/Button/Button";
-import { FaCirclePlus } from "react-icons/fa6";
-import { RoadmapService } from "../features/roadmap/services/roadmap.service";
-import { Bounce, toast, ToastContainer } from "react-toastify";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { FaCirclePlus } from "react-icons/fa6";
+import { IoCloseSharp } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
+import { Bounce, ToastContainer } from "react-toastify";
+import * as yup from "yup";
+import Button from "../components/Button/Button";
+import StandardInput from "../components/StandardInput/StandardInput";
+import { RoadmapService } from "../features/roadmap/services/roadmap.service";
 import type {
   CreateRoadmapRequest,
+  RoadmapCategory,
   RoadmapResponse,
 } from "../types/dto/roadmap.dto";
-import { IoCloseSharp } from "react-icons/io5";
-import StandardInput from "../components/StandardInput/StandardInput";
-import * as yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useForm } from "react-hook-form";
+import FloatingSelect from "../components/FloatingSelect/FloatingSelect";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -40,13 +42,12 @@ function Dashboard() {
         console.error("Error fetching my roadmap:", error);
         if (error instanceof AxiosError) {
           if (error.response?.data?.code === 1003) {
-            toast.error("Please log in to continue.", {
-              onClose: () => navigate("/auth/?section=sign-in"),
-            });
+            navigate("/auth/?section=sign-in");
           }
         }
       }
     };
+
     fetchYourCustomRoadmap();
     setYourSharedRoadmap([]);
   }, []);
@@ -171,13 +172,13 @@ function RoadmapItem(roadmap: RoadmapResponse) {
       <div className="flex gap-3">
         <div className="flex gap-1 items-center">
           <img
-            src="/images/avatar.png"
+            src="/images/avatar.jpg"
             className="rounded-full w-[20px] h-[20px]"
           />
           <div className="text-[#6C8184]">Xuan Huong</div>
         </div>
 
-        <div className="text-[#6C8184]">Category</div>
+        <div className="text-[#6C8184]">{roadmap.category.name}</div>
         <div className="text-[#6C8184]">
           {/* {roadmap.nodes.length > 1 || 0}{" "}
           {roadmap.nodes.length > 1 ? "modules" : "module"} */}
@@ -190,13 +191,12 @@ function RoadmapItem(roadmap: RoadmapResponse) {
 
 function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
   const navigate = useNavigate();
-
+  const [roadmapCategories, setRoadmapCategories] = useState<RoadmapCategory[]>(
+    []
+  );
   const handleCreateRoadmap = async (data: CreateRoadmapRequest) => {
     try {
-      console.log(data);
       const response = await RoadmapService.createRoadmap(data);
-
-      console.log("Created Roadmap:", response.result);
       const id = response?.result?.id;
       navigate(`/roadmap/edt/${id}`);
     } catch (error) {
@@ -206,20 +206,31 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
   const schema = yup.object().shape({
     name: yup.string().required("Name is required"),
     description: yup.string().nullable().default(null),
-    nodes: yup.array().optional().default([]),
-    edges: yup.array().optional().default([]),
+    roadmapCategoryId: yup.string().required("Category is required"),
   });
   const { control, handleSubmit } = useForm<CreateRoadmapRequest>({
     defaultValues: {
       name: "",
       description: null,
-      nodes: [],
-      edges: [],
+      roadmapCategoryId: "",
     },
     resolver: yupResolver(schema),
   });
+  useEffect(() => {
+    const getRoadmapCategories = async () => {
+      try {
+        const response = await RoadmapService.getRoadmapCategories();
+        console.log("Roadmap Categories:", response.result);
+        setRoadmapCategories(response.result || []);
+      } catch (error) {
+        console.error("Error fetching roadmap categories:", error);
+      }
+    };
+    getRoadmapCategories();
+  }, []);
+
   return (
-    <div className="bg-white rounded-lg p-5 flex flex-col justify-between w-[552px] h-full gap-2 shrink ">
+    <div className="bg-white rounded-lg p-5 flex flex-col justify-between w-[552px] h-full gap-2 shrink">
       <div className="flex flex-row justify-between items-center">
         <div>
           <p className="text-2xl">Create roadmap</p>
@@ -232,16 +243,10 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
           onClick={() => setOpen(false)}
         />
       </div>
-      <div
-        className="
-        p-2 flex flex-col justify-center items-center"
-      >
+      <div className="flex flex-col justify-center items-center">
         <StandardInput id="name" label="Name" control={control} required />
-        <div className="flex flex-col gap-1 w-full">
-          <label
-            htmlFor="description"
-            className="text-sm font-medium text-gray-700"
-          >
+        <div className="flex flex-col gap-1 w-full mb-7">
+          <label htmlFor="description" className="text-sm font-medium">
             Description
           </label>
           <textarea
@@ -252,16 +257,16 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
             placeholder="Enter roadmap description..."
           />
         </div>
-        {/* <FloatingSelect
-          id="category"
+        <FloatingSelect
+          id="roadmapCategoryId"
           label="Category"
+          theme="light"
           control={control}
-          options={[
-            { value: "MALE", label: "Male" },
-            { value: "FEMALE", label: "Female" },
-            { value: "OTHER", label: "Other" },
-          ]}
-        /> */}
+          options={roadmapCategories.map((category) => ({
+            label: category.name,
+            value: category.id,
+          }))}
+        />
       </div>
       <div className="flex flex-row justify-between items-start">
         <Button

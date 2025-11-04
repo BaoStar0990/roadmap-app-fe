@@ -18,12 +18,20 @@ import {
 import "@xyflow/react/dist/style.css";
 import "allotment/dist/style.css";
 import { useCallback, useEffect } from "react";
+import {
+  ContentNodeTypes,
+  CustomeNodeTypes,
+} from "../../constants/roadmap-config";
 import { createMouse, mouseSender } from "../../socket/mouse-actions";
 import socket from "../../socket/socket";
 import { useAppDispatch } from "../../store/hooks";
 import { setSelectedComponent } from "../../store/slices/roadmap/editorSlice";
+import type { NodeData } from "../../types/Node";
 import { StraightEdge } from "./components/edges/Edges";
-import RoundedRectangle from "./components/nodes/RoundedRectangle";
+import { GroupNode } from "./components/nodes/LabeledGroupNode";
+import LabelNode from "./components/nodes/LabelNode";
+import ParagraphNode from "./components/nodes/ParagraphNode";
+import RoundedRectangleNode from "./components/nodes/RectangleNode";
 import {
   convertEdgeChangesToEdges,
   convertNodeChangesToNodes,
@@ -63,13 +71,22 @@ function RoadmapEditor({
     (changes: NodeChange[]) => {
       const updated = applyNodeChanges(changes, nodes);
       const nodeChanges = convertNodeChangesToNodes(changes, nodes);
-      nodeChanges.map((n) => {
-        console.log(n);
-        socket.emit("update_node", {
-          room: roadmapId,
-          node: convertToNodeRequest(n),
+      if (updated.length < nodes.length) {
+        console.log("Node deleted", nodeChanges);
+      } else {
+        nodeChanges.map((n) => {
+          console.log("Node updated/added", n);
+          const nodeReq = convertToNodeRequest(n);
+          const requestData = {
+            roadmapId,
+            nodeId: nodeReq.nodeId,
+            label: nodeReq.label,
+            content: nodeReq.content,
+            style: nodeReq.style,
+          };
+          socket.emit("update_node_roadmap", requestData);
         });
-      });
+      }
       setNodes(updated);
     },
     [nodes]
@@ -80,10 +97,15 @@ function RoadmapEditor({
       const updated = applyEdgeChanges(changes, edges);
       const edgeChanges = convertEdgeChangesToEdges(changes, edges);
       edgeChanges.map((n) => {
-        socket.emit("update_edge", {
-          room: roadmapId,
-          edge: convertToEdgeRequest(n),
-        });
+        const edgeReq = convertToEdgeRequest(n);
+        const requestData = {
+          roadmapId,
+          edgeId: edgeReq.edgeId,
+          source: edgeReq.source,
+          target: edgeReq.target,
+          style: edgeReq.style,
+        };
+        socket.emit("update_edge_roadmap", requestData);
       });
       setEdges(updated);
     },
@@ -93,13 +115,26 @@ function RoadmapEditor({
   const onConnect = useCallback(
     (params: Connection) => {
       setEdges(addEdge({ ...params }, edges));
+      const edgeReq = convertToEdgeRequest(params as Edge);
+      console.log("onConnect edgeReq: ");
+      const requestData = {
+        roadmapId,
+        edgeId: edgeReq.edgeId,
+        source: edgeReq.source,
+        target: edgeReq.target,
+        style: edgeReq.style,
+      };
+      socket.emit("update_edge_roadmap", requestData);
     },
     [edges, setEdges]
   );
 
   // định nghĩa các loại custom node, edge
   const nodeTypes: NodeTypes = {
-    "rounded-rectangle": RoundedRectangle,
+    [CustomeNodeTypes.RECTANGLE_TOPIC]: RoundedRectangleNode,
+    [CustomeNodeTypes.LABEL]: LabelNode,
+    [CustomeNodeTypes.PARAGRAPH]: ParagraphNode,
+    [CustomeNodeTypes.LABELED_GROUP]: GroupNode,
   };
   const edgeTypes = {
     "straight-edge": StraightEdge,
@@ -118,16 +153,55 @@ function RoadmapEditor({
     if (!nodeType) return;
     const position = { x: event.clientX - 250, y: event.clientY - 40 };
 
-    const newNode: Node = {
-      id: crypto.randomUUID(),
-      position: { x: position.x, y: position.y },
-      data: {
-        label: "New Node",
-        content: "Nội dung của node",
-      },
-      type: nodeType,
+    const baseData: NodeData = {
+      label: `${nodeType}`,
+      type: "NO_TOPIC_NODE",
     };
-    setNodes([...nodes, newNode]);
+
+    if (ContentNodeTypes.has(nodeType)) {
+      baseData.type = "TOPIC_NODE";
+    }
+
+    if (nodeType === CustomeNodeTypes.LABELED_GROUP) {
+      const groupId = crypto.randomUUID();
+
+      const groupNode: Node = {
+        id: groupId,
+        type: CustomeNodeTypes.LABELED_GROUP,
+        position,
+        data: { label: "Group Node", position: "top-right" },
+        width: 380,
+        height: 200,
+      };
+
+      const child1: Node = {
+        id: crypto.randomUUID(),
+        position: { x: 50, y: 100 },
+        data: { label: "Node" },
+        type: CustomeNodeTypes.RECTANGLE_TOPIC,
+        parentId: groupId,
+        extent: "parent",
+      };
+
+      const child2: Node = {
+        id: crypto.randomUUID(),
+        position: { x: 200, y: 50 },
+        data: { label: "Node" },
+        type: CustomeNodeTypes.RECTANGLE_TOPIC,
+        parentId: groupId,
+        extent: "parent",
+      };
+
+      setNodes([...nodes, groupNode, child1, child2]);
+    } else {
+      const newNode: Node = {
+        id: crypto.randomUUID(),
+        position,
+        data: baseData,
+        type: nodeType,
+      };
+      setNodes([...nodes, newNode]);
+    }
   };
 
   // useEffect(() => {
@@ -151,25 +225,27 @@ function RoadmapEditor({
     const handleMouseMove = ({
       x,
       y,
-      id,
+      roadmapId,
+      name,
     }: {
       x: number;
       y: number;
-      id: string;
+      roadmapId: string;
+      name: string;
     }) => {
       const screenPos = reactFlow.flowToScreenPosition({
         x,
         y,
       });
-
+      // console.log("Received mouse move:", { x, y, roadmapId, name });
       const container = document.querySelector(".react-flow") as HTMLElement;
       if (!container) return;
 
       const pointer = document.querySelector(
-        `svg[data-socket-id="${id}"]`
+        `svg[data-socket-id="${roadmapId}"]`
       ) as SVGSVGElement | null;
       if (!pointer) {
-        const pointer = createMouse(id);
+        const pointer = createMouse(roadmapId, name);
         container.appendChild(pointer);
       }
       if (!pointer) return;
@@ -180,11 +256,11 @@ function RoadmapEditor({
       pointer.style.top = `${screenPos.y - rect.top}px`;
     };
     const cleanupSender = mouseSender(roadmapId, reactFlow);
-    socket.on("mouse_move", handleMouseMove);
+    socket.on("updated_move_mouse_roadmap", handleMouseMove);
 
     return () => {
       cleanupSender?.();
-      socket.off("mouse_move", handleMouseMove);
+      socket.off("update_move_mouse_roadmap", handleMouseMove);
     };
   }, [roadmapId, reactFlow]);
 
