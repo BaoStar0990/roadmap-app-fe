@@ -1,0 +1,85 @@
+import { useState } from "react";
+import Navbar from "./Navbar";
+import { FaBars, FaBell } from "react-icons/fa";
+import ActionDropdown from "../ActionDropdown/ActionDropdown";
+import { BsPerson } from "react-icons/bs";
+import { GiNetworkBars } from "react-icons/gi";
+import { MdOutlineMap } from "react-icons/md";
+import { IoMdExit } from "react-icons/io";
+import { useNavigate } from "react-router-dom";
+function MainHeader() {
+  const [openAccount, setOpenAccount] = useState(false);
+  const navigate = useNavigate();
+  // ds các action trong dropdown
+  const actionAccountItems = [
+    {
+      icon: <BsPerson className="w-[14px] h-[14px]" />,
+      label: "Profile",
+      onClick: () => {
+        navigate("/account/profile");
+      },
+    },
+    {
+      icon: <GiNetworkBars className="w-[14px] h-[14px]" />,
+      label: "Activity",
+      onClick: () => {
+        navigate("/account/activity");
+      },
+    },
+    {
+      icon: <MdOutlineMap className="w-[14px] h-[14px]" />,
+      label: "Roadmaps",
+      onClick: () => {
+        navigate("/account/roadmaps");
+      },
+    },
+    {
+      icon: <IoMdExit className="w-[14px] h-[14px]" />,
+      label: "Log out",
+      onClick: () => console.log("Log out clicked"),
+    },
+  ];
+  return (
+    <div className="relative z-10 flex justify-between items-center lg:px-30 pt-10 p-4">
+      {openAccount && (
+        <div
+          className="absolute w-screen h-screen z-199"
+          onClick={() => setOpenAccount(false)}
+        ></div>
+      )}
+      {/* Logo */}
+      <div className="flex gap-3 items-center">
+        <img src="/images/logo-icon.png" className="w-[28px] h-auto" />
+        <span className="text-white font-bold text-xl">Memap</span>
+      </div>
+
+      {/* Navbar - chỉ hiện trên lg */}
+      <div className="hidden lg:block">
+        <Navbar />
+      </div>
+
+      {/* Bell + Avatar trên lg */}
+      <div className="relative hidden lg:flex gap-2 items-center">
+        <FaBell className="cursor-pointer h-[18px] w-[18px] text-white" />
+        <img
+          className="cursor-pointer rounded-full w-[38px] h-[38px]"
+          src="/images/avatar.jpg"
+          alt="avatar"
+          onClick={() => setOpenAccount(!openAccount)}
+        />
+        {/* Dropdown */}
+        {openAccount && (
+          <ActionDropdown isOpen={openAccount} items={actionAccountItems} />
+        )}
+      </div>
+
+      {/* Hamburger menu - chỉ hiện trên md và sm */}
+      <div className="lg:hidden flex items-center gap-4">
+        <FaBell className="cursor-pointer h-[18px] w-[18px] text-white" />
+        <FaBars className="cursor-pointer h-[18px] w-[18px] text-white" />
+      </div>
+    </div>
+  );
+}
+
+export default MainHeader;

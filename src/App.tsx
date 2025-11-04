@@ -1,14 +1,9 @@
-import { Route, Routes } from "react-router-dom";
-import "./App.css";
-import Roadmap from "./features/roadmap/Roadmap";
 import "allotment/dist/style.css";
+import "./App.css";
+import AppRoute from "./routes/AppRoute";
 
 function App() {
-  return (
-    <Routes>
-      <Route path="/" element={<Roadmap />} />
-    </Routes>
-  );
+  return <AppRoute />;
 }
 
 export default App;

@@ -1,0 +1,37 @@
+import type { ApiResponse } from "../../../types/dto/api-response.dto";
+import type {
+  RegisterRequest,
+  UserResponse,
+} from "../../../types/dto/user.dto";
+import axiosInstance from "./axios-instance";
+
+export const userService = {
+  getProfile: (): Promise<ApiResponse<UserResponse>> => {
+    const url = "/users/my-profile";
+    return axiosInstance.get(url);
+  },
+  register: (request: RegisterRequest): Promise<ApiResponse<UserResponse>> => {
+    const url = "/users/register";
+    return axiosInstance.post(url, request);
+  },
+  updateProfile: (
+    profile: Partial<UserResponse>
+  ): Promise<ApiResponse<UserResponse>> => {
+    const url = "/users";
+    return axiosInstance.put(url, profile);
+  },
+  changePassword: ({
+    oldPassword,
+    newPassword,
+  }: {
+    oldPassword: string;
+    newPassword: string;
+  }): Promise<ApiResponse<void>> => {
+    const url = "/users/change-password";
+    return axiosInstance.post(url, { oldPassword, newPassword });
+  },
+  forgotPassword: (email: string): Promise<ApiResponse<void>> => {
+    const url = "/users/forgot-password";
+    return axiosInstance.post(url, { email });
+  },
+};
