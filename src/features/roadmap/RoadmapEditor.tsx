@@ -26,18 +26,18 @@ import { createMouse, mouseSender } from "../../socket/mouse-actions";
 import socket from "../../socket/socket";
 import { useAppDispatch } from "../../store/hooks";
 import { setSelectedComponent } from "../../store/slices/roadmap/editorSlice";
+import type { NodeData } from "../../types/Node";
 import { StraightEdge } from "./components/edges/Edges";
+import { GroupNode } from "./components/nodes/LabeledGroupNode";
 import LabelNode from "./components/nodes/LabelNode";
-import RoundedRectangleNode from "./components/nodes/RectangleNode";
 import ParagraphNode from "./components/nodes/ParagraphNode";
+import RoundedRectangleNode from "./components/nodes/RectangleNode";
 import {
   convertEdgeChangesToEdges,
   convertNodeChangesToNodes,
   convertToEdgeRequest,
   convertToNodeRequest,
 } from "./utils/convert-data";
-import type { NodeData } from "../../types/Node";
-import { GroupNode } from "./components/nodes/LabeledGroupNode";
 
 function RoadmapEditor({
   roadmapId,
@@ -71,13 +71,22 @@ function RoadmapEditor({
     (changes: NodeChange[]) => {
       const updated = applyNodeChanges(changes, nodes);
       const nodeChanges = convertNodeChangesToNodes(changes, nodes);
-      nodeChanges.map((n) => {
-        console.log(n);
-        socket.emit("update_node", {
-          room: roadmapId,
-          node: convertToNodeRequest(n),
+      if (updated.length < nodes.length) {
+        console.log("Node deleted", nodeChanges);
+      } else {
+        nodeChanges.map((n) => {
+          console.log("Node updated/added", n);
+          const nodeReq = convertToNodeRequest(n);
+          const requestData = {
+            roadmapId,
+            nodeId: nodeReq.nodeId,
+            label: nodeReq.label,
+            content: nodeReq.content,
+            style: nodeReq.style,
+          };
+          socket.emit("update_node_roadmap", requestData);
         });
-      });
+      }
       setNodes(updated);
     },
     [nodes]
@@ -88,10 +97,15 @@ function RoadmapEditor({
       const updated = applyEdgeChanges(changes, edges);
       const edgeChanges = convertEdgeChangesToEdges(changes, edges);
       edgeChanges.map((n) => {
-        socket.emit("update_edge", {
-          room: roadmapId,
-          edge: convertToEdgeRequest(n),
-        });
+        const edgeReq = convertToEdgeRequest(n);
+        const requestData = {
+          roadmapId,
+          edgeId: edgeReq.edgeId,
+          source: edgeReq.source,
+          target: edgeReq.target,
+          style: edgeReq.style,
+        };
+        socket.emit("update_edge_roadmap", requestData);
       });
       setEdges(updated);
     },
@@ -101,6 +115,16 @@ function RoadmapEditor({
   const onConnect = useCallback(
     (params: Connection) => {
       setEdges(addEdge({ ...params }, edges));
+      const edgeReq = convertToEdgeRequest(params as Edge);
+      console.log("onConnect edgeReq: ");
+      const requestData = {
+        roadmapId,
+        edgeId: edgeReq.edgeId,
+        source: edgeReq.source,
+        target: edgeReq.target,
+        style: edgeReq.style,
+      };
+      socket.emit("update_edge_roadmap", requestData);
     },
     [edges, setEdges]
   );
@@ -201,25 +225,27 @@ function RoadmapEditor({
     const handleMouseMove = ({
       x,
       y,
-      id,
+      roadmapId,
+      name,
     }: {
       x: number;
       y: number;
-      id: string;
+      roadmapId: string;
+      name: string;
     }) => {
       const screenPos = reactFlow.flowToScreenPosition({
         x,
         y,
       });
-
+      // console.log("Received mouse move:", { x, y, roadmapId, name });
       const container = document.querySelector(".react-flow") as HTMLElement;
       if (!container) return;
 
       const pointer = document.querySelector(
-        `svg[data-socket-id="${id}"]`
+        `svg[data-socket-id="${roadmapId}"]`
       ) as SVGSVGElement | null;
       if (!pointer) {
-        const pointer = createMouse(id);
+        const pointer = createMouse(roadmapId, name);
         container.appendChild(pointer);
       }
       if (!pointer) return;
@@ -230,11 +256,11 @@ function RoadmapEditor({
       pointer.style.top = `${screenPos.y - rect.top}px`;
     };
     const cleanupSender = mouseSender(roadmapId, reactFlow);
-    socket.on("mouse_move", handleMouseMove);
+    socket.on("updated_move_mouse_roadmap", handleMouseMove);
 
     return () => {
       cleanupSender?.();
-      socket.off("mouse_move", handleMouseMove);
+      socket.off("update_move_mouse_roadmap", handleMouseMove);
     };
   }, [roadmapId, reactFlow]);
 

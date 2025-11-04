@@ -14,4 +14,24 @@ export const userService = {
     const url = "/users/register";
     return axiosInstance.post(url, request);
   },
+  updateProfile: (
+    profile: Partial<UserResponse>
+  ): Promise<ApiResponse<UserResponse>> => {
+    const url = "/users";
+    return axiosInstance.put(url, profile);
+  },
+  changePassword: ({
+    oldPassword,
+    newPassword,
+  }: {
+    oldPassword: string;
+    newPassword: string;
+  }): Promise<ApiResponse<void>> => {
+    const url = "/users/change-password";
+    return axiosInstance.post(url, { oldPassword, newPassword });
+  },
+  forgotPassword: (email: string): Promise<ApiResponse<void>> => {
+    const url = "/users/forgot-password";
+    return axiosInstance.post(url, { email });
+  },
 };

@@ -26,7 +26,7 @@ export default function FloatingSelect<T extends Record<string, any>>({
       name={id}
       control={control}
       render={({ field, fieldState }) => {
-        const isActive = field.value !== "" || fieldState.isTouched;
+        const isActive = field.value !== null || fieldState.isTouched;
 
         return (
           <div className="w-full mb-5">
@@ -35,15 +35,16 @@ export default function FloatingSelect<T extends Record<string, any>>({
               <select
                 id={id}
                 {...field}
+                value={field.value}
                 className={`
                  ${
                    theme === "dark" ? "float-select-dark" : "float-select-light"
                  }
                 `}
               >
-                <option value="" disabled hidden>
+                {/* <option value="" disabled hidden>
                   Select {label}
-                </option>
+                </option> */}
                 {options.map((option) => (
                   <option
                     key={option.value}

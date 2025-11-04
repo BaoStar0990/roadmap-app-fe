@@ -1,7 +1,11 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 export interface EditorState {
-  pointers: string[];
+  pointers: {
+    id: string;
+    name: string;
+  }[];
+  roadmapId?: string | null;
   selectedComponent: {
     id: string | null;
     type: "NODE" | "EDGE" | null;
@@ -10,6 +14,7 @@ export interface EditorState {
 
 const initialState: EditorState = {
   pointers: [],
+  roadmapId: null,
   selectedComponent: {
     id: null,
     type: null,
@@ -28,7 +33,7 @@ const editorSlice = createSlice({
     },
     removePointerById(state, action: PayloadAction<string>) {
       const idToRemove = action.payload;
-      state.pointers = state.pointers.filter((p) => p !== idToRemove);
+      state.pointers = state.pointers.filter((p) => p.id !== idToRemove);
 
       const pointer = document.querySelector(
         `svg[data-socket-id="${idToRemove}"]`
@@ -41,6 +46,9 @@ const editorSlice = createSlice({
       state.selectedComponent.id = action.payload?.id;
       state.selectedComponent.type = action.payload?.type;
     },
+    setRoadmapId(state, action) {
+      state.roadmapId = action.payload;
+    },
   },
 });
 
@@ -49,5 +57,6 @@ export const {
   removePointerById,
   setPointer,
   setSelectedComponent,
+  setRoadmapId,
 } = editorSlice.actions;
 export default editorSlice.reducer;

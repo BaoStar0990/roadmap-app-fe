@@ -8,7 +8,7 @@ export type ImageAttrs = {
   alt?: string | null;
   title?: string | null;
   width?: string; // '100%', '50%', '33%'
-  height?: string | null; 
+  height?: string | null;
   align?: "left" | "center" | "right" | "float-left" | "float-right";
   caption?: string | null;
   id?: string | null;

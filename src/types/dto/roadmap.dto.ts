@@ -10,21 +10,21 @@ export type RoadmapResponse = {
   privileges: {
     [key: string]: boolean;
   };
+  roadmapCategory: string;
 };
 
 export type CreateRoadmapRequest = {
   name: string;
   description: string | null;
-  nodes: NodeRequest[];
-  edges: EdgeRequest[];
+  roadmapCategoryId: string;
 };
 
 export type NodeRequest = {
-  id: string;
+  nodeId: string;
   content: string | undefined;
   label: string | undefined;
-  progressStatus: string | undefined;
-  type: string;
+  trackingStatus?: string | undefined;
+  type?: string;
   style: {
     position: {
       x: number | undefined;
@@ -39,7 +39,7 @@ export type NodeRequest = {
   };
 };
 export type EdgeRequest = {
-  id: string;
+  edgeId: string;
   source: string;
   target: string;
   style: {
@@ -54,11 +54,11 @@ export type EdgeRequest = {
   };
 };
 export type NodeResponse = {
-  id: string;
+  nodeId: string;
   content: string | undefined;
   label: string | undefined;
-  progressStatus: string | undefined;
-  type: string;
+  trackingStatus?: string | undefined;
+  type?: string;
   style: {
     position: {
       x: number | undefined;
@@ -74,7 +74,7 @@ export type NodeResponse = {
 };
 
 export type EdgeResponse = {
-  id: string;
+  edgeId: string;
   source: string;
   target: string;
   style: {
@@ -87,4 +87,10 @@ export type EdgeResponse = {
     markerStart: EdgeMarkerType | undefined;
     [key: string]: unknown;
   };
+};
+
+export type RoadmapCategory = {
+  id: string;
+  name: string;
+  description: string;
 };

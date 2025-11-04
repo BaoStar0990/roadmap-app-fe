@@ -1,19 +1,20 @@
 import type { Edge, EdgeChange, Node, NodeChange } from "@xyflow/react";
 import type {
   EdgeResponse,
+  NodeRequest,
   NodeResponse,
 } from "../../../types/dto/roadmap.dto";
 
 export function convertToTopic(response: NodeResponse): Node {
   return {
-    id: response.id,
+    id: response.nodeId,
     position: response.style.position,
     type: response.style.type,
     data: {
       label: response.label,
       content: response.content,
       type: response.type,
-      progressStatus: response.progressStatus,
+      trackingStatus: response.trackingStatus,
     },
     style: response.style?.decoration,
     measured: response.style.measured,
@@ -26,7 +27,7 @@ export function convertToTopics(response: NodeResponse[]): Node[] {
 
 export function convertToEdge(response: EdgeResponse): Edge {
   return {
-    id: response.id,
+    id: response.edgeId,
     source: response.source,
     sourceHandle: response.style.sourceHandle,
     target: response.target,
@@ -43,12 +44,12 @@ export function convertToEdges(response: EdgeResponse[]): Edge[] {
   return response.map((n: EdgeResponse) => convertToEdge(n));
 }
 
-export function convertToNodeRequest(request: Node): NodeResponse {
+export function convertToNodeRequest(request: Node): NodeRequest {
   return {
-    id: request.id,
+    nodeId: request.id,
     content: request.data?.content as string | undefined,
     label: request.data?.label as string | undefined,
-    progressStatus: request.data?.progressStatus as string | undefined,
+    trackingStatus: request.data?.trackingStatus as string | undefined,
     type: request.data?.type as string,
     style: {
       position: request.position,
@@ -64,7 +65,7 @@ export function convertToNodeRequest(request: Node): NodeResponse {
 
 export function convertToEdgeRequest(request: Edge): EdgeResponse {
   return {
-    id: request.id,
+    edgeId: request.id,
     source: request.source,
     target: request.target,
     style: {

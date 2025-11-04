@@ -30,7 +30,6 @@ axiosInstance.interceptors.response.use(
   },
   function async(error) {
     const originalRequest = error.config;
-
     if (!error.response || error.response.status !== 401) {
       return Promise.reject(error);
     }
@@ -38,17 +37,15 @@ axiosInstance.interceptors.response.use(
     if (originalRequest._retry) {
       return Promise.reject(error);
     }
-
     // Đánh dấu request đã retry 1 lần
     originalRequest._retry = true;
-
     if (error.response && error.response.status === 401) {
       console.log("Response: ", error.response.data);
       if (error.response.data?.code === 2003) {
         // Retry request gốc với token mới
         return axiosInstance(originalRequest);
       } else if (error.response.data?.code === 2004) {
-        window.location.href = "/login";
+        window.location.href = "/auth";
       }
     }
     return Promise.reject(error);
