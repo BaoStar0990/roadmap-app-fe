@@ -178,7 +178,7 @@ function RoadmapItem(roadmap: RoadmapResponse) {
           <div className="text-[#6C8184]">Xuan Huong</div>
         </div>
 
-        <div className="text-[#6C8184]">{roadmap.roadmapCategory}</div>
+        <div className="text-[#6C8184]">{roadmap.category.name}</div>
         <div className="text-[#6C8184]">
           {/* {roadmap.nodes.length > 1 || 0}{" "}
           {roadmap.nodes.length > 1 ? "modules" : "module"} */}

@@ -1,18 +1,16 @@
-"use client"
+"use client";
 
-import { Paper, Box, Typography, Divider } from "@mui/material"
-import chibi from "../../../assets/images/chibi.jpg"
-import { Link } from "react-router-dom"
-import type { UserResponse } from "../../../types/dto/user.dto"
-import { useEffect, useState } from "react"
-import { userService } from "../../../features/auth/services/user.service"
+import { Paper, Box, Typography, Divider } from "@mui/material";
+import chibi from "../../../assets/images/chibi.jpg";
+import { Link } from "react-router-dom";
+import type { UserResponse } from "../../../types/dto/user.dto";
+import { useEffect, useState } from "react";
+import { userService } from "../../../features/auth/services/user.service";
 
 export default function ProfileCard() {
-
   const [userInfo, setUserInfo] = useState<UserResponse | null>(null);
 
   useEffect(() => {
-
     (async () => {
       try {
         const userInfo = await userService.getProfile();
@@ -20,9 +18,8 @@ export default function ProfileCard() {
       } catch (error) {
         console.error("Failed to load posts", error);
       }
-    })()
-
-  }, [])
+    })();
+  }, []);
 
   return (
     <Paper
@@ -70,10 +67,9 @@ export default function ProfileCard() {
             letterSpacing: "-0.5px",
           }}
         >
-          {`${userInfo?.firstName} ${userInfo?.lastName}` || "N/A"}
+          {`${userInfo?.firstName} ${userInfo?.lastName}`}
         </Typography>
       </Link>
-
 
       {/* Email */}
       <Link to={`mailto:${userInfo?.email}`}>
@@ -88,7 +84,6 @@ export default function ProfileCard() {
           {`${userInfo?.email}` || "N/A"}
         </Typography>
       </Link>
-
 
       {/* Divider */}
       <Divider
@@ -157,5 +152,5 @@ export default function ProfileCard() {
         </Link>
       </Box>
     </Paper>
-  )
+  );
 }

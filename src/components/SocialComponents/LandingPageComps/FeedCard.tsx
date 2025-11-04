@@ -1,17 +1,17 @@
-import { Heart, MessageCircle, Share2, MoreVertical } from "lucide-react"
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Heart, MessageCircle, Share2, MoreVertical } from "lucide-react";
 
-import chibi from "../../../assets/images/chibi.jpg"
-import moto from "../../../assets/images/moto.jpg"
-import { Link } from "react-router-dom"
+import chibi from "../../../assets/images/chibi.jpg";
+import moto from "../../../assets/images/moto.jpg";
+import { Link } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 
-export default function FeedCard({feed}) {
-
+export default function FeedCard({ feed }: { feed: any }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPosition, setMenuPosition] = useState({ x: 0, y: 0 });
   const menuRef = useRef(null);
 
-  const handleMoreClick = (e) => {
+  const handleMoreClick = (e: any) => {
     // Get click position relative to viewport
     const rect = e.currentTarget.getBoundingClientRect();
     setMenuPosition({ x: rect.right, y: rect.bottom });
@@ -20,15 +20,16 @@ export default function FeedCard({feed}) {
 
   // Close menu when clicking outside
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
+    const handleClickOutside = (e: any) => {
+      // if (menuRef.current && !menuRef.current.contains(e.target)) {
+      console.log(e);
+      if (menuRef.current) {
         setMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
 
   return (
     <div className="w-full max-w-2xl mx-auto bg-slate-900 rounded-2xl overflow-hidden">
@@ -37,7 +38,11 @@ export default function FeedCard({feed}) {
         <div className="flex items-center gap-3">
           {/* Avatar */}
           <Link to="/profile/johndoe">
-            <img src={chibi} alt="Lionel Messi" className="w-12 h-12 rounded-full object-cover" />
+            <img
+              src={chibi}
+              alt="Lionel Messi"
+              className="w-12 h-12 rounded-full object-cover"
+            />
           </Link>
           <div>
             <Link to="/profile/johndoe">
@@ -48,8 +53,11 @@ export default function FeedCard({feed}) {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <button className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition">+ Follow</button>
-          <button className="p-2 hover:bg-slate-800 rounded-full transition cursor-pointer"
+          <button className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition">
+            + Follow
+          </button>
+          <button
+            className="p-2 hover:bg-slate-800 rounded-full transition cursor-pointer"
             onClick={handleMoreClick}
           >
             <MoreVertical size={20} className="text-slate-400" />
@@ -85,15 +93,16 @@ export default function FeedCard({feed}) {
         <h2 className="text-2xl font-bold text-white mb-4">{feed.title}</h2>
 
         <div className="space-y-3 text-slate-300 leading-relaxed">
-          <p>
-            {feed.content}
-          </p>
-
+          <p>{feed.content}</p>
         </div>
 
         {/* Image Section */}
         <div className="mt-6 rounded-2xl overflow-hidden">
-          <img src={moto} alt="Roadmap image" className="w-full h-auto object-cover" />
+          <img
+            src={moto}
+            alt="Roadmap image"
+            className="w-full h-auto object-cover"
+          />
         </div>
 
         {/* CTA Button */}
@@ -135,5 +144,5 @@ export default function FeedCard({feed}) {
         </button>
       </div>
     </div>
-  )
+  );
 }

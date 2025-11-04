@@ -1,7 +1,6 @@
-'use client';
+"use client";
 
-import { Avatar, Button, Typography } from '@mui/material';
-import { Add } from '@mui/icons-material';
+import { Avatar, Button, Typography } from "@mui/material";
 
 interface User {
   id: number;
@@ -26,13 +25,13 @@ export default function SuggestionCard({ user }: SuggestionCardProps) {
         size="small"
         variant="outlined"
         sx={{
-          textTransform: 'none',
-          borderColor: 'rgba(255,255,255,0.3)',
-          color: 'text.primary',
-          minWidth: 'auto',
+          textTransform: "none",
+          borderColor: "rgba(255,255,255,0.3)",
+          color: "text.primary",
+          minWidth: "auto",
           px: 1.5,
-          '&:hover': {
-            borderColor: 'rgba(255,255,255,0.5)',
+          "&:hover": {
+            borderColor: "rgba(255,255,255,0.5)",
           },
         }}
       >

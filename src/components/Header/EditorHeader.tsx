@@ -115,7 +115,7 @@ function EdiorInfoModal({
     defaultValues: {
       name: roadmap.name,
       description: roadmap.description,
-      roadmapCategoryId: roadmap.roadmapCategory,
+      roadmapCategoryId: roadmap.category.id,
     },
     resolver: yupResolver(schema),
   });
@@ -136,9 +136,9 @@ function EdiorInfoModal({
       id: socketData.roadmapId ?? roadmap.id,
       name: socketData.name ?? roadmap.name,
       description: socketData.description ?? roadmap.description,
-      roadmapCategory:
-        roadmapCategories.find((c) => c.id === socketData.roadmapCategoryId)
-          ?.name ?? roadmap.roadmapCategory,
+      category:
+        roadmapCategories.find((c) => c.id === socketData.roadmapCategoryId) ??
+        roadmap.category,
     };
 
     setRoadmap(updated);

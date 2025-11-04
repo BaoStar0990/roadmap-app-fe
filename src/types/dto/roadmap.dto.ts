@@ -10,7 +10,7 @@ export type RoadmapResponse = {
   privileges: {
     [key: string]: boolean;
   };
-  roadmapCategory: string;
+  category: RoadmapCategory;
 };
 
 export type CreateRoadmapRequest = {

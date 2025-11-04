@@ -25,6 +25,7 @@ import { setPointer, setRoadmapId } from "../store/slices/roadmap/editorSlice";
 import type {
   EdgeResponse,
   NodeResponse,
+  RoadmapCategory,
   RoadmapResponse,
 } from "../types/dto/roadmap.dto";
 
@@ -34,6 +35,9 @@ function EditorRoadmapPage() {
   const [nodes, setNodes] = useNodesState<Node>([]);
   const [edges, setEdges] = useEdgesState<Edge>([]);
   const [roadmap, setRoadmap] = useState<RoadmapResponse>();
+  const [roadmapCategories, setRoadmapCategories] = useState<RoadmapCategory[]>(
+    []
+  );
 
   const dispatch = useAppDispatch();
   const selectedId = useAppSelector(
@@ -73,7 +77,9 @@ function EditorRoadmapPage() {
           id: data.roadmapId ?? prev.id,
           name: data.name ?? prev.name,
           description: data.description ?? prev.description,
-          roadmapCategory: data.roadmapCategoryId ?? prev.roadmapCategory,
+          category:
+            roadmapCategories.find((c) => c.id === data.roadmapCategoryId) ??
+            prev.category,
         };
       });
     }
@@ -122,12 +128,13 @@ function EditorRoadmapPage() {
     };
   }, [dispatch, id]);
 
-  // fetch data roadmap
+  // fetch data
   useEffect(() => {
     if (id === undefined) {
       toast.error("URR is invalid");
       return;
     }
+    // fetch data
     RoadmapService.getRoadmapById(id)
       .then((res) => {
         const roadmap = res?.result;
@@ -141,6 +148,18 @@ function EditorRoadmapPage() {
         console.log(err);
         toast.error("Error loading data");
       });
+
+    // fetch category
+    const getRoadmapCategories = async () => {
+      try {
+        const response = await RoadmapService.getRoadmapCategories();
+        console.log("Roadmap Categories:", response.result);
+        setRoadmapCategories(response.result || []);
+      } catch (error) {
+        console.error("Error fetching roadmap categories:", error);
+      }
+    };
+    getRoadmapCategories();
   }, [id]);
 
   return (
