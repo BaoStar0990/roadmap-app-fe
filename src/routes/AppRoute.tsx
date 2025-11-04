@@ -48,12 +48,10 @@ function AppRoute() {
               </ProtectedRoute>
             }
           />
-          <Route index element={<HomePage />}></Route>
-          <Route path="/dashboard" element={<Dashboard />}></Route>
           <Route path="/social" element={<SocialNetwork />} />
-          <Route path="/roadmap/:id" element={<ViewRoadmapPage />} />
+          <Route path="/forbidden" element={<Forbidden />} />
         </Route>
-        <Route
+        {/* <Route
           path="/roadmap/edt/:id"
           element={
             // <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
@@ -61,8 +59,7 @@ function AppRoute() {
             // </ProtectedRoute>
             <EditorRoadmapPage />
           }
-        ></Route>
-        <Route path="/forbidden" element={<Forbidden />} />
+        ></Route> */}
       </Routes>
     </div>
   );

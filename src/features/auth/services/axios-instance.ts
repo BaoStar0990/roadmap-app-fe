@@ -2,7 +2,7 @@ import axios from "axios";
 import { API_PROFILE_CONFIG } from "../../../constants/api-config";
 
 const axiosInstance = axios.create({
-  baseURL: API_PROFILE_CONFIG.BASE_URL,
+  baseURL: API_PROFILE_CONFIG.BASE_URL || "http://localhost:8082/profile",
   timeout: API_PROFILE_CONFIG.TIMEOUT,
   headers: { "Content-Type": "application/json" },
   withCredentials: true,
