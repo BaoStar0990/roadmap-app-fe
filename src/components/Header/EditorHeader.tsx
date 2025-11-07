@@ -17,6 +17,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { RoadmapService } from "../../features/roadmap/services/roadmap.service";
 import socket from "../../socket/socket";
+import { useNavigate } from "react-router-dom";
 
 function EditorHeader({
   roadmap,
@@ -27,6 +28,7 @@ function EditorHeader({
 }) {
   const [openAcess, setOpenAcess] = useState(false);
   const [openEditorInfor, setOpenEditorInfor] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <div className="pt-2 pb-2 pl-3 pr-3  border-b-1 border-[#676767] flex flex-row justify-between flex-wrap">
@@ -72,6 +74,9 @@ function EditorHeader({
           backgroundColor="#157EFF"
           textColor="#FFFFFF"
           hoverColor="#157effda"
+          onClick={() => {
+            navigate(`/roadmap/${roadmap.id}`);
+          }}
         />
       </div>
       {openEditorInfor && (

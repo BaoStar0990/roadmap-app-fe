@@ -176,8 +176,8 @@ function Content({
       </div>
       {type === "edit" && <MenuBar editor={editor} />}
       <div
-        className="h-full max-h-[540px] overflow-y-auto mt-2 mb-2 border-2
-       border-gray-300 rounded-sm p-2"
+        className="h-full overflow-y-auto mt-2 border-2
+       border-gray-300 rounded-sm"
       >
         <EditorContent editor={editor} className="tiptap-content p-3" />
       </div>

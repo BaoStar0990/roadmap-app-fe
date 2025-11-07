@@ -29,7 +29,7 @@ function RightNodePanel(props: RightNodePanelProps) {
             <Button text="Edit content" onClick={() => setOpenContent(true)} />
           </div>
           {openContent && (
-            <div className="fixed top-20 left-20 right-20 bottom-10 z-200">
+            <div className="fixed top-5 left-40 right-40 bottom-5 z-200">
               <Content
                 id={id}
                 content={data.content}

@@ -2,6 +2,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import type { ReactNodeViewProps, Editor } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
+import { TbFloatLeft, TbFloatRight } from "react-icons/tb";
 
 type ImageAttrs = {
   src: string | null;
@@ -32,6 +33,9 @@ export default function ResizableImageView(props: ReactNodeViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const startXRef = useRef<number | null>(null);
   const startWRef = useRef<number | null>(null);
+
+  // state để điều khiển hiển thị controls
+  const [showControls, setShowControls] = useState<boolean>(false);
 
   useEffect(() => {
     setWidth(attrs.width || "100%");
@@ -113,37 +117,6 @@ export default function ResizableImageView(props: ReactNodeViewProps) {
     { label: "Quarter", value: "25%" },
   ];
 
-  const onDelete = () => {
-    if (!canEdit) return;
-    const ed = editor as any;
-    const { state, view } = ed;
-    const { selection } = state;
-    let found = false;
-    state.doc.nodesBetween(
-      selection.from,
-      selection.to,
-      (nn: any, pos: number) => {
-        if (nn.type.name === "imageNode") {
-          const tr = state.tr.deleteRange(pos, pos + nn.nodeSize);
-          view.dispatch(tr);
-          found = true;
-          return false;
-        }
-        return true;
-      }
-    );
-    if (!found) {
-      try {
-        ed.commands.deleteRange?.({
-          from: selection.from - 1,
-          to: selection.to + 1,
-        });
-      } catch (e) {
-        console.error("Failed to delete image node:", e);
-      }
-    }
-  };
-
   const onCaptionChange = (v: string) => {
     setCaption(v);
     applyAttrs({ caption: v });
@@ -169,6 +142,21 @@ export default function ResizableImageView(props: ReactNodeViewProps) {
     return classes;
   };
 
+  // Lắng nghe props.selected để show controls khi node được chọn
+  useEffect(() => {
+    const isSelected = (props as any).selected as boolean;
+    setShowControls(Boolean(isSelected && canEdit));
+  }, [props, canEdit]);
+
+  const onContainerClick = () => {
+    if (!canEdit) return;
+    try {
+      editor.chain().focus().run();
+    } catch {
+      // ignore
+    }
+  };
+
   return (
     <NodeViewWrapper as="div" className={wrapperClass()}>
       {" "}
@@ -177,8 +165,10 @@ export default function ResizableImageView(props: ReactNodeViewProps) {
         ref={containerRef}
         className={containerClass()}
         style={{ width, pointerEvents: canEdit ? "auto" : undefined }}
+        onClick={onContainerClick}
       >
-        {canEdit && (
+        {/* Chỉ hiển thị thanh điều khiển khi node được chọn */}
+        {showControls && (
           <div className="absolute -top-8 left-0 right-0 flex justify-center gap-2 z-20 pointer-events-auto">
             {/* Align Buttons */}
             <button
@@ -204,13 +194,13 @@ export default function ResizableImageView(props: ReactNodeViewProps) {
               className="ml-2 px-2 py-1 rounded bg-gray-800 text-white text-xs"
               onClick={() => onAlign("float-left")}
             >
-              Float L
+              <TbFloatLeft />
             </button>
             <button
               className="px-2 py-1 rounded bg-gray-800 text-white text-xs"
               onClick={() => onAlign("float-right")}
             >
-              Float R
+              <TbFloatRight />
             </button>
 
             {/* Width Presets */}
@@ -225,14 +215,6 @@ export default function ResizableImageView(props: ReactNodeViewProps) {
                 </button>
               ))}
             </div>
-
-            {/* Delete Button */}
-            <button
-              className="ml-2 px-2 py-1 rounded bg-red-600 text-white text-xs"
-              onClick={onDelete}
-            >
-              X
-            </button>
           </div>
         )}
 

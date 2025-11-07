@@ -29,7 +29,6 @@ function RoadmapViewer({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
   };
 
   // định nghĩa các loại custom node, edge
-  // định nghĩa các loại custom node, edge
   const nodeTypes: NodeTypes = {
     [CustomeNodeTypes.RECTANGLE_TOPIC]: RoundedRectangleNode,
     [CustomeNodeTypes.LABEL]: LabelNode,
@@ -49,13 +48,16 @@ function RoadmapViewer({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
         edgeTypes={edgeTypes}
         onNodeClick={handleNodeClick}
         fitView
-        panOnScroll={false}
         zoomOnScroll={false}
+        panOnScroll={false}
+        preventScrolling={false} // Cho phép cuộn trang web
+        nodesDraggable={false}
+        nodesConnectable={false}
       >
         <MiniMap zoomable pannable />
       </ReactFlow>
       {openContent && (
-        <div className="fixed top-20 left-20 right-20 bottom-10 z-200">
+        <div className="fixed top-5 left-40 right-40 bottom-5 z-200">
           <Content
             id={idNode || ""}
             content={content}

@@ -14,7 +14,6 @@ type VideoAttrs = {
 };
 
 export default function VideoNodeView(props: ReactNodeViewProps) {
-  // cast props to include types we use
   const { node, updateAttributes, editor } = props as ReactNodeViewProps & {
     node: { attrs: VideoAttrs };
     updateAttributes: (attrs: Partial<VideoAttrs>) => void;
@@ -35,7 +34,6 @@ export default function VideoNodeView(props: ReactNodeViewProps) {
     setAlign(attrs.align || "center");
   }, [attrs.width, attrs.align]);
 
-  // Determine if editor is editable (handle property / getter differences)
   const canEdit =
     editor &&
     (typeof (editor as any).isEditable === "boolean"
@@ -50,6 +48,14 @@ export default function VideoNodeView(props: ReactNodeViewProps) {
     setAlign(merged.align || "center");
     updateAttributes(newAttrs);
   };
+
+  // control hiển thị bảng chọn
+  const [showControls, setShowControls] = useState<boolean>(false);
+
+  useEffect(() => {
+    const isSelected = (props as any).selected as boolean;
+    setShowControls(Boolean(isSelected && canEdit));
+  }, [props, canEdit]);
 
   // resize
   const onMouseDown = (e: React.MouseEvent) => {
@@ -94,44 +100,22 @@ export default function VideoNodeView(props: ReactNodeViewProps) {
     applyAttrs({ width: v });
   };
 
-  const onDelete = () => {
-    if (!canEdit) return;
-    const ed = editor as any;
-    const { state, view } = ed;
-    const { selection } = state;
-    let found = false;
-    state.doc.nodesBetween(
-      selection.from,
-      selection.to,
-      (nn: any, pos: number) => {
-        if (nn.type.name === "video") {
-          const tr = state.tr.deleteRange(pos, pos + nn.nodeSize);
-          view.dispatch(tr);
-          found = true;
-          return false;
-        }
-        return true;
-      }
-    );
-
-    if (!found) {
-      try {
-        ed.commands.deleteRange?.({
-          from: selection.from - 1,
-          to: selection.to + 1,
-        });
-      } catch (e) {
-        console.log("Error deleting video node:", e);
-      }
-    }
-  };
-
   const widthPresets = [
     { label: "Full", value: "100%" },
     { label: "Half", value: "50%" },
     { label: "Third", value: "33.33%" },
     { label: "Quarter", value: "25%" },
   ];
+
+  // khi click vào container
+  const onContainerClick = () => {
+    if (!canEdit) return;
+    try {
+      editor.chain().focus().run();
+    } catch {
+      // ignore
+    }
+  };
 
   return (
     <NodeViewWrapper
@@ -148,24 +132,28 @@ export default function VideoNodeView(props: ReactNodeViewProps) {
         ref={containerRef}
         className="video-item relative"
         style={{ width, pointerEvents: canEdit ? "auto" : undefined }}
+        onClick={onContainerClick}
       >
-        {canEdit && (
+        {showControls && (
           <div className="absolute -top-8 left-0 right-0 flex justify-center gap-2 z-20 pointer-events-auto">
             <button
               className="px-2 py-1 rounded bg-gray-800 text-white text-xs"
               onClick={() => onAlign("left")}
+              type="button"
             >
               L
             </button>
             <button
               className="px-2 py-1 rounded bg-gray-800 text-white text-xs"
               onClick={() => onAlign("center")}
+              type="button"
             >
               C
             </button>
             <button
               className="px-2 py-1 rounded bg-gray-800 text-white text-xs"
               onClick={() => onAlign("right")}
+              type="button"
             >
               R
             </button>
@@ -176,18 +164,12 @@ export default function VideoNodeView(props: ReactNodeViewProps) {
                   key={p.value}
                   className="px-2 py-1 rounded bg-gray-700 text-white text-xs"
                   onClick={() => onPreset(p.value)}
+                  type="button"
                 >
                   {p.label}
                 </button>
               ))}
             </div>
-
-            <button
-              className="ml-2 px-2 py-1 rounded bg-red-600 text-white text-xs"
-              onClick={onDelete}
-            >
-              X
-            </button>
           </div>
         )}
 

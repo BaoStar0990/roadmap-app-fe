@@ -82,30 +82,38 @@ function AddImage({ editor, onClose }: AddImageProps) {
     }, 300);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (previewImages.length === 0) {
       handleClose();
       return;
     }
 
-    previewImages.forEach(async (image) => {
+    let insertPos = editor.state.selection.from;
+
+    for (const image of previewImages) {
       try {
-        // gọi api lưu video
         const response = await RoadmapService.uploadFile(image.file);
         if (response.result?.url) {
-          console.log(response.result?.url);
-          editor.commands.setResizableImage({
-            id: image.id,
-            src: response.result?.url,
-            width: "50%",
-            caption: response.result.originalFileName,
-          });
-        }
-      } catch (error) {
-        console.log(error);
-      }
-    });
+          editor
+            .chain()
+            .focus()
+            .insertContentAt(insertPos, {
+              type: "imageNode",
+              attrs: {
+                id: image.id,
+                src: response.result.url,
+                width: "50%",
+                caption: response.result.originalFileName,
+              },
+            })
+            .run();
 
+          insertPos = insertPos + 1;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
     handleClose();
   };
 
