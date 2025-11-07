@@ -94,18 +94,21 @@ export function ChangePasswordModal({
       <div className="flex flex-col justify-center items-center">
         <StandardInput
           id="oldPassword"
+          type="password"
           label="Old Password"
           control={control}
           required
         />
         <StandardInput
           id="newPassword"
+          type="password"
           label="New Password"
           control={control}
           required
         />
         <StandardInput
           id="confirmNewPassword"
+          type="password"
           label="Confirm Password"
           control={control}
           required

@@ -29,7 +29,65 @@ export const Video = Node.create({
   },
 
   parseHTML() {
-    return [{ tag: "div[data-video-wrap]" }, { tag: "video" }];
+    return [
+      {
+        tag: 'div[data-video-wrap="true"]',
+        getAttrs: (dom: HTMLElement) => {
+          try {
+            const wrapper = dom as HTMLElement;
+            // tìm .video-item và video bên trong
+            const container = wrapper.querySelector(
+              ".video-item"
+            ) as HTMLElement | null;
+            const videoEl = wrapper.querySelector(
+              "video"
+            ) as HTMLVideoElement | null;
+
+            const src = videoEl?.getAttribute("src") ?? null;
+            const id = videoEl?.getAttribute("id") ?? null;
+            const controls = videoEl ? videoEl.hasAttribute("controls") : true;
+
+            // width 
+            let width = "100%";
+            if (container && container.style && container.style.width) {
+              width = container.style.width;
+            } else if (videoEl && videoEl.style && videoEl.style.width) {
+              width = videoEl.style.width;
+            }
+
+            // align detect 
+            const wrapperClass = wrapper.getAttribute("class") || "";
+            let align: VideoAttrs["align"] = "center";
+            if (wrapperClass.includes("justify-start")) align = "left";
+            if (wrapperClass.includes("justify-end")) align = "right";
+
+            return {
+              src,
+              id,
+              controls,
+              width,
+              align,
+            };
+          } catch (e) {
+            console.log(e);
+            return null;
+          }
+        },
+      },
+      {
+        tag: "video[src]",
+        getAttrs: (dom: HTMLElement) => {
+          const v = dom as HTMLVideoElement;
+          return {
+            src: v.getAttribute("src"),
+            id: v.getAttribute("id"),
+            controls: v.hasAttribute("controls"),
+            // nếu style width là '33.33%' trên video element
+            width: v.style?.width || "100%",
+          };
+        },
+      },
+    ];
   },
 
   renderHTML({ HTMLAttributes }) {

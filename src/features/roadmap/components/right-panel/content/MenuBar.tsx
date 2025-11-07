@@ -2,6 +2,7 @@ import { Editor, useEditorState } from "@tiptap/react";
 import { useCallback, useState } from "react";
 import { Icons } from "../../../../../assets/icons";
 import AddImage from "../content/AddImage";
+import AddVideo from "./AddVideo";
 
 const highlightColors = [
   {
@@ -463,6 +464,8 @@ function Menubar({ editor }: { editor: Editor }) {
         {Icons.Editor.AlignJustify}
       </button>
       <div className="tiptap-separator"></div>
+
+      {/* Add Image */}
       <div
         className="tiptap-button flex items-center justify-between"
         onClick={() => setAddImage(!addImage)}
@@ -470,40 +473,10 @@ function Menubar({ editor }: { editor: Editor }) {
         <div>{Icons.Editor.AddImage}</div>
         <span className="pr-2">Add</span>
       </div>
-      {addImage && <AddImage editor={editor} />}
-      {addImage && (
-        <div
-          className="fixed top-0 left-0 w-screen h-screen z-59"
-          onClick={() => setAddImage(false)}
-        ></div>
-      )}
-      <button
-        onClick={() => {
-          const url = prompt("Nhập image URL:");
-          if (url)
-            editor.commands.setResizableImage({
-              src: url,
-              width: "50%",
-              caption: "Image caption",
-            });
-        }}
-      >
-        Add Image
-      </button>
-      <button
-        onClick={() => {
-          const url = prompt("Nhập video URL:");
-          if (url)
-            editor.commands.setVideo({
-              src: url,
-              controls: true,
-              width: "33.33%",
-              align: "center",
-            });
-        }}
-      >
-        Add Video
-      </button>
+      {addImage && <AddImage editor={editor} onClose={setAddImage} />}
+
+      {/* Add Video */}
+      <AddVideo editor={editor} />
     </div>
   );
 }

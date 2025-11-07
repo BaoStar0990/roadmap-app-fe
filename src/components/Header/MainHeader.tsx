@@ -7,8 +7,13 @@ import { GiNetworkBars } from "react-icons/gi";
 import { MdOutlineMap } from "react-icons/md";
 import { IoMdExit } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
+import { authenticateService } from "../../features/auth/services/authenticate.service";
+import { StorageKeys } from "../../constants/storage-key";
+import { useAppSelector } from "../../store/hooks";
 function MainHeader() {
   const [openAccount, setOpenAccount] = useState(false);
+  const profile = useAppSelector((state) => state.auth.user.profile);
+
   const navigate = useNavigate();
   // ds các action trong dropdown
   const actionAccountItems = [
@@ -36,7 +41,19 @@ function MainHeader() {
     {
       icon: <IoMdExit className="w-[14px] h-[14px]" />,
       label: "Log out",
-      onClick: () => console.log("Log out clicked"),
+      onClick: async () => {
+        try {
+          console.log("Logging out...");
+          // Gọi API logout
+          await authenticateService.logout();
+          // Xoá token khỏi localStorage
+          localStorage.removeItem(StorageKeys.PROFILE);
+          // Chuyển hướng về trang login
+          navigate("/auth");
+        } catch (error) {
+          console.log("Logout error: ", error);
+        }
+      },
     },
   ];
   return (
@@ -63,7 +80,7 @@ function MainHeader() {
         <FaBell className="cursor-pointer h-[18px] w-[18px] text-white" />
         <img
           className="cursor-pointer rounded-full w-[38px] h-[38px]"
-          src="/images/avatar.jpg"
+          src={profile?.avatar ?? "/images/avatar.jpg"}
           alt="avatar"
           onClick={() => setOpenAccount(!openAccount)}
         />

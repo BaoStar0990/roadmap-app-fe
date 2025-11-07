@@ -89,6 +89,18 @@ const userSlice = createSlice({
       state.profile = action.payload;
       localStorage.setItem(StorageKeys.PROFILE, JSON.stringify(action.payload));
     },
+    setAvatar(state, action: PayloadAction<string>) {
+      const profileString = localStorage.getItem(StorageKeys.PROFILE);
+      if (profileString) {
+        const profile = JSON.parse(profileString);
+
+        profile.avatar = action.payload;
+        localStorage.setItem(StorageKeys.PROFILE, JSON.stringify(profile));
+      }
+      if (state.profile) {
+        state.profile.avatar = action.payload;
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -142,5 +154,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { setUser } = userSlice.actions;
+export const { setUser, setAvatar } = userSlice.actions;
 export default userSlice.reducer;

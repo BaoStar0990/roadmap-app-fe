@@ -4,8 +4,12 @@ import type {
 } from "../../../types/dto/api-response.dto";
 import type {
   CreateRoadmapRequest,
+  FileResponse,
+  NodeTrackingResponse,
+  NodeTrackingUpdate,
   RoadmapCategory,
   RoadmapResponse,
+  RoadmapTrackingProgressResponse,
 } from "../../../types/dto/roadmap.dto";
 import axiosInstance from "./axios-instance";
 
@@ -34,5 +38,35 @@ export const RoadmapService = {
   getRoadmapCategories: (): Promise<ApiResponse<RoadmapCategory[]>> => {
     const url = "/api/roadmap-category";
     return axiosInstance.get(url);
+  },
+  uploadFile: (file: File): Promise<ApiResponse<FileResponse>> => {
+    const url = "/api/file/media/upload";
+    const formData = new FormData();
+    formData.set("file", file);
+    return axiosInstance.post(url, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+  },
+  getTracking: (
+    roadmapId: string
+  ): Promise<ApiResponse<RoadmapTrackingProgressResponse>> => {
+    const url = `/api/roadmap-tracking-progress/${roadmapId}`;
+    return axiosInstance.get(url);
+  },
+  getStatusOfANode: (
+    roadmapId: string,
+    nodeId: string
+  ): Promise<ApiResponse<NodeTrackingResponse>> => {
+    const url = `/api/roadmap-tracking-progress/${roadmapId}/${nodeId}`;
+    return axiosInstance.get(url);
+  },
+  updateNodeTracking: (
+    roadmapId: string,
+    nodeTracking: NodeTrackingUpdate
+  ): Promise<ApiResponse<boolean>> => {
+    const url = `/api/roadmap-tracking-progress/${roadmapId}`;
+    return axiosInstance.patch(url, nodeTracking);
   },
 };

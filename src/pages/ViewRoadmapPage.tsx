@@ -15,19 +15,27 @@ import {
   convertToTopics,
 } from "../features/roadmap/utils/convert-data";
 import type { Edge, Node } from "@xyflow/react";
-import type { RoadmapResponse } from "../types/dto/roadmap.dto";
+import {
+  type NodeTrackingResponse,
+  type RoadmapResponse,
+} from "../types/dto/roadmap.dto";
+import { useAppDispatch } from "../store/hooks";
+import { setRoadmapId } from "../store/slices/roadmap/viewSlice";
 
 function ViewRoadmapPage() {
   const [openAction, setOpenAction] = useState(false);
   const [roadmap, setRoadmap] = useState<RoadmapResponse>();
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
+  const [nodeTracking, setNodeTracking] = useState<NodeTrackingResponse[]>();
 
   const { id } = useParams();
   const navigate = useNavigate();
   const handleEditRoadmap = () => {
     navigate(`/roadmap/edt/${id}`);
   };
+  const dispatch = useAppDispatch();
+
   // ds các action trong dropdown
   const dropdownItems = [
     {
@@ -48,17 +56,26 @@ function ViewRoadmapPage() {
   ];
 
   useEffect(() => {
+    // get data roadmap
     RoadmapService.getRoadmapById(id || "")
       .then((res) => {
-        // console.log(res?.metadata);
         setRoadmap(res?.result);
-        // console.log(roadmap?.nodes);
-        setNodes(convertToTopics(roadmap?.nodes || []));
-        setEdges(convertToEdges(roadmap?.edges || []));
+        setNodes(convertToTopics(res?.result?.nodes || []));
+        setEdges(convertToEdges(res?.result?.edges || []));
+        dispatch(setRoadmapId(id));
       })
       .catch((err) => console.log(err));
-  }, [id]);
+    // get node trackings
+    RoadmapService.getTracking(id || "").then((res) => {
+      console.log(res.result);
+      if (res.result?.nodeTrackingStatus)
+        setNodeTracking(res.result?.nodeTrackingStatus);
+    });
+  }, []);
 
+  useEffect(() => {
+    console.log("nodés change", nodes);
+  }, [nodes]);
   return (
     <div className="bg-white ">
       {openAction && (
@@ -109,16 +126,43 @@ function ViewRoadmapPage() {
           <div className="flex flex-row justify-between border p-[8px] rounded-[10px]">
             <div className="flex flex-row items-center justify-center gap-1">
               <div className="bg-[#4BFF4E] text-[#0CA834] rounded-[5px] pl-1 pr-1">
-                0% DONE
+                {Math.round(
+                  ((nodeTracking
+                    ? nodeTracking.filter((n) => n.trackingStatus === "DONE")
+                        .length
+                    : 0) /
+                    (nodeTracking ? nodeTracking.length : 1)) *
+                    10000
+                ) / 100}
+                % DONE
               </div>
               <LuDot />
-              <div>0 Completed</div>
+              <div>
+                {
+                  nodeTracking?.filter((n) => n.trackingStatus === "DONE")
+                    .length
+                }{" "}
+                Completed
+              </div>
               <LuDot />
-              <div>0 In progress</div>
+              <div>
+                {
+                  nodeTracking?.filter(
+                    (n) => n.trackingStatus === "IN_PROGRESS"
+                  ).length
+                }{" "}
+                In progress
+              </div>
               <LuDot />
-              <div>0 Skip</div>
+              <div>
+                {
+                  nodeTracking?.filter((n) => n.trackingStatus === "SKIP")
+                    .length
+                }{" "}
+                Skip
+              </div>
               <LuDot />
-              <div>15 Total</div>
+              <div>{nodeTracking?.length} Total</div>
             </div>
             <p className="text-[#8A8A8A] font-bold">Track progress</p>
           </div>
