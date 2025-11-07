@@ -1,5 +1,6 @@
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Controller, type Control, type Path } from "react-hook-form";
+import { IoEyeOffOutline, IoEyeOutline } from "react-icons/io5";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface FloatingInputProps<T extends Record<string, any>> {
@@ -19,6 +20,8 @@ export default function FloatingInput<T extends Record<string, any>>({
   icon,
   control,
 }: FloatingInputProps<T>) {
+  const [typeInput, setTypeInput] = useState(type);
+  const [hidePassword, setHidePassword] = useState(true);
   return (
     <Controller
       name={id}
@@ -30,7 +33,7 @@ export default function FloatingInput<T extends Record<string, any>>({
             {/* Container input + floating label */}
             <div className="relative">
               <input
-                type={type}
+                type={typeInput}
                 id={id}
                 {...field}
                 className={`
@@ -67,6 +70,22 @@ export default function FloatingInput<T extends Record<string, any>>({
               {icon && (
                 <span className="absolute right-0 top-1/2 -translate-y-1/2 text-cyan-400">
                   {icon}
+                </span>
+              )}
+              {/* type password */}
+              {type === "password" && (
+                <span
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-cyan-400"
+                  onClick={() => {
+                    setTypeInput(hidePassword ? "text" : "password");
+                    setHidePassword(!hidePassword);
+                  }}
+                >
+                  {hidePassword === true ? (
+                    <IoEyeOutline />
+                  ) : (
+                    <IoEyeOffOutline />
+                  )}
                 </span>
               )}
             </div>

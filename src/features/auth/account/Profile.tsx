@@ -1,6 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import DOMPurify from "dompurify";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Bounce, toast, ToastContainer } from "react-toastify";
 import * as yup from "yup";
@@ -8,7 +8,7 @@ import Button from "../../../components/Button/Button";
 import FloatingSelect from "../../../components/FloatingSelect/FloatingSelect";
 import StandardInput from "../../../components/StandardInput/StandardInput";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
-import { setUser } from "../../../store/slices/auth/userSlice";
+import { setAvatar, setUser } from "../../../store/slices/auth/userSlice";
 import { ChangePasswordModal } from "../change-pasword/ChangePasswordModal";
 import { userService } from "../services/user.service";
 
@@ -22,6 +22,7 @@ type ProfileFormInputs = {
 function Profile() {
   const dispatch = useAppDispatch();
   const profile = useAppSelector((state) => state.auth.user.profile);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [openChangePassword, setOpenChangePassword] = useState(false);
 
@@ -71,6 +72,23 @@ function Profile() {
     }
   };
 
+  const handleEditAvatar = () => {
+    fileInputRef.current?.click();
+  };
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    try {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      // call api upload avatar
+
+      const response = await userService.updateAvatar(file);
+      if (response.code === 2000 && response.result)
+        // set url avatar
+        dispatch(setAvatar(response.result));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to update avatar");
+    }
+  };
   return (
     <div className="">
       <ToastContainer
@@ -90,12 +108,15 @@ function Profile() {
       <div className="text-3xl font-bold ">Profile</div>
       <div className="my-4 relative lg:w-[120px] md:w-[100px] w-[60px] ">
         <img
-          className="w-full h-auto rounded-full"
-          src="/images/avatar.jpg"
+          className="w-full h-auto rounded-full  object-cover transition-transform duration-300 hover:scale-110"
+          src={profile?.avatar ?? "/images/avatar.jpg"}
           alt="logo-icon"
         />
         <div className="absolute right-0 bottom-0">
-          <button className="border-3 border-white bg-gray-700 text-white rounded-md md:px-3 px-1 md:py-0.5 px-0 text-sm ">
+          <button
+            onClick={handleEditAvatar}
+            className="cursor-pointer border-3 border-white bg-gray-700 text-white rounded-md md:px-3 px-1 md:py-0.5 px-0 text-sm "
+          >
             Edit
           </button>
         </div>
@@ -188,6 +209,15 @@ function Profile() {
           className="fixed top-0 left-0 h-full w-full bg-black opacity-49 z-[119]"
         ></div>
       )}
+
+      {/* Input file ẩn */}
+      <input
+        type="file"
+        accept="image/*"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        className="absolute w-0 h-0 opacity-0"
+      />
     </div>
   );
 }

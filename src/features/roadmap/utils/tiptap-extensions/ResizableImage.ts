@@ -35,9 +35,151 @@ export const ResizableImage = Node.create({
 
   parseHTML() {
     return [
-      { tag: "div[data-image-wrap]" },
-      { tag: "img[src]" },
-      { tag: "figure" },
+      {
+        tag: 'div[data-image-wrap="true"]',
+        getAttrs: (dom: HTMLElement) => {
+          try {
+            const wrapper = dom as HTMLElement;
+            const container = wrapper.querySelector(
+              ".image-item"
+            ) as HTMLElement | null;
+            const imgEl = wrapper.querySelector(
+              "img"
+            ) as HTMLImageElement | null;
+            const fig = wrapper.querySelector(
+              "figcaption"
+            ) as HTMLElement | null;
+
+            const src = imgEl?.getAttribute("src") ?? null;
+            const id = imgEl?.getAttribute("id") ?? null;
+            const caption = fig?.textContent ?? null;
+
+            // width
+            let width: string | null = null;
+            if (container?.style && container.style.width) {
+              width = container.style.width;
+            } else if (container?.getAttribute("style")) {
+              const m = container
+                .getAttribute("style")!
+                .match(/width\s*:\s*([^;]+)/);
+              if (m) width = m[1].trim();
+            } else if (imgEl?.style?.width) {
+              width = imgEl.style.width;
+            } else if (imgEl?.getAttribute("style")) {
+              const m = imgEl
+                .getAttribute("style")!
+                .match(/width\s*:\s*([^;]+)/);
+              if (m) width = m[1].trim();
+            }
+
+            // detect alignment:
+            // - if wrapper has justify-start / justify-end -> left/right
+            // - if container or wrapper has class float-left/float-right -> float-left/float-right
+            const wrapperClass =
+              (wrapper.getAttribute("class") || "") +
+              " " +
+              (container?.getAttribute("class") || "");
+            let align: ImageAttrs["align"] = "center";
+            if (
+              wrapperClass.includes("justify-start") ||
+              wrapperClass.includes("justify-left")
+            )
+              align = "left";
+            if (
+              wrapperClass.includes("justify-end") ||
+              wrapperClass.includes("justify-right")
+            )
+              align = "right";
+
+            if (
+              wrapperClass.includes("float-left") ||
+              wrapperClass.includes("image-item float-left")
+            )
+              align = "float-left";
+            if (
+              wrapperClass.includes("float-right") ||
+              wrapperClass.includes("image-item float-right")
+            )
+              align = "float-right";
+
+            return {
+              src,
+              id,
+              caption,
+              width: width || "100%",
+              align,
+            };
+          } catch (e) {
+            console.log(e);
+            return null;
+          }
+        },
+      },
+
+      {
+        tag: "figure",
+        getAttrs: (dom: HTMLElement) => {
+          try {
+            const figWrapper = dom as HTMLElement;
+            const imgEl = figWrapper.querySelector(
+              "img"
+            ) as HTMLImageElement | null;
+            const captionEl = figWrapper.querySelector(
+              "figcaption"
+            ) as HTMLElement | null;
+
+            const src = imgEl?.getAttribute("src") ?? null;
+            const id = imgEl?.getAttribute("id") ?? null;
+            const caption = captionEl?.textContent ?? null;
+
+            // width
+            let width: string | null = null;
+            if (figWrapper.style?.width) width = figWrapper.style.width;
+            else if (figWrapper.getAttribute("style")) {
+              const m = figWrapper
+                .getAttribute("style")!
+                .match(/width\s*:\s*([^;]+)/);
+              if (m) width = m[1].trim();
+            }
+            // detect floats
+            const cls = figWrapper.getAttribute("class") || "";
+            let align: ImageAttrs["align"] = "center";
+            if (cls.includes("float-left")) align = "float-left";
+            if (cls.includes("float-right")) align = "float-right";
+            if (cls.includes("justify-start")) align = "left";
+            if (cls.includes("justify-end")) align = "right";
+
+            return {
+              src,
+              id,
+              caption,
+              width: width || "100%",
+              align,
+            };
+          } catch (e) {
+            console.log(e);
+            return null;
+          }
+        },
+      },
+
+      {
+        tag: "img[src]",
+        getAttrs: (dom: HTMLElement) => {
+          const img = dom as HTMLImageElement;
+          // try parse inline style width
+          let width = img.style?.width || null;
+          if (!width && img.getAttribute("style")) {
+            const m = img.getAttribute("style")!.match(/width\s*:\s*([^;]+)/);
+            if (m) width = m[1].trim();
+          }
+          return {
+            src: img.getAttribute("src"),
+            id: img.getAttribute("id"),
+            width: width || "100%",
+          };
+        },
+      },
     ];
   },
 

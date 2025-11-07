@@ -20,6 +20,17 @@ export const userService = {
     const url = "/users";
     return axiosInstance.put(url, profile);
   },
+  updateAvatar: (file: File): Promise<ApiResponse<string>> => {
+    const url = "/users/update-avatar";
+    const formData = new FormData();
+    formData.append("file", file);
+
+    return axiosInstance.post(url, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+  },
   changePassword: ({
     oldPassword,
     newPassword,

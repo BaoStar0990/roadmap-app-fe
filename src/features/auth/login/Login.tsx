@@ -230,7 +230,7 @@ function Login() {
                     id="password"
                     type="password"
                     label="Password"
-                    icon={<BsLock />}
+                    // icon={<BsLock />}
                     control={loginFormControl.control}
                   />
 

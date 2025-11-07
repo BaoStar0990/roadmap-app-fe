@@ -1,65 +1,233 @@
-import { useState } from "react";
-import { Editor } from "@tiptap/react";
+import { useState, useEffect } from "react";
+import type { Editor } from "@tiptap/react";
+import { RoadmapService } from "../../../services/roadmap.service";
 
-function AddImage({ editor }: { editor: Editor }) {
+// Interface cho props của component
+interface AddImageProps {
+  editor: Editor | null;
+  onClose: (close: boolean) => void;
+}
+
+interface PreviewImage {
+  id: string;
+  src: string;
+  file: File;
+}
+
+function AddImage({ editor, onClose }: AddImageProps) {
   const [isDragging, setIsDragging] = useState(false);
+  const [previewImages, setPreviewImages] = useState<PreviewImage[]>([]);
+
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+
+  useEffect(() => {
+    setIsAnimating(true);
+  }, []);
 
   if (!editor) return null;
 
-  const handleImageUpload = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        const { from, to } = editor.state.selection; // lấy vị trí con trỏ
-        editor
-          .chain()
-          .focus()
-          .insertContentAt(
-            { from, to },
-            { type: "image", attrs: { src: reader.result } }
-          )
-          .run();
-      }
-    };
-    reader.readAsDataURL(file);
+  const handleFiles = (files: FileList) => {
+    Array.from(files).forEach((file) => {
+      if (!file.type.startsWith("image/")) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          const newImage: PreviewImage = {
+            id: `img-${Date.now()}-${Math.random()}`, // Tạo ID duy nhất
+            src: reader.result,
+            file: file,
+          };
+          setPreviewImages((prev) => [...prev, newImage]);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleDrop = (e: any) => {
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    e.stopPropagation();
     setIsDragging(false);
     if (e.dataTransfer.files.length > 0) {
-      handleImageUpload(e.dataTransfer.files[0]);
+      handleFiles(e.dataTransfer.files);
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleFileSelect = (e: any) => {
-    if (e.target.files.length > 0) {
-      handleImageUpload(e.target.files[0]);
+  // Xử lý sự kiện chọn file từ input
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    if (e.target.files && e.target.files.length > 0) {
+      handleFiles(e.target.files);
+      // Reset input để có thể chọn lại file giống nhau
+      e.target.value = "";
     }
+  };
+
+  //  Xóa 1 ảnh xem trước
+  const handleRemoveImage = (idToRemove: string) => {
+    setPreviewImages((prev) => prev.filter((image) => image.id !== idToRemove));
+  };
+
+  const handleClose = () => {
+    if (isClosing) return;
+
+    setIsClosing(true);
+    setPreviewImages([]);
+    setIsAnimating(false);
+
+    setTimeout(() => {
+      onClose(false);
+    }, 300);
+  };
+
+  const handleSubmit = () => {
+    if (previewImages.length === 0) {
+      handleClose();
+      return;
+    }
+
+    previewImages.forEach(async (image) => {
+      try {
+        // gọi api lưu video
+        const response = await RoadmapService.uploadFile(image.file);
+        if (response.result?.url) {
+          console.log(response.result?.url);
+          editor.commands.setResizableImage({
+            id: image.id,
+            src: response.result?.url,
+            width: "50%",
+            caption: response.result.originalFileName,
+          });
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    });
+
+    handleClose();
+  };
+
+  const handleCancel = () => {
+    handleClose();
   };
 
   return (
+    // Lớp nền mờ cho modal
     <div
-      className={`border-2 border-dashed rounded-lg p-6 text-center transition fixed bg-gray-500 
-        fixed top-5 w-120 h-50 z-60 left-1/2 -translate-x-1/2
-        ${isDragging ? "border-purple-500 bg-purple-50" : "border-gray-500"}`}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setIsDragging(true);
-      }}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={handleDrop}
+      className={`
+        fixed inset-0 z-50 flex items-start mt-5 justify-center
+        transition-opacity duration-300 ease-in-out
+        ${isAnimating ? "opacity-100" : "opacity-0"}
+      `}
+      onClick={handleCancel}
     >
-      <input
-        type="file"
-        accept="image/*"
-        className="hidden"
-        id="file-upload"
-        onChange={handleFileSelect}
-      />
-      <label htmlFor="file-upload" className="cursor-pointer"></label>
+      <div
+        className={`
+          relative bg-white rounded-lg shadow-xl transition-all w-full max-w-lg
+          duration-300 ease-out
+          ${
+            isAnimating
+              ? "opacity-100 translate-y-0"
+              : "opacity-0 -translate-y-20"
+          }
+        `}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Vùng kéo thả */}
+        <div
+          className={`p-6 border-2 border-dashed rounded-t-lg text-center transition-colors
+                     ${
+                       isDragging
+                         ? "border-purple-500 bg-purple-50"
+                         : "border-gray-300"
+                     }`}
+          onDragEnter={(e: React.DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsDragging(true);
+          }}
+          onDragOver={(e: React.DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+          onDragLeave={(e: React.DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.currentTarget.contains(e.relatedTarget as Node)) {
+              return;
+            }
+            setIsDragging(false);
+          }}
+          onDrop={handleDrop}
+        >
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            id="file-upload"
+            onChange={handleFileSelect}
+            multiple // Cho phép chọn nhiều file
+          />
+          <label htmlFor="file-upload" className="cursor-pointer">
+            <p className="text-gray-700">Kéo thả ảnh vào đây</p>
+            <p className="text-sm text-gray-500">hoặc</p>
+            <span className="font-medium text-purple-600">
+              Bấm để chọn file
+            </span>
+          </label>
+        </div>
+
+        {/* Khu vực hiển thị ảnh xem trước */}
+        {previewImages.length > 0 && (
+          <div className="p-4 border-t border-gray-200 max-h-60 overflow-y-auto">
+            <p className="font-semibold mb-2">Ảnh đã chọn:</p>
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+              {previewImages.map((image) => (
+                <div key={image.id} className="relative aspect-square">
+                  <img
+                    src={image.src}
+                    alt="Preview"
+                    className="w-full h-full object-cover rounded shadow-sm"
+                  />
+                  <button
+                    onClick={() => handleRemoveImage(image.id)}
+                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full 
+                               w-5 h-5 flex items-center justify-center text-xs font-bold
+                               hover:bg-red-700 transition-colors"
+                    title="Xóa ảnh"
+                  >
+                    X
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Nút bấm (OKE, Hủy) */}
+        <div className="flex justify-end gap-3 p-4 bg-gray-50 rounded-b-lg">
+          <button
+            type="button"
+            className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md text-sm
+                       hover:bg-gray-300 transition-colors"
+            onClick={handleCancel}
+          >
+            Hủy
+          </button>
+          <button
+            type="button"
+            className="px-4 py-2 bg-purple-600 text-white rounded-md text-sm 
+                       hover:bg-purple-700 transition-colors
+                       disabled:bg-gray-400 disabled:cursor-not-allowed"
+            onClick={handleSubmit}
+            disabled={previewImages.length === 0}
+          >
+            OKE
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
