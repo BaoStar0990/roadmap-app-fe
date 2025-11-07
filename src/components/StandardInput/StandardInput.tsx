@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Controller, type Control, type Path } from "react-hook-form";
+import { IoEyeOffOutline, IoEyeOutline } from "react-icons/io5";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface StandardInputProps<T extends Record<string, any>> {
@@ -23,6 +24,8 @@ export default function StandardInput<T extends Record<string, any>>({
   disable = false,
   control,
 }: StandardInputProps<T>) {
+  const [typeInput, setTypeInput] = useState(type);
+  const [hidePassword, setHidePassword] = useState(true);
   return (
     <Controller
       name={id}
@@ -46,7 +49,7 @@ export default function StandardInput<T extends Record<string, any>>({
               {/* Input */}
               <input
                 disabled={disable}
-                type={type}
+                type={typeInput}
                 id={id}
                 placeholder=" "
                 {...field}
@@ -69,6 +72,22 @@ export default function StandardInput<T extends Record<string, any>>({
               {icon && (
                 <span className="absolute right-0 top-1/2 -translate-y-1/2 text-cyan-400">
                   {icon}
+                </span>
+              )}
+              {/* type password */}
+              {type === "password" && (
+                <span
+                  className="absolute right-0 top-1/2 -translate-y-1/2  px-2 text-black"
+                  onClick={() => {
+                    setTypeInput(hidePassword ? "text" : "password");
+                    setHidePassword(!hidePassword);
+                  }}
+                >
+                  {hidePassword === true ? (
+                    <IoEyeOutline />
+                  ) : (
+                    <IoEyeOffOutline />
+                  )}
                 </span>
               )}
             </div>

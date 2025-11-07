@@ -10,8 +10,12 @@ import "@xyflow/react/dist/style.css";
 import "allotment/dist/style.css";
 import { useState } from "react";
 import { StraightEdge } from "./components/edges/Edges";
-import RoundedRectangle from "./components/nodes/RectangleNode";
 import Content from "./components/right-panel/content/Content";
+import { CustomeNodeTypes } from "../../constants/roadmap-config";
+import LabelNode from "./components/nodes/LabelNode";
+import ParagraphNode from "./components/nodes/ParagraphNode";
+import { GroupNode } from "./components/nodes/LabeledGroupNode";
+import RoundedRectangleNode from "./components/nodes/RectangleNode";
 
 function RoadmapViewer({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
   const [openContent, setOpenContent] = useState(false);
@@ -25,11 +29,15 @@ function RoadmapViewer({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
   };
 
   // định nghĩa các loại custom node, edge
+  // định nghĩa các loại custom node, edge
   const nodeTypes: NodeTypes = {
-    "rounded-rectangle": RoundedRectangle,
+    [CustomeNodeTypes.RECTANGLE_TOPIC]: RoundedRectangleNode,
+    [CustomeNodeTypes.LABEL]: LabelNode,
+    [CustomeNodeTypes.PARAGRAPH]: ParagraphNode,
+    [CustomeNodeTypes.LABELED_GROUP]: GroupNode,
   };
   const edgeTypes = {
-    "straingt-edge": StraightEdge,
+    "straight-edge": StraightEdge,
   };
 
   return (

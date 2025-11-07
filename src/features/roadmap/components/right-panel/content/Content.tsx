@@ -16,7 +16,7 @@ import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { all, createLowlight } from "lowlight";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { IoCloseSharp } from "react-icons/io5";
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
 import { Video, type VideoAttrs } from "../../../utils/tiptap-extensions/Video";
@@ -26,6 +26,10 @@ import {
   ResizableImage,
   type ImageAttrs,
 } from "../../../utils/tiptap-extensions/ResizableImage";
+import { RoadmapService } from "../../../services/roadmap.service";
+import { useAppSelector } from "../../../../../store/hooks";
+import StatusDropdown from "./StatusDropdown";
+import type { NodeTracking } from "../../../../../types/dto/roadmap.dto";
 
 const lowlight = createLowlight(all);
 
@@ -85,44 +89,84 @@ function Content({
   setOpenContent: (openContent: boolean) => void;
   type: "edit" | "view";
 }) {
+  const updateNode = useUpdateNode();
+  const [trackingStatus, setTrackingStatus] = useState<NodeTracking>();
+  const roadmapId = useAppSelector((state) => state.roadmap.view.roadmapId);
+
   const editor = useEditor({
     extensions,
     content:
       content ||
       `
       <p>This is an example content. You can edit this content using the rich text editor.</p>
-      <img src="https://res.cloudinary.com/duknvzvix/image/upload/v1761929049/uxm7qesbyovsnwkrmjqn.jpg" style="width:50%;height:auto;" />`,
+      <div data-image-wrap="true" class="w-full flex justify-center"><div class="image-item" style="width: 25.6744%;"><img src="https://api.memap.id.vn:8280/roadmap-service/road-map/api/file/media/download/4e0d771f-26c0-47c0-9c3b-3c729339152c.jpg" id="img-1762489608557-0.1307786288541869"><figcaption>860332838c3e37e20a2ce62218e99d04.jpg</figcaption></div></div>
+      `,
     editable: type === "edit" ? true : false,
+    onUpdate({ editor }) {
+      const html = editor.getHTML();
+      console.log(html);
+      updateNode(id, (node) => ({
+        ...node,
+        data: {
+          ...node.data,
+          content: html,
+        },
+      }));
+    },
   });
-
-  const updateNode = useUpdateNode();
-
-  const handleSave = () => {
-    if (!editor) return;
-    const html = editor.getHTML();
-    console.log("HTML content:", html);
-    updateNode(id, (node) => ({
-      ...node,
-      data: {
-        ...node.data,
-        content: html,
-      },
-    }));
+  const handleUpdateStatusNode = async (value: NodeTracking) => {
+    try {
+      if (roadmapId) {
+        const data = {
+          nodeId: id,
+          status: value,
+        };
+        await RoadmapService.updateNodeTracking(roadmapId, data);
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+  // get status node
+  const getStatusNode = async () => {
+    try {
+      if (roadmapId) {
+        const response = await RoadmapService.getStatusOfANode(roadmapId, id);
+        if (response.result?.trackingStatus) {
+          setTrackingStatus(response.result.trackingStatus);
+          console.log();
+        }
+      }
+    } catch (e) {
+      console.log(e);
+    }
   };
   useEffect(() => {
     if (editor && content !== undefined) {
       editor.commands.setContent(content);
     }
-  }, [content, editor]);
+    // get node status
+    if (type === "view") getStatusNode();
+  }, []);
   return (
     <div className="w-full h-full bg-white p-8 rounded-lg shadow-lg flex flex-col gap-2">
       <div className="flex flex-row justify-between items-start">
-        <div>
-          <div className="text-2xl font-medium">Content</div>
-          <p className="text-[#979797] text-sm">
-            Modify the content of this node just like editing text in a
-            document.
-          </p>
+        <div className="w-full">
+          {type == "view" && (
+            <StatusDropdown
+              initial={trackingStatus}
+              onChange={handleUpdateStatusNode}
+            />
+          )}
+          {type == "edit" && (
+            <div>
+              <div className="text-2xl font-medium">Content</div>
+              <p className="text-[#979797] text-sm">
+                Modify the content of this node just like editing text in a
+                document.
+              </p>
+            </div>
+          )}
         </div>
 
         <IoCloseSharp
@@ -130,9 +174,6 @@ function Content({
           onClick={() => setOpenContent(false)}
         />
       </div>
-      <button onClick={handleSave} className="px-2 py-1 bg-green-700 rounded">
-        💾 Save
-      </button>
       {type === "edit" && <MenuBar editor={editor} />}
       <div
         className="h-full max-h-[540px] overflow-y-auto mt-2 mb-2 border-2

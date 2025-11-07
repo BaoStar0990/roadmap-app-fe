@@ -94,3 +94,32 @@ export type RoadmapCategory = {
   name: string;
   description: string;
 };
+
+export type FileResponse = {
+  originalFileName: string;
+  url: string;
+};
+
+export type RoadmapTrackingProgressResponse = {
+  roadmapId: string;
+  nodeTrackingStatus: NodeTrackingResponse[];
+};
+
+export const NodeTrackingEnum = {
+  PENDING: "PENDING",
+  IN_PROGRESS: "IN_PROGRESS",
+  DONE: "DONE",
+  SKIP: "SKIP",
+} as const;
+
+export type NodeTracking =
+  (typeof NodeTrackingEnum)[keyof typeof NodeTrackingEnum];
+
+export type NodeTrackingResponse = {
+  nodeId: string;
+  trackingStatus: NodeTracking;
+};
+export type NodeTrackingUpdate = {
+  nodeId: string;
+  status: NodeTracking;
+};
