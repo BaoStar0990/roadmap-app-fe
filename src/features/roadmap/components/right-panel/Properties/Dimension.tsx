@@ -12,6 +12,7 @@ interface DimensionProps {
   onPositionChange?: (pos: { x: number; y: number }) => void;
   onMeasuredChange?: (mea: { w: number; h: number }) => void;
 }
+
 const round = (value?: number, decimals = 1) => {
   if (value === undefined || isNaN(value)) return 0;
   const factor = Math.pow(10, decimals);
@@ -24,66 +25,92 @@ function Dimension({
   onPositionChange,
   onMeasuredChange,
 }: DimensionProps) {
-  const [x, setX] = useState(round(position?.x, 1));
-  const [y, setY] = useState(round(position?.y, 1));
-
-  const [w, setW] = useState(round(measured?.width, 1));
-  const [h, setH] = useState(round(measured?.height, 1));
-
-  useEffect(() => {
-    const pos = { x, y };
-    if (onPositionChange) onPositionChange(pos);
-  }, [x, y]);
+  const [x, setX] = useState<number>(round(position?.x, 1));
+  const [y, setY] = useState<number>(round(position?.y, 1));
+  const [w, setW] = useState<number>(round(measured?.width, 1));
+  const [h, setH] = useState<number>(round(measured?.height, 1));
 
   useEffect(() => {
-    const mea = { w, h };
-    if (onMeasuredChange) onMeasuredChange(mea);
-  }, [w, h]);
+    const active = document.activeElement as HTMLElement | null;
+    const isInputFocused =
+      active?.tagName === "INPUT" && active.closest(".dimension-root");
+
+    if (!isInputFocused) {
+      setX(round(position?.x, 1));
+      setY(round(position?.y, 1));
+      setW(round(measured?.width, 1));
+      setH(round(measured?.height, 1));
+    }
+  }, [position?.x, position?.y, measured?.width, measured?.height]);
+
+  const handleXBlur = () => {
+    if (onPositionChange) onPositionChange({ x, y });
+  };
+  const handleYBlur = () => {
+    if (onPositionChange) onPositionChange({ x, y });
+  };
+  const handleWBlur = () => {
+    if (onMeasuredChange) onMeasuredChange({ w, h });
+  };
+  const handleHBlur = () => {
+    if (onMeasuredChange) onMeasuredChange({ w, h });
+  };
 
   return (
-    <div className="grid grid-flow-row grid-cols-2 gap-4">
+    <div className="grid grid-flow-row grid-cols-2 gap-4 dimension-root">
       <div className="flex flex-row items-center gap-2">
         <div className="font-thin text-sm text-gray-600 text-[14px]">X</div>
         <input
           className="min-w-15"
           type="number"
-          value={round(position?.x, 1)}
+          value={Number.isFinite(x) ? x : ""}
           onChange={(e) => {
-            setX(Number(e.target.value));
+            const val = e.target.value === "" ? 0 : Number(e.target.value);
+            setX(val);
           }}
+          onBlur={handleXBlur}
         />
       </div>
+
       <div className="flex flex-row items-center gap-2">
         <div className="font-thin text-sm text-gray-600 text-[14px]">Y</div>
         <input
           className="min-w-15"
           type="number"
-          value={round(position?.y, 1)}
+          value={Number.isFinite(y) ? y : ""}
           onChange={(e) => {
-            setY(Number(e.target.value));
+            const val = e.target.value === "" ? 0 : Number(e.target.value);
+            setY(val);
           }}
+          onBlur={handleYBlur}
         />
       </div>
+
       <div className="flex flex-row items-center gap-2">
         <div className="font-thin text-sm text-gray-600 text-[14px]">W</div>
         <input
           className="min-w-15"
           type="number"
-          value={round(measured?.width, 1)}
+          value={Number.isFinite(w) ? w : ""}
           onChange={(e) => {
-            setW(Number(e.target.value));
+            const val = e.target.value === "" ? 0 : Number(e.target.value);
+            setW(val);
           }}
+          onBlur={handleWBlur}
         />
       </div>
+
       <div className="flex flex-row items-center gap-2">
         <div className="font-thin text-sm text-gray-600 text-[14px]">H</div>
         <input
           className="min-w-15"
           type="number"
-          value={round(measured?.height, 1)}
+          value={Number.isFinite(h) ? h : ""}
           onChange={(e) => {
-            setH(Number(e.target.value));
+            const val = e.target.value === "" ? 0 : Number(e.target.value);
+            setH(val);
           }}
+          onBlur={handleHBlur}
         />
       </div>
     </div>

@@ -7,6 +7,7 @@ import NodeProperties from "./Properties/NodeProperties";
 import { CustomeNodeTypes } from "../../../../constants/roadmap-config";
 import LabelProperties from "./Properties/LabelProperties";
 import ParagraphProperties from "./Properties/ParagraphProperties";
+import ResourceProperties from "./Properties/ResourceProperties";
 
 interface RightNodePanelProps {
   id: string;
@@ -52,6 +53,10 @@ function RightNodePanel(props: RightNodePanelProps) {
       ) : type === CustomeNodeTypes.PARAGRAPH ? (
         <div className="h-full w-full p-4">
           <ParagraphProperties {...props} />
+        </div>
+      ) : type === CustomeNodeTypes.RESOURCE ? (
+        <div className="h-full w-full p-4">
+          <ResourceProperties {...props} />
         </div>
       ) : null}
     </div>

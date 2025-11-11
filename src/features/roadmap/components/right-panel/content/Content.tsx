@@ -92,6 +92,7 @@ function Content({
   const updateNode = useUpdateNode();
   const [trackingStatus, setTrackingStatus] = useState<NodeTracking>();
   const roadmapId = useAppSelector((state) => state.roadmap.view.roadmapId);
+  const [isLoading, setIsLoading] = useState(false);
 
   const editor = useEditor({
     extensions,
@@ -99,12 +100,10 @@ function Content({
       content ||
       `
       <p>This is an example content. You can edit this content using the rich text editor.</p>
-      <div data-image-wrap="true" class="w-full flex justify-center"><div class="image-item" style="width: 25.6744%;"><img src="https://api.memap.id.vn:8280/roadmap-service/road-map/api/file/media/download/4e0d771f-26c0-47c0-9c3b-3c729339152c.jpg" id="img-1762489608557-0.1307786288541869"><figcaption>860332838c3e37e20a2ce62218e99d04.jpg</figcaption></div></div>
       `,
     editable: type === "edit" ? true : false,
-    onUpdate({ editor }) {
+    onTransaction({ editor }) {
       const html = editor.getHTML();
-      console.log(html);
       updateNode(id, (node) => ({
         ...node,
         data: {
@@ -131,10 +130,13 @@ function Content({
   const getStatusNode = async () => {
     try {
       if (roadmapId) {
+        setIsLoading(true);
         const response = await RoadmapService.getStatusOfANode(roadmapId, id);
         if (response.result?.trackingStatus) {
           setTrackingStatus(response.result.trackingStatus);
-          console.log();
+          setTimeout(() => {
+            setIsLoading(false);
+          }, 399);
         }
       }
     } catch (e) {
@@ -152,12 +154,17 @@ function Content({
     <div className="w-full h-full bg-white p-8 rounded-lg shadow-lg flex flex-col gap-2">
       <div className="flex flex-row justify-between items-start">
         <div className="w-full">
-          {type == "view" && (
-            <StatusDropdown
-              initial={trackingStatus}
-              onChange={handleUpdateStatusNode}
-            />
-          )}
+          {type == "view" &&
+            (isLoading ? (
+              <div className="flex justify-start items-center">
+                <div className="animate-spin rounded-full h-6 w-6 border-3 border-gray-300 border-t-[#157EFF]"></div>
+              </div>
+            ) : (
+              <StatusDropdown
+                initial={trackingStatus}
+                onChange={handleUpdateStatusNode}
+              />
+            ))}
           {type == "edit" && (
             <div>
               <div className="text-2xl font-medium">Content</div>

@@ -22,7 +22,6 @@ export function useUpdateNode() {
     reactFlow.setNodes(newNodes);
 
     if (updatedNode) {
-      // const roadmapId = "6908512e83f9be67a95d2afc";
       if (!roadmapId) return;
       const nodeReq = convertToNodeRequest(updatedNode);
       const requestData = {
@@ -31,7 +30,10 @@ export function useUpdateNode() {
         label: nodeReq.label,
         content: nodeReq.content,
         style: nodeReq.style,
+        nodeType: nodeReq.nodeType,
+        resources: nodeReq.resources,
       };
+      console.log(requestData);
       socket.emit("update_node_roadmap", requestData);
     }
   };

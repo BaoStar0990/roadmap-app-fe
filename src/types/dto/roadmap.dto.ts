@@ -1,5 +1,6 @@
 import type { EdgeMarkerType } from "@xyflow/react";
 import type { CSSProperties } from "react";
+import type { Resource } from "../Node";
 
 export type RoadmapResponse = {
   id: string;
@@ -21,10 +22,11 @@ export type CreateRoadmapRequest = {
 
 export type NodeRequest = {
   nodeId: string;
-  content: string | undefined;
+  content?: string | undefined;
   label: string | undefined;
   trackingStatus?: string | undefined;
-  type?: string;
+  nodeType?: string;
+  resources?: Resource[];
   style: {
     position: {
       x: number | undefined;
@@ -55,10 +57,11 @@ export type EdgeRequest = {
 };
 export type NodeResponse = {
   nodeId: string;
-  content: string | undefined;
+  content?: string | undefined;
   label: string | undefined;
   trackingStatus?: string | undefined;
-  type?: string;
+  nodeType?: string;
+  resources?: Resource[];
   style: {
     position: {
       x: number | undefined;

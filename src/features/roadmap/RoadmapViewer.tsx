@@ -16,6 +16,7 @@ import LabelNode from "./components/nodes/LabelNode";
 import ParagraphNode from "./components/nodes/ParagraphNode";
 import { GroupNode } from "./components/nodes/LabeledGroupNode";
 import RoundedRectangleNode from "./components/nodes/RectangleNode";
+import ResourceNode from "./components/nodes/ResourceNode";
 
 function RoadmapViewer({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
   const [openContent, setOpenContent] = useState(false);
@@ -23,9 +24,11 @@ function RoadmapViewer({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
   const [idNode, setIdNode] = useState<string>();
 
   const handleNodeClick = (_event: React.MouseEvent, node: Node) => {
-    setOpenContent(true);
-    setContent(node.data?.content as string);
-    setIdNode(node.id);
+    if (node.data?.type === "TOPIC_NODE") {
+      setOpenContent(true);
+      setContent(node.data?.content as string);
+      setIdNode(node.id);
+    }
   };
 
   // định nghĩa các loại custom node, edge
@@ -34,6 +37,7 @@ function RoadmapViewer({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
     [CustomeNodeTypes.LABEL]: LabelNode,
     [CustomeNodeTypes.PARAGRAPH]: ParagraphNode,
     [CustomeNodeTypes.LABELED_GROUP]: GroupNode,
+    [CustomeNodeTypes.RESOURCE]: ResourceNode,
   };
   const edgeTypes = {
     "straight-edge": StraightEdge,
