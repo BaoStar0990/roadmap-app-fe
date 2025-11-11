@@ -8,6 +8,9 @@ export type UserResponse = {
   avatar: string | null;
   status: "ACTIVE" | "BANED" | "REMOVED";
   role: "STUDENT" | "TEACHER";
+  totalFriends: number;
+  totalFollowers: number;
+  uid: string;
 };
 
 export type RegisterRequest = {

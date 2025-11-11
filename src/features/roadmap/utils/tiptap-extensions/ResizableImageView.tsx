@@ -244,7 +244,6 @@ export default function ResizableImageView(props: ReactNodeViewProps) {
             onMouseDown={onMouseDown}
             className="absolute top-0 right-0 h-full w-2 cursor-ew-resize"
             style={{ transform: "translateX(50%)" }}
-            aria-hidden
           />
         )}
       </div>

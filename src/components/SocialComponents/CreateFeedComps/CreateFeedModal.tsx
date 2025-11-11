@@ -1,0 +1,328 @@
+"use client"
+
+import { useEffect, useState, type ChangeEvent } from "react"
+import {
+  Dialog,
+  DialogContent,
+  TextField,
+  Button,
+  MenuItem,
+  Select,
+  Box,
+  Avatar,
+  IconButton,
+  Stack,
+  type SelectChangeEvent,
+} from "@mui/material"
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import PublicIcon from "@mui/icons-material/Public"
+import { feedService } from "../../../features/social-network/apis/feed.service"
+import { useApi } from "../../../context/providers/UserContextProvider";
+import type { FeedResponse } from "../../../types/dto/feed.dto";
+
+interface CreateFeedModalProps {
+  open: boolean
+  onClose: () => void
+  getFeeds: () => void
+  feed?: FeedResponse | null
+  userName?: string
+  userAvatar?: string
+}
+
+export default function CreateFeedModal({
+  open,
+  onClose,
+  feed,
+  getFeeds
+}: CreateFeedModalProps) {
+
+  const context = useApi();
+  const userInfo = context?.userInfo;
+
+
+  const [newFeed, setNewFeed] = useState(feed || {
+    title: "",
+    content: "",
+    scope: "PUBLIC",
+    type: "POST",
+    roadmapId: "",
+  })
+
+  const setNewFeedProps = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent,
+    custom?: string
+  ) => {
+    const target = e.target as HTMLInputElement | HTMLTextAreaElement | { name?: string; id?: string; value: string };
+    const key = custom ?? target.id ?? target.name;
+    setNewFeed({
+      ...newFeed,
+      [key!]: target.value,
+    });
+  }
+
+  const handleSave = async () => {
+
+    try {
+      let res;
+      if (feed) {
+        res = await feedService.updateFeed(feed.id, {
+          title: newFeed.title,
+          content: newFeed.content,
+          scope: newFeed.scope,
+        });
+      }
+      else {
+        res = await feedService.createFeed(newFeed);
+      }
+      console.log("Feed created successfully:", res);
+
+      setNewFeed({
+        title: "",
+        content: "",
+        scope: "PUBLIC",
+        type: "POST",
+        roadmapId: "",
+      });
+
+      getFeeds();
+    } catch (error) {
+      console.error("Error creating feed:", error)
+    }
+
+    // // Handle save logic here
+    onClose()
+  }
+
+  useEffect(() => {
+    if (feed) {
+      setNewFeed(feed);
+    }
+  }, [feed]);
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+    >
+      {/* Header with user info and close button */}
+      <Box className="bg-slate-950 border-b border-slate-700 px-6 py-4 flex items-center justify-between">
+        <Box className="flex items-center gap-3">
+          <Avatar
+            src={userInfo?.avatar ?? undefined}
+            alt={userInfo?.firstName ?? undefined}
+            className="w-10 h-10"
+          />
+          <h2 className="text-white font-semibold text-lg">{`${userInfo?.firstName} ${userInfo?.lastName}`}</h2>
+        </Box>
+        <h1 className="text-white font-bold text-xl absolute left-1/2 transform -translate-x-1/2">Create Feed</h1>
+        <IconButton onClick={onClose} size="small" className="text-slate-400 hover:text-white">
+          <CloseRoundedIcon sx={{ color: 'var(--text-primary)' }} />
+        </IconButton>
+      </Box>
+
+      {/* Form content */}
+      <DialogContent className="bg-slate-900 px-6 py-6">
+        <Stack spacing={4}>
+          {/* Title and Visibility in a row */}
+          <Box className="flex gap-4 items-start">
+            <TextField
+              fullWidth
+              placeholder="Title"
+              value={newFeed.title}
+              onChange={(e) => setNewFeedProps(e)}
+              required
+              variant="outlined"
+              id="title"
+              error={newFeed.title.trim() === ""}
+              helperText={newFeed.title.trim() === "" ? "Title is required" : ""}
+              sx={{
+                flex: 1,
+                "& .MuiOutlinedInput-root": {
+                  backgroundColor: "#64748b",
+                  borderRadius: "12px",
+                  "& fieldset": {
+                    borderColor: "transparent",
+                  },
+                  "&:hover fieldset": {
+                    borderColor: "transparent",
+                  },
+                  "&.Mui-focused fieldset": {
+                    borderColor: "#3b82f6",
+                  },
+                },
+                "& .MuiOutlinedInput-input": {
+                  color: "#e2e8f0",
+                  padding: "12px 14px",
+                  "&::placeholder": {
+                    color: "#94a3b8",
+                    opacity: 1,
+                  },
+                },
+                "& .MuiInputBase-input:required:invalid + fieldset": {
+                  borderColor: "transparent",
+                },
+              }}
+            />
+
+            {/* Visibility dropdown */}
+            <Box
+              className="rounded-xl px-4 py-3 bg-slate-600 border-0 flex items-center gap-2 cursor-pointer"
+              sx={{
+                minWidth: "140px",
+              }}
+            >
+              <PublicIcon className="text-slate-300" fontSize="small" />
+              <Select
+                value={newFeed.scope}
+                id="scope"
+                onChange={(e) => setNewFeedProps(e, "scope")}
+                className="text-white"
+                variant="standard"
+                disableUnderline
+                sx={{
+                  "& .MuiSelect-select": {
+                    padding: 0,
+                    color: "#e2e8f0",
+                    fontSize: "16px",
+                    fontWeight: 500,
+                  },
+                  "& .MuiSvgIcon-root": {
+                    color: "#e2e8f0",
+                  },
+                }}
+                MenuProps={{
+                  PaperProps: {
+                    sx: {
+                      backgroundColor: "#1e293b",
+                      color: "#e2e8f0",
+                      borderRadius: "12px",
+                      mt: 1,
+                      "& .MuiMenuItem-root": {
+                        fontSize: "15px",
+                        paddingY: 1,
+                        borderRadius: "8px",
+                        "&:hover": {
+                          backgroundColor: "#334155",
+                        },
+                      },
+                    },
+                  },
+                }}
+              >
+                <MenuItem value="PUBLIC">PUBLIC</MenuItem>
+                <MenuItem value="PRIVATE">PRIVATE</MenuItem>
+              </Select>
+            </Box>
+
+          </Box>
+
+          {/* Description */}
+          <TextField
+            fullWidth
+            placeholder="Description"
+            value={newFeed.content}
+            onChange={(e) => setNewFeedProps(e)}
+            required
+            multiline
+            rows={6}
+            variant="outlined"
+            id="content"
+            error={newFeed.content.trim() === ""}
+            helperText={newFeed.content.trim() === "" ? "Description is required" : ""}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                backgroundColor: "#64748b",
+                borderRadius: "12px",
+                "& fieldset": {
+                  borderColor: "transparent",
+                },
+                "&:hover fieldset": {
+                  borderColor: "transparent",
+                },
+                "&.Mui-focused fieldset": {
+                  borderColor: "#3b82f6",
+                },
+              },
+              "& .MuiOutlinedInput-input": {
+                color: "#e2e8f0",
+                padding: "14px",
+                "&::placeholder": {
+                  color: "#94a3b8",
+                  opacity: 1,
+                },
+              },
+            }}
+          />
+
+          {/* Roadmap dropdown */}
+          <TextField
+            fullWidth
+            select
+            placeholder="Roadmap"
+            value={newFeed.roadmapId}
+            onChange={(e) => setNewFeedProps(e, "roadmap")}
+            variant="outlined"
+            id="roadmap"
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                backgroundColor: "#64748b",
+                borderRadius: "12px",
+                "& fieldset": {
+                  borderColor: "transparent",
+                },
+                "&:hover fieldset": {
+                  borderColor: "transparent",
+                },
+                "&.Mui-focused fieldset": {
+                  borderColor: "#3b82f6",
+                },
+              },
+              "& .MuiOutlinedInput-input": {
+                color: "#e2e8f0",
+                padding: "12px 14px",
+              },
+              "& .MuiSvgIcon-root": {
+                color: "#e2e8f0",
+              },
+            }}
+          >
+            <MenuItem value="">Select a roadmap</MenuItem>
+            <MenuItem value="roadmap1">Roadmap 1</MenuItem>
+            <MenuItem value="roadmap2">Roadmap 2</MenuItem>
+            <MenuItem value="roadmap3">Roadmap 3</MenuItem>
+          </TextField>
+
+          {/* Save button */}
+          <Box className="flex justify-end pt-4">
+            <Button
+              variant="contained"
+              onClick={handleSave}
+              disabled={newFeed.title.trim() === "" || newFeed.content.trim() === ""}
+              sx={{
+                backgroundColor: "#0ea5e9",
+                color: "#0f172a",
+                textTransform: "none",
+                fontSize: "16px",
+                fontWeight: 600,
+                padding: "10px 32px",
+                borderRadius: "24px",
+                "&:hover": {
+                  backgroundColor: "#0284c7",
+                },
+                "&.Mui-disabled": {
+                  backgroundColor: "#626262ff",
+                  color: "#cbd5e1",
+                },
+              }}
+            >
+              Save
+            </Button>
+
+          </Box>
+        </Stack>
+      </DialogContent>
+    </Dialog>
+  )
+}

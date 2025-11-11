@@ -57,7 +57,6 @@ function AppRoute() {
             <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
               <EditorRoadmapPage />
             </ProtectedRoute>
-            // <EditorRoadmapPage />
           }
         ></Route>
       </Routes>
