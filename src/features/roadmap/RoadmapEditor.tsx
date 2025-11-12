@@ -38,6 +38,7 @@ import {
   convertToEdgeRequest,
   convertToNodeRequest,
 } from "./utils/convert-data";
+import ResourceNode from "./components/nodes/ResourceNode";
 
 function RoadmapEditor({
   roadmapId,
@@ -73,9 +74,16 @@ function RoadmapEditor({
       const nodeChanges = convertNodeChangesToNodes(changes, nodes);
       if (updated.length < nodes.length) {
         console.log("Node deleted", nodeChanges);
+        nodeChanges.map((n) => {
+          const nodeReq = convertToNodeRequest(n);
+          const requestData = {
+            roadmapId,
+            nodeId: nodeReq.nodeId,
+          };
+          socket.emit("on_delete_node", requestData);
+        });
       } else {
         nodeChanges.map((n) => {
-          console.log("Node updated/added", n);
           const nodeReq = convertToNodeRequest(n);
           const requestData = {
             roadmapId,
@@ -83,6 +91,7 @@ function RoadmapEditor({
             label: nodeReq.label,
             content: nodeReq.content,
             style: nodeReq.style,
+            nodeType: nodeReq.nodeType,
           };
           socket.emit("update_node_roadmap", requestData);
         });
@@ -96,17 +105,29 @@ function RoadmapEditor({
     (changes: EdgeChange[]) => {
       const updated = applyEdgeChanges(changes, edges);
       const edgeChanges = convertEdgeChangesToEdges(changes, edges);
-      edgeChanges.map((n) => {
-        const edgeReq = convertToEdgeRequest(n);
-        const requestData = {
-          roadmapId,
-          edgeId: edgeReq.edgeId,
-          source: edgeReq.source,
-          target: edgeReq.target,
-          style: edgeReq.style,
-        };
-        socket.emit("update_edge_roadmap", requestData);
-      });
+      if (updated.length < edges.length) {
+        edgeChanges.map((n) => {
+          const edgeReq = convertToEdgeRequest(n);
+          const requestData = {
+            roadmapId,
+            edgeId: edgeReq.edgeId,
+          };
+          socket.emit("on_delete_edge", requestData);
+        });
+      } else {
+        edgeChanges.map((n) => {
+          const edgeReq = convertToEdgeRequest(n);
+          const requestData = {
+            roadmapId,
+            edgeId: edgeReq.edgeId,
+            source: edgeReq.source,
+            target: edgeReq.target,
+            style: edgeReq.style,
+          };
+          socket.emit("update_edge_roadmap", requestData);
+        });
+      }
+
       setEdges(updated);
     },
     [edges]
@@ -114,16 +135,28 @@ function RoadmapEditor({
 
   const onConnect = useCallback(
     (params: Connection) => {
-      setEdges(addEdge({ ...params }, edges));
-      const edgeReq = convertToEdgeRequest(params as Edge);
-      console.log("onConnect edgeReq: ");
+      const edgeId =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `e-${params.source}-${params.target}-${Date.now()}`;
+
+      const paramsWithId = {
+        ...params,
+        id: edgeId,
+      };
+
+      setEdges(addEdge({ ...paramsWithId }, edges));
+
+      const edgeReq = convertToEdgeRequest(paramsWithId as Edge);
+
       const requestData = {
         roadmapId,
-        edgeId: edgeReq.edgeId,
+        edgeId: paramsWithId.id,
         source: edgeReq.source,
         target: edgeReq.target,
         style: edgeReq.style,
       };
+
       socket.emit("update_edge_roadmap", requestData);
     },
     [edges, setEdges]
@@ -135,6 +168,7 @@ function RoadmapEditor({
     [CustomeNodeTypes.LABEL]: LabelNode,
     [CustomeNodeTypes.PARAGRAPH]: ParagraphNode,
     [CustomeNodeTypes.LABELED_GROUP]: GroupNode,
+    [CustomeNodeTypes.RESOURCE]: ResourceNode,
   };
   const edgeTypes = {
     "straight-edge": StraightEdge,
@@ -204,19 +238,6 @@ function RoadmapEditor({
     }
   };
 
-  // useEffect(() => {
-  //   console.log("Current nodes:", nodes);
-  //   console.log("Current edges:", edges);
-  // }, [nodes, edges]);
-
-  // useEffect(() => {
-  //   console.log(selectedId)
-  // }, [selectedId]);
-
-  // useEffect(() => {
-  //   console.log("Selected id change");
-  // }, [selectedId]);
-
   // handle mouse move
   useEffect(() => {
     if (!roadmapId) return;
@@ -225,27 +246,26 @@ function RoadmapEditor({
     const handleMouseMove = ({
       x,
       y,
-      roadmapId,
+      userId,
       name,
     }: {
       x: number;
       y: number;
-      roadmapId: string;
+      userId: string;
       name: string;
     }) => {
       const screenPos = reactFlow.flowToScreenPosition({
         x,
         y,
       });
-      // console.log("Received mouse move:", { x, y, roadmapId, name });
       const container = document.querySelector(".react-flow") as HTMLElement;
       if (!container) return;
 
       const pointer = document.querySelector(
-        `svg[data-socket-id="${roadmapId}"]`
+        `svg[data-socket-id="${userId}"]`
       ) as SVGSVGElement | null;
       if (!pointer) {
-        const pointer = createMouse(roadmapId, name);
+        const pointer = createMouse(userId, name);
         container.appendChild(pointer);
       }
       if (!pointer) return;
@@ -260,7 +280,7 @@ function RoadmapEditor({
 
     return () => {
       cleanupSender?.();
-      socket.off("update_move_mouse_roadmap", handleMouseMove);
+      socket.off("updated_move_mouse_roadmap", handleMouseMove);
     };
   }, [roadmapId, reactFlow]);
 

@@ -1,5 +1,5 @@
 import type { XYPosition } from "@xyflow/react";
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { HiOutlineArrowsRightLeft } from "react-icons/hi2";
 import type { NodeData } from "../../../../../types/Node";
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
@@ -21,6 +21,8 @@ const round = (value?: number, decimals = 1) => {
 
 function LabelProperties({ id, data, position, style }: PropertiesProps) {
   const updateNode = useUpdateNode();
+  const [tempLabel, setTempLabel] = useState(data?.label ?? "");
+  const [prevLabel, setPreLabel] = useState(data?.label ?? "");
 
   const handlePositionChange = (position: { x: number; y: number }) => {
     updateNode(id, (node) => ({
@@ -56,16 +58,24 @@ function LabelProperties({ id, data, position, style }: PropertiesProps) {
       <div>
         <div className="font-thin text-sm text-gray-600 text-[14px]">LABEL</div>
         <input
-          value={data.label}
-          onChange={(e) =>
+          value={tempLabel}
+          onChange={(e) => {
+            setTempLabel(e.target.value);
+          }}
+          onBlur={() => {
+            const v = tempLabel.trim();
+            if (!v) {
+              setTempLabel(prevLabel);
+              return;
+            }
             updateNode(id, (node) => ({
               ...node,
-              data: {
-                ...node.data,
-                label: e.target.value,
-              },
-            }))
-          }
+              data: { ...node.data, label: v },
+            }));
+          }}
+          onFocus={() => {
+            setPreLabel(tempLabel);
+          }}
           className="w-full p-2 border border-gray-300 rounded-md mt-1"
         />
       </div>
@@ -103,7 +113,7 @@ function LabelProperties({ id, data, position, style }: PropertiesProps) {
         <div>Auto size</div>
       </div>
       <TextColor
-        color={style?.color || "#000000ff"}
+        color={style?.color || "#000000"}
         onChange={handleSetTextColor}
       />
       <TextSize

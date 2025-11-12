@@ -42,7 +42,6 @@ function StatusDot({
     <span
       className={`${colorClass} inline-block rounded-full`}
       style={{ width: size, height: size }}
-      aria-hidden
     />
   );
 }
@@ -99,7 +98,6 @@ export default function StatusDropdown({
           className="w-4 h-4 text-gray-500"
           viewBox="0 0 20 20"
           fill="none"
-          aria-hidden
         >
           <path
             d="M6 8l4 4 4-4"

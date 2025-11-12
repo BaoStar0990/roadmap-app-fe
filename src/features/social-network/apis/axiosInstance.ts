@@ -1,7 +1,8 @@
 import axios from "axios";
+import { API_SOCIAL_CONFIG } from "../../../constants/api-config";
 
 const axiosInstance = axios.create({
-  baseURL: "http://localhost:3000/api",
+  baseURL: API_SOCIAL_CONFIG.BASE_URL || "http://localhost:8386/api",
   timeout: 10000,
   withCredentials: true,
   headers: { "Content-Type": "application/json" },
@@ -17,7 +18,7 @@ axiosInstance.interceptors.request.use(
 );
 
 axiosInstance.interceptors.response.use(
-  (response) => response,
+  (response) => response.data,
   (error) => {
     // if (error.response?.status === 401) {
     //   console.warn("Unauthorized, redirecting to login...");

@@ -69,4 +69,17 @@ export const RoadmapService = {
     const url = `/api/roadmap-tracking-progress/${roadmapId}`;
     return axiosInstance.patch(url, nodeTracking);
   },
+  uploadResource: (
+    roadmapId: string,
+    file: File
+  ): Promise<ApiResponse<FileResponse>> => {
+    const url = `/api/roadmap/resource/upload/file/${roadmapId}`;
+    const formData = new FormData();
+    formData.set("file", file);
+    return axiosInstance.post(url, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+  },
 };

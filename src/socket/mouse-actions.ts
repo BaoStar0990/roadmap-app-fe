@@ -9,7 +9,7 @@ const svgNS = "http://www.w3.org/2000/svg";
 export function mouseSender(room: string, reactFlowInstance: any) {
   const profile = JSON.parse(localStorage.getItem(StorageKeys.PROFILE) || "{}");
   const name = profile.firstName + " " + profile.lastName;
-  console.log("Mouse sender started for user: ", name);
+  const userId = profile.id;
 
   const handleMove = (e: MouseEvent) => {
     if (!reactFlowInstance) return;
@@ -23,6 +23,7 @@ export function mouseSender(room: string, reactFlowInstance: any) {
     socket.emit("update_move_mouse_roadmap", {
       x: flowPos.x,
       y: flowPos.y,
+      userId: userId,
       name,
       roadmapId: room,
     });
@@ -32,7 +33,7 @@ export function mouseSender(room: string, reactFlowInstance: any) {
   return () => document.removeEventListener("mousemove", handleMove);
 }
 
-export function createMouse(id: string, name: string) {
+export function createMouse(userId: string, name: string) {
   // tính độ dài name
   let usernameSlice = name;
   let textLength = name.length * 7;
@@ -43,8 +44,8 @@ export function createMouse(id: string, name: string) {
   // SVG wrapper
   const pointerSvg = document.createElementNS(svgNS, "svg");
 
-  pointerSvg.setAttribute("data-socket-id", id);
-
+  pointerSvg.setAttribute("data-socket-id", userId);
+  console.log("create mousse", userId);
   pointerSvg.setAttribute("height", "24");
   pointerSvg.style.position = "absolute";
   pointerSvg.style.pointerEvents = "none";
