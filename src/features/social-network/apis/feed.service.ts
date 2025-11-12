@@ -1,10 +1,59 @@
 import type { ApiResponse } from "../../../types/dto/api-response.dto";
+import type { CommentResponse } from "../../../types/dto/comment.dto";
+import type { FeedResponse } from "../../../types/dto/feed.dto";
+import type { ReactionResponse } from "../../../types/dto/reaction.dto";
+import type { UserResponse } from "../../../types/dto/user.dto";
 import axiosInstance from "./axiosInstance";
+
+
+interface CommentRequest {
+  content: string;
+}
+
+interface FollowRequest {
+  requestType: string;
+}
 
 export const feedService = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  getFeeds: (): Promise<ApiResponse<any>> => {
+  getFeeds: (): Promise<ApiResponse<FeedResponse>> => {
     const url = "/feeds";
     return axiosInstance.get(url);
+  },
+  getFeedDetail: (feedId: string): Promise<ApiResponse<FeedResponse>> => {
+    const url = `/feeds/${feedId}`;
+    return axiosInstance.get(url);
+  },
+  reactFeed: (feedId: string, body: {type: string | null;}): Promise<ApiResponse<ReactionResponse>> => {
+    const url = `/feeds/${feedId}/react`;
+    return axiosInstance.post(url, body);
+  },
+  unreactFeed: (feedId: string): Promise<ApiResponse<ReactionResponse>> => {
+    const url = `/feeds/${feedId}/unreact`;
+    return axiosInstance.post(url);
+  },
+  createFeed: (body: { title: string; content: string; scope: string; type: string; roadmapId: string; }): Promise<ApiResponse<FeedResponse>> => {
+    const url = `/feeds`;
+    return axiosInstance.post(url, body);
+  },
+  updateFeed: (feedId: string, body: { title: string; content: string; scope: string; type?: string; roadmapId?: string; }): Promise<ApiResponse<FeedResponse>> => {
+    const url = `/feeds/${feedId}`;
+    return axiosInstance.put(url, body);
+  },
+  deleteFeed: (feedId: string): void => {
+    const url = `/feeds/${feedId}`;
+    axiosInstance.delete(url);
+  },
+  createComment: (feedId: string, body: CommentRequest): Promise<ApiResponse<CommentResponse>> => {
+    const url = `/feeds/${feedId}/comments`;
+    return axiosInstance.post(url, body);
+  },
+  getUserProfile: (): Promise<ApiResponse<UserResponse>> => {
+    const url = `/users/current`;
+    return axiosInstance.get(url);
+  },
+  followUser: (userId: string, body: FollowRequest): void => {
+    const url = `/users/${userId}/request`;
+    axiosInstance.post(url, body);
   },
 };

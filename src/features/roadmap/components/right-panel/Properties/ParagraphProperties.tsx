@@ -1,5 +1,5 @@
 import type { XYPosition } from "@xyflow/react";
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { NodeData } from "../../../../../types/Node";
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
 import BackgroundNode from "./BackgroundNode";
@@ -25,6 +25,8 @@ function ParagraphProperties({
   style,
 }: PropertiesProps) {
   const updateNode = useUpdateNode();
+  const [tempLabel, setTempLabel] = useState(data?.label ?? "");
+  const [prevLabel, setPreLabel] = useState(data?.label ?? "");
 
   const handlePositionChange = (position: { x: number; y: number }) => {
     updateNode(id, (node) => ({
@@ -64,7 +66,9 @@ function ParagraphProperties({
       },
     }));
   };
-  const handleSetTextAlign = (align: "left" | "center" | "right" | "justify") => {
+  const handleSetTextAlign = (
+    align: "left" | "center" | "right" | "justify"
+  ) => {
     updateNode(id, (node) => ({
       ...node,
       style: {
@@ -108,16 +112,24 @@ function ParagraphProperties({
           PARAGRAPH
         </div>
         <textarea
-          value={data.label}
-          onChange={(e) =>
+          value={tempLabel}
+          onChange={(e) => {
+            setTempLabel(e.target.value);
+          }}
+          onBlur={() => {
+            const v = tempLabel.trim();
+            if (!v) {
+              setTempLabel(prevLabel);
+              return;
+            }
             updateNode(id, (node) => ({
               ...node,
-              data: {
-                ...node.data,
-                label: e.target.value,
-              },
-            }))
-          }
+              data: { ...node.data, label: v },
+            }));
+          }}
+          onFocus={() => {
+            setPreLabel(tempLabel);
+          }}
           className="w-full p-2 border border-gray-300 rounded-md mt-1"
         />
       </div>
@@ -137,17 +149,14 @@ function ParagraphProperties({
         onChange={handleSetBorderColor}
       />
       <TextColor
-        color={style?.color || "#000000ff"}
+        color={style?.color || "#000000"}
         onChange={handleSetTextColor}
       />
       <TextSize
         textSize={style?.fontSize || 14}
         onTextSizeChange={handleSetTextSize}
       />
-      <TextAlign
-        textAlign={safeTextAlign}
-        onChange={handleSetTextAlign}
-      />
+      <TextAlign textAlign={safeTextAlign} onChange={handleSetTextAlign} />
     </div>
   );
 }

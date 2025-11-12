@@ -7,6 +7,7 @@ import NodeProperties from "./Properties/NodeProperties";
 import { CustomeNodeTypes } from "../../../../constants/roadmap-config";
 import LabelProperties from "./Properties/LabelProperties";
 import ParagraphProperties from "./Properties/ParagraphProperties";
+import ResourceProperties from "./Properties/ResourceProperties";
 
 interface RightNodePanelProps {
   id: string;
@@ -29,7 +30,7 @@ function RightNodePanel(props: RightNodePanelProps) {
             <Button text="Edit content" onClick={() => setOpenContent(true)} />
           </div>
           {openContent && (
-            <div className="fixed top-20 left-20 right-20 bottom-10 z-200">
+            <div className="fixed top-5 left-40 right-40 bottom-5 z-200">
               <Content
                 id={id}
                 content={data.content}
@@ -52,6 +53,10 @@ function RightNodePanel(props: RightNodePanelProps) {
       ) : type === CustomeNodeTypes.PARAGRAPH ? (
         <div className="h-full w-full p-4">
           <ParagraphProperties {...props} />
+        </div>
+      ) : type === CustomeNodeTypes.RESOURCE ? (
+        <div className="h-full w-full p-4">
+          <ResourceProperties {...props} />
         </div>
       ) : null}
     </div>

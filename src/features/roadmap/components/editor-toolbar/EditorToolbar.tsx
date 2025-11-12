@@ -1,7 +1,7 @@
 import React, { useState, type JSX } from "react";
 import { BsTextParagraph } from "react-icons/bs";
 import { HiOutlineViewGridAdd } from "react-icons/hi";
-import { IoTextOutline } from "react-icons/io5";
+import { IoDocumentsOutline, IoTextOutline } from "react-icons/io5";
 import { PiRectangleLight } from "react-icons/pi";
 import { CustomeNodeTypes } from "../../../../constants/roadmap-config";
 import Tool from "./Tool";
@@ -54,6 +54,16 @@ const itemGroups: ItemGroup[] = [
     ],
   },
   {
+    name: "resource",
+    items: [
+      {
+        type: CustomeNodeTypes.RESOURCE,
+        label: "Resource",
+        img: <IoDocumentsOutline />,
+      },
+    ],
+  },
+  {
     name: "all",
     items: [
       {
@@ -67,9 +77,19 @@ const itemGroups: ItemGroup[] = [
         img: <IoTextOutline />,
       },
       {
+        type: CustomeNodeTypes.LABELED_GROUP,
+        label: "Labeled group",
+        img: <AiOutlineGroup />,
+      },
+      {
         type: CustomeNodeTypes.PARAGRAPH,
         label: "Paragraph",
         img: <BsTextParagraph />,
+      },
+      {
+        type: CustomeNodeTypes.RESOURCE,
+        label: "Resource",
+        img: <IoDocumentsOutline />,
       },
     ],
   },
@@ -97,6 +117,14 @@ const itemChoosesInit: Map<string, Item> = new Map([
       type: CustomeNodeTypes.PARAGRAPH,
       label: "Paragraph",
       img: <BsTextParagraph />,
+    },
+  ],
+  [
+    "resource",
+    {
+      type: CustomeNodeTypes.RESOURCE,
+      label: "Resource",
+      img: <IoDocumentsOutline />,
     },
   ],
   [

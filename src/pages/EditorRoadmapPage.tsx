@@ -21,7 +21,7 @@ import {
 } from "../features/roadmap/utils/convert-data";
 import socket from "../socket/socket";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { setPointer, setRoadmapId } from "../store/slices/roadmap/editorSlice";
+import { setRoadmapId } from "../store/slices/roadmap/editorSlice";
 import type {
   EdgeResponse,
   NodeResponse,
@@ -43,27 +43,37 @@ function EditorRoadmapPage() {
   const selectedId = useAppSelector(
     (state) => state.roadmap.editor.selectedComponent.id
   );
+  const userId = useAppSelector((state) => state.auth.user.profile?.id);
 
-  // nhận sự kiện cập nhật node từ server
-  socket.on("updated_node_roadmap", (res: NodeResponse) => {
-    console.log("receive node update: ", res);
-    const newNode = convertToTopic(res);
-    const newNodes = [...nodes.filter((e) => e.id !== newNode.id), newNode];
-    setNodes(newNodes);
-  });
+  useEffect(() => {
+    if (!id) return;
 
-  // nhận sự kiện cập nhật edge từ server
-  socket.on("updated_edge_roadmap", (res: EdgeResponse) => {
-    console.log("receive edge update: ", res);
-    const newEdge = convertToEdge(res);
-    const newEdges = [...edges.filter((e) => e.id !== newEdge.id), newEdge];
-    setEdges(newEdges);
-  });
+    socket.emit("join_roadmap", id);
 
-  // nhận sự kiện thay đổi thông tin roadmap
-  socket.on(
-    "updated_info_roadmap",
-    (data: {
+    // --- NODE UPDATED ---
+    const handleUpdateNode = (res: NodeResponse) => {
+      const newNode = convertToTopic(res);
+      setNodes((prev) => [...prev.filter((e) => e.id !== newNode.id), newNode]);
+    };
+
+    // --- EDGE UPDATED ---
+    const handleUpdateEdge = (res: EdgeResponse) => {
+      const newEdge = convertToEdge(res);
+      setEdges((prev) => [...prev.filter((e) => e.id !== newEdge.id), newEdge]);
+    };
+
+    // --- EDGE DELETED ---
+    const handleDeleteEdge = ({ edgeId }: { edgeId: string }) => {
+      setEdges((prev) => prev.filter((e) => e.id !== edgeId));
+    };
+
+    // --- NODE DELETED ---
+    const handleDeleteNode = ({ nodeId }: { nodeId: string }) => {
+      setNodes((prev) => prev.filter((e) => e.id !== nodeId));
+    };
+
+    // --- ROADMAP INFO UPDATED ---
+    const handleUpdateInfo = (data: {
       roadmapId: string;
       name: string;
       description: string;
@@ -82,51 +92,42 @@ function EditorRoadmapPage() {
             prev.category,
         };
       });
-    }
-  );
+    };
 
-  useEffect(() => {
-    if (!id) return;
-    // const handleJoinRoadmap = (id: string) => {
-    //   const container = document.querySelector(".react-flow") as HTMLElement;
-    //   if (!container) return;
-    //   const pointerSvg = createMouse(id, name);
-    //   container.appendChild(pointerSvg);
+    const handleLeaveRoadmap = ({ userId }: { userId: string }) => {
+      const pointer = document.querySelector(`svg[data-socket-id="${userId}"]`);
+      if (pointer) pointer.remove();
+      console.log("pointer removed");
+    };
+    const dataLeave = {
+      userId,
+      roadmapId: id,
+    };
 
-    //   dispatch(addPointer(id));
-    // };
-    // const handleLeaveRoadmap = (id: string) => {
-    //   const pointer = document.querySelector(`svg[data-socket-id="${id}"]`);
-    //   if (pointer) {
-    //     pointer.remove();
-    //     console.log("pointer remove");
+    // Rời trang hoặc reload hoặc đóng tab
+    const handleBeforeUnload = () => {
+      socket.emit("on_leave_roadmap", dataLeave);
+    };
 
-    //     dispatch(removePointerById(id));
-    //   } else console.log("pointer null");
-    // };
-    // const handleRoomSockets = ({ sockets }: { sockets: string[] }) => {
-    //   dispatch(setPointer(sockets));
-    // };
-
-    // socket.on("update_move_mouse_roadmap", handleRoomSockets);
-
-    // socket.on("join_roadmap", handleJoinRoadmap);
-    socket.emit("join_roadmap", id);
-
-    socket.on("joined_room_roadmap", (isJointed: boolean) => {
-      console.log("Joined room roadmap: ", isJointed);
-    });
-
-    // socket.on("leave_roadmap", handleLeaveRoadmap);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    socket.on("updated_node_roadmap", handleUpdateNode);
+    socket.on("updated_edge_roadmap", handleUpdateEdge);
+    socket.on("on_deleted_edge", handleDeleteEdge);
+    socket.on("on_deleted_node", handleDeleteNode);
+    socket.on("updated_info_roadmap", handleUpdateInfo);
+    socket.on("updated_leave_roadmap", handleLeaveRoadmap);
 
     return () => {
-      socket.emit("leave_roadmap", id);
-      dispatch(setPointer([]));
-      // socket.off("join_roadmap", handleJoinRoadmap);
-      // socket.off("leave_roadmap", handleLeaveRoadmap);
-      // socket.off("room_sockets", handleRoomSockets);
+      socket.emit("on_leave_roadmap", dataLeave);
+
+      socket.off("updated_node_roadmap", handleUpdateNode);
+      socket.off("updated_edge_roadmap", handleUpdateEdge);
+      socket.off("deleted_edge_roadmap", handleDeleteEdge);
+      socket.off("deleted_node_roadmap", handleDeleteEdge);
+      socket.off("updated_info_roadmap", handleUpdateInfo);
+      socket.off("updated_leave_roadmap", handleLeaveRoadmap);
     };
-  }, [dispatch, id]);
+  }, [id, userId, roadmapCategories, setNodes, setEdges]);
 
   // fetch data
   useEffect(() => {

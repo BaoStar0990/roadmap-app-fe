@@ -26,10 +26,13 @@ function Dashboard() {
     []
   );
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const fetchYourCustomRoadmap = async () => {
       try {
+        setIsLoading(true);
+        setTimeout(() => {}, 3);
         const response = await RoadmapService.getMyRoadmap({
           size: 5,
           page: 1,
@@ -38,6 +41,7 @@ function Dashboard() {
         setYourCustomRoadmap(
           Array.isArray(response?.result?.data) ? response.result.data : []
         );
+        setIsLoading(false);
       } catch (error) {
         console.error("Error fetching my roadmap:", error);
         if (error instanceof AxiosError) {
@@ -136,15 +140,21 @@ function Dashboard() {
             />
           </div>
 
-          {yourCustomRoadmap.length !== 0 && (
-            <div
-              className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4 border-[#157EFF] border-solid 
-             bg-[#0F1415] rounded-[32px] p-[40px] border-t-[1.5px] p-[40px]"
-            >
-              {yourCustomRoadmap.map((roadmap) => (
-                <RoadmapItem {...roadmap} key={roadmap.id} />
-              ))}
+          {isLoading ? (
+            <div className="flex justify-center items-center py-20">
+              <div className="animate-spin rounded-full h-10 w-10 border-4 border-gray-300 border-t-[#157EFF]"></div>
             </div>
+          ) : (
+            yourCustomRoadmap.length !== 0 && (
+              <div
+                className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4 border-[#157EFF] border-solid 
+      bg-[#0F1415] rounded-[32px] border-t-[1.5px] p-[40px]"
+              >
+                {yourCustomRoadmap.map((roadmap) => (
+                  <RoadmapItem {...roadmap} key={roadmap.id} />
+                ))}
+              </div>
+            )
           )}
         </div>
       </div>

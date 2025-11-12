@@ -4,6 +4,7 @@ import type {
   NodeRequest,
   NodeResponse,
 } from "../../../types/dto/roadmap.dto";
+import type { Resource } from "../../../types/Node";
 
 export function convertToTopic(response: NodeResponse): Node {
   return {
@@ -13,7 +14,8 @@ export function convertToTopic(response: NodeResponse): Node {
     data: {
       label: response.label,
       content: response.content,
-      type: response.type,
+      resources: response.resources,
+      type: response.nodeType,
       trackingStatus: response.trackingStatus,
     },
     style: response.style?.decoration,
@@ -50,7 +52,8 @@ export function convertToNodeRequest(request: Node): NodeRequest {
     content: request.data?.content as string | undefined,
     label: request.data?.label as string | undefined,
     trackingStatus: request.data?.trackingStatus as string | undefined,
-    type: request.data?.type as string,
+    nodeType: request.data?.type as string,
+    resources: request.data?.resources as Resource[] | undefined,
     style: {
       position: request.position,
       measured: {
@@ -96,10 +99,12 @@ export function convertEdgeChangesToEdges(
   return changes
     .map((change) => {
       if ("item" in change && change.type === "add") {
+        console.log("add edge");
         return change.item;
       }
 
       if (validTypes.includes(change.type)) {
+        console.log("change edge");
         const found = currentEdges.find((e) => e.id === change.id);
         if (found) return found;
       }
@@ -116,10 +121,12 @@ export function convertNodeChangesToNodes(
   return changes
     .map((change) => {
       if ("item" in change && change.type === "add") {
+        console.log("add node");
         return change.item;
       }
 
       if (validTypes.includes(change.type)) {
+        console.log("change node");
         const found = currentNodes.find((n) => n.id === change.id);
         if (found) return found;
       }

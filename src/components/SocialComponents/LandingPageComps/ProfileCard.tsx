@@ -1,25 +1,14 @@
 "use client";
 
-import { Paper, Box, Typography, Divider } from "@mui/material";
-import chibi from "../../../assets/images/chibi.jpg";
-import { Link } from "react-router-dom";
-import type { UserResponse } from "../../../types/dto/user.dto";
-import { useEffect, useState } from "react";
-import { userService } from "../../../features/auth/services/user.service";
+import { Paper, Box, Typography, Divider } from "@mui/material"
+import chibi from "../../../assets/images/chibi.jpg"
+import { Link } from "react-router-dom"
+import { useApi } from "../../../context/providers/useApi";
 
 export default function ProfileCard() {
-  const [userInfo, setUserInfo] = useState<UserResponse | null>(null);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const userInfo = await userService.getProfile();
-        setUserInfo(userInfo.result!);
-      } catch (error) {
-        console.error("Failed to load posts", error);
-      }
-    })();
-  }, []);
+  const context = useApi();
+  const userInfo = context?.userInfo;
 
   return (
     <Paper
@@ -49,7 +38,7 @@ export default function ProfileCard() {
           }}
         >
           <img
-            src={chibi}
+            src={userInfo?.avatar !== undefined && userInfo.avatar!.length > 0 ? userInfo.avatar! : chibi}
             alt="Profile"
             className="w-full h-full object-cover"
           />
@@ -113,7 +102,7 @@ export default function ProfileCard() {
                 fontWeight: 700,
               }}
             >
-              999
+              {userInfo?.totalFriends || 0}
             </Typography>
             <Typography
               className="text-gray-400"
@@ -137,7 +126,7 @@ export default function ProfileCard() {
                 fontWeight: 700,
               }}
             >
-              999
+              {userInfo?.totalFollowers || 0}
             </Typography>
             <Typography
               className="text-gray-400"

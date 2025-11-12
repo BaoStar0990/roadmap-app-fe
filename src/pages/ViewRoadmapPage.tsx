@@ -74,7 +74,7 @@ function ViewRoadmapPage() {
   }, []);
 
   useEffect(() => {
-    console.log("nodés change", nodes);
+    console.log("nodes change", nodes);
   }, [nodes]);
   return (
     <div className="bg-white ">

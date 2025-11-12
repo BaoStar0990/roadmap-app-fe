@@ -1,92 +1,240 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { Heart, MessageCircle, Share2, MoreVertical } from "lucide-react";
+"use client"
 
-import chibi from "../../../assets/images/chibi.jpg";
-import moto from "../../../assets/images/moto.jpg";
-import { Link } from "react-router-dom";
-import { useState, useRef, useEffect } from "react";
+import { ThumbsUp, MessageCircle, Share2, MoreVertical } from "lucide-react"
 
-export default function FeedCard({ feed }: { feed: any }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [menuPosition, setMenuPosition] = useState({ x: 0, y: 0 });
-  const menuRef = useRef(null);
+import chibi from "../../../assets/images/chibi.jpg"
+import { Link } from "react-router-dom"
+import { useState, useRef, useEffect } from "react"
+import type { FeedResponse } from "../../../types/dto/feed.dto"
+import { feedService } from "../../../features/social-network/apis/feed.service"
+import FeedDetailCard from "./FeedDetailCard"
+import { IconButton, Menu, MenuItem } from "@mui/material"
+import CreateFeedModal from "../CreateFeedComps/CreateFeedModal"
+import { timeDistance } from "../../../utils/TimeUtils"
+import RoadmapLinkImage from "../ReuseComps/RoadmapLinkImage"
+import MoreVertIcon from "@mui/icons-material/MoreVert"
+import { reactions, type Reaction } from "../../../const/ReactionTypes"
+import { useApi } from "../../../context/providers/useApi"
 
-  const handleMoreClick = (e: any) => {
-    // Get click position relative to viewport
-    const rect = e.currentTarget.getBoundingClientRect();
-    setMenuPosition({ x: rect.right, y: rect.bottom });
-    setMenuOpen(true);
-  };
 
-  // Close menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (e: any) => {
-      // if (menuRef.current && !menuRef.current.contains(e.target)) {
-      console.log(e);
-      if (menuRef.current) {
-        setMenuOpen(false);
+
+export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedResponse; handleLike: (reaction: Reaction) => void; getFeeds?: () => void }) {
+  const commentRef = useRef(null)
+
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+  const [selectedFeed, setSelectedFeed] = useState<FeedResponse | null>(null)
+  const [selectedReaction, setSelectedReaction] = useState<Reaction | null>()
+  const [commentOpen, setCommentOpen] = useState(false)
+  const [commentText, setCommentText] = useState("")
+  const [commentList, setCommentList] = useState<string[]>([])
+  const [createFeedOpen, setCreateFeedOpen] = useState(false)
+
+  const [detailOpen, setDetailOpen] = useState(false)
+
+  const current = useApi();
+  const userInfo = current?.userInfo;
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, feed: FeedResponse) => {
+    setAnchorEl(event.currentTarget)
+    setSelectedFeed(feed)
+  }
+
+  const handleMenuClose = () => {
+    setAnchorEl(null)
+    // setSelectedFeed(null)
+  }
+
+  const handleMenuAction = async (action: string) => {
+    console.log(`[v0] ${action} feed ${selectedFeed?.id}`)
+
+    switch (action) {
+      case "Edit":
+        setCreateFeedOpen(true)
+        break;
+      case "Delete":
+        // Call API to delete feed\
+        if(selectedFeed?.id)
+          await feedService.deleteFeed(selectedFeed?.id)
+        // Refresh feed list
+        if (getFeeds) getFeeds()
+        break;
+    }
+
+    handleMenuClose()
+  }
+
+  const handleCommentClick = () => {
+    setCommentOpen(!commentOpen)
+  }
+
+  const handleSubmitComment = async (id: string) => {
+    if (commentText.trim()) {
+      try {
+        await feedService.createComment(id.toString(), { content: commentText.trim() })
+      } catch (error) {
+        console.error("Error submitting comment:", error)
       }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+
+      console.log("Comment submitted:", commentText)
+      setCommentText("")
+      setCommentList([...commentList, commentText.trim()])
+      setCommentOpen(false)
+    }
+  }
+
+  const followUser = async (userId: string | undefined) => {
+
+    try {
+      await feedService.followUser(userId!, { requestType: "FOLLOW" });
+    } catch (error) {
+      console.error("Error call API Follow User:", error)
+    }
+
+  }
+
+  useEffect(() => {
+    if (feed.reactType) {
+      setSelectedReaction({
+        emoji: reactions.find(r => r.label === feed.reactType)?.emoji,
+        label: feed.reactType
+      })
+    }
+  }, [feed]);
+
+  /**Handle popup reaction list */
+
+  const [showPopup, setShowPopup] = useState(false)
+  const hoverTimerRef = useRef<number | null>(null)
+  const leaveTimerRef = useRef<number | null>(null)
+
+  const handleMouseEnter = () => {
+    setShowPopup(true)
+  }
+
+  const handleMouseLeave = () => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current)
+      hoverTimerRef.current = null
+    }
+
+    leaveTimerRef.current = setTimeout(() => {
+      setShowPopup(false)
+    }, 1000)
+  }
+
+  const handleReactionClick = (reaction: Reaction) => {
+
+    handleLike(reaction);
+    if (!reaction.label && !reaction.emoji) {
+      setSelectedReaction(null)
+    }
+    else {
+      setSelectedReaction({
+        emoji: reaction.emoji,
+        label: reaction.label
+      })
+
+    }
+
+    setShowPopup(false)
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current)
+    if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current)
+  }
+
+  /** */
 
   return (
-    <div className="w-full max-w-2xl mx-auto bg-slate-900 rounded-2xl overflow-hidden">
+    <div className="w-full max-w-2xl mx-auto bg-slate-900 rounded-2xl">
       {/* Header */}
       <div className="px-6 py-4 flex items-center justify-between border-b border-slate-700">
         <div className="flex items-center gap-3">
           {/* Avatar */}
           <Link to="/profile/johndoe">
-            <img
-              src={chibi}
-              alt="Lionel Messi"
-              className="w-12 h-12 rounded-full object-cover"
-            />
+            <img src={feed.user?.avatar || chibi} alt="Lionel Messi" className="w-12 h-12 rounded-full object-cover" />
           </Link>
           <div>
             <Link to="/profile/johndoe">
-              <h3 className="font-semibold text-white">Lionel Messi</h3>
+              <h3 className="font-semibold text-white">{`${feed.user?.firstName} ${feed.user?.lastName}`}</h3>
             </Link>
 
-            <p className="text-sm text-slate-400">23h</p>
+            <button
+              onClick={() => setDetailOpen(true)}
+              className="text-sm text-slate-400 hover:underline hover:cursor-pointer bg-none border-none p-0 text-left"
+            >
+              {timeDistance(feed?.createdDate)}
+            </button>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <button className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition">
-            + Follow
-          </button>
-          <button
-            className="p-2 hover:bg-slate-800 rounded-full transition cursor-pointer"
-            onClick={handleMoreClick}
-          >
+          {(!(userInfo?.uid == feed?.user?.uid) && !feed?.user?.isFollowed) && <button onClick={() => followUser(feed.user?.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition">+ Follow</button>}
+          <button className="p-2 hover:bg-slate-800 rounded-full transition cursor-pointer" onClick={(e) => handleMenuOpen(e, feed)}>
             <MoreVertical size={20} className="text-slate-400" />
           </button>
         </div>
       </div>
 
-      {/* Popup Menu */}
-      {menuOpen && (
-        <div
-          ref={menuRef}
-          style={{
-            position: "fixed",
-            top: menuPosition.y + 4, // small offset
-            left: menuPosition.x - 150, // align to the right side of button
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+        slotProps={{
+          paper: {
+            sx: {
+              backgroundColor: "#1e293b",
+              borderRadius: "8px",
+              border: "1px solid #334155",
+            },
+          },
+        }}
+      >
+        <MenuItem
+          onClick={() => handleMenuAction("Notifications")}
+          sx={{
+            color: "#e2e8f0",
+            "&:hover": { backgroundColor: "#334155" },
           }}
-          className="w-40 bg-slate-900 border border-slate-700 rounded-lg shadow-lg z-50"
         >
-          <button className="block w-full text-left px-4 py-2 text-sm text-white hover:bg-slate-800 transition">
-            View Profile
-          </button>
-          <button className="block w-full text-left px-4 py-2 text-sm text-white hover:bg-slate-800 transition">
-            Send Message
-          </button>
-          <button className="block w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-slate-800 transition">
-            Block User
-          </button>
-        </div>
-      )}
+          Turn off notifications
+        </MenuItem>
+        {userInfo?.uid == feed?.user?.uid && <MenuItem
+          onClick={() => handleMenuAction("Edit")}
+          sx={{
+            color: "#e2e8f0",
+            "&:hover": { backgroundColor: "#334155" },
+          }}
+        >
+          Edit
+        </MenuItem>}
+        {userInfo?.uid == feed?.user?.uid && <MenuItem
+          onClick={() => handleMenuAction("Delete")}
+          sx={{
+            color: "#e2e8f0",
+            "&:hover": { backgroundColor: "#334155" },
+          }}
+        >
+          Delete
+        </MenuItem>}
+        {(!(userInfo?.uid == feed?.user?.uid) && feed?.user?.isFollowed) && <MenuItem
+          onClick={() => handleMenuAction("Unfollow")}
+          sx={{
+            color: "#ef4444",
+            "&:hover": { backgroundColor: "#334155" },
+          }}
+        >
+          Unfollow
+        </MenuItem>}
+        {userInfo?.uid != feed?.user?.uid && <MenuItem
+          onClick={() => handleMenuAction("Report")}
+          sx={{
+            color: "#ef4444",
+            "&:hover": { backgroundColor: "#334155" },
+          }}
+        >
+          Report
+        </MenuItem>}
+      </Menu>
 
       {/* Content */}
       <div className="px-6 py-4">
@@ -97,16 +245,10 @@ export default function FeedCard({ feed }: { feed: any }) {
         </div>
 
         {/* Image Section */}
-        <div className="mt-6 rounded-2xl overflow-hidden">
-          <img
-            src={moto}
-            alt="Roadmap image"
-            className="w-full h-auto object-cover"
-          />
-        </div>
+        <RoadmapLinkImage url={`https://memapp.vercel.app/roadmap/691007dbe69e0712fb6c5b39`} />
 
         {/* CTA Button */}
-        <Link to="/">
+        <Link to={`/roadmap/${feed.roadmapId}`}>
           <button className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition">
             Link to roadmap
           </button>
@@ -123,17 +265,42 @@ export default function FeedCard({ feed }: { feed: any }) {
           </div>
           <span className="text-sm">{feed.totalReactions}</span>
         </div>
-        <span className="text-sm">{feed.totalComments} comments</span>
+        <button
+          onClick={() => setDetailOpen(true)}
+          className="text-sm text-slate-400 hover:underline hover:cursor-pointer bg-none border-none p-0 text-left"
+        >
+          {feed.totalComments} comments
+        </button>
       </div>
 
       {/* Action Buttons */}
-      <div className="px-6 py-1 border-t border-slate-700 flex items-center justify-around">
-        <button className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-yellow-400 transition py-2 px-4 rounded hover:bg-slate-800/50 flex-1 justify-center">
-          <Heart size={20} />
-          <span className="text-sm font-medium">Like</span>
+      <div className="px-6 py-1 border-t border-slate-700 flex items-center justify-around relative overflow-visible">
+        <button
+          onClick={() => {
+            if (!selectedReaction) {
+              handleReactionClick({ feedId: feed.id, emoji: "👍", label: "LIKE" })
+            } else {
+              handleReactionClick({ feedId: feed.id, emoji: null, label: null })
+            }
+          }}
+          onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}
+          className={`flex items-center gap-2 cursor-pointer transition py-2 px-4 rounded flex-1 justify-center hover:bg-slate-800/50
+        ${feed.reactType ? "text-yellow-400" : "text-slate-400 hover:text-yellow-400 hover:bg-slate-800/50"}`}
+        >
+          {!feed.reactType
+            ? <>
+              <ThumbsUp size={20} fill={feed.reactType ? "currentColor" : "none"} />
+              <span className="text-sm font-medium">LIKE</span>
+            </>
+            : <>
+              <span className="text-sm font-medium">{`${selectedReaction?.emoji ?? '👍'} ${selectedReaction?.label ?? 'LIKE'}`}</span>
+            </>}
         </button>
 
-        <button className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-blue-400 transition py-2 px-4 rounded hover:bg-slate-800/50 flex-1 justify-center">
+        <button
+          onClick={handleCommentClick}
+          className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-blue-400 transition py-2 px-4 rounded hover:bg-slate-800/50 flex-1 justify-center w-full"
+        >
           <MessageCircle size={20} />
           <span className="text-sm font-medium">Comments</span>
         </button>
@@ -142,7 +309,86 @@ export default function FeedCard({ feed }: { feed: any }) {
           <Share2 size={20} />
           <span className="text-sm font-medium">Share</span>
         </button>
+
+        {showPopup && (
+          <div
+            className="absolute flex flex-row inset-x-0 -top-10"
+            onMouseEnter={() => {
+              if (leaveTimerRef.current) { clearTimeout(leaveTimerRef.current); leaveTimerRef.current = null }
+              setShowPopup(true)
+            }}
+            onMouseLeave={handleMouseLeave}
+          >
+            {reactions.map((reaction) => (
+              <button
+                key={reaction.label}
+                onClick={() => handleReactionClick({ feedId: feed.id, emoji: reaction.emoji, label: reaction.label })}
+                className="w-10 h-10 flex items-center justify-center text-2xl rounded-md transition-all duration-200 hover:scale-125 hover:bg-accent active:scale-110 cursor-pointer"
+                title={reaction.label!}
+              >
+                {reaction.emoji}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
+
+      {commentOpen && (
+        <div ref={commentRef} className="px-6 py-3 border-t border-slate-700 bg-slate-800/50">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSubmitComment(feed.id)}
+              placeholder="Write a comment..."
+              className="flex-1 bg-slate-700 text-white placeholder-slate-400 rounded px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400"
+              autoFocus
+            />
+            <button
+              onClick={() => handleSubmitComment(feed.id)}
+              disabled={!commentText.trim()}
+              className="bg-blue-500 hover:bg-blue-600 disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-medium px-3 py-2 rounded transition text-sm hover:cursor-pointer"
+            >
+              Post
+            </button>
+          </div>
+        </div>
+      )}
+
+      {commentList.length > 0 &&
+        commentList.map((comment) => (
+          <div className="border-t border-slate-700 px-6 py-4" key={comment}>
+            <div className="space-y-4">
+              <div className="flex gap-3">
+                <div className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 justify-between">
+                    <div className="flex items-center gap-2">
+                      <p className="text-white font-medium text-sm">{`${userInfo?.firstName} ${userInfo?.lastName}`}</p>
+                      <p className="text-slate-500 text-xs">{'99h'}</p>
+                    </div>
+                    <div>
+                      <IconButton
+                        size="small"
+                        // onClick={(e) => handleMenuOpen(e, comment.id)}
+                        className="text-slate-400 hover:text-white"
+                        sx={{ padding: "4px" }}
+                      >
+                        <MoreVertIcon sx={{ color: "var(--text-primary)" }} />
+                      </IconButton>
+                    </div>
+                  </div>
+                  <p className="text-slate-300 text-sm mt-1 break-words">{comment}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+
+      {detailOpen && <FeedDetailCard feed={feed} onClose={() => setDetailOpen(false)} />}
+      <CreateFeedModal open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} feed={selectedFeed} getFeeds={() => getFeeds?.() ?? (() => { })} />
     </div>
   );
 }

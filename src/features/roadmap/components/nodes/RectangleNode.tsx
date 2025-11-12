@@ -24,11 +24,11 @@ export const RectangleNode = (props: NodeProps<Node>) => {
       style={{
         display: "inline-block",
         backgroundColor: style?.backgroundColor || "#fbbf24",
-        borderColor: style?.borderColor || "#000000ff",
+        borderColor: style?.borderColor || "#000000",
         width: measured?.width || 184,
         height: measured?.height || 44,
       }}
-      className={`p-2 border-2 h-full w-full rounded-md  text-center .react-flow__node-customNode`}
+      className={`relative p-2 border-2 h-full w-full rounded-md  text-center .react-flow__node-customNode`}
       onMouseEnter={() => setIsHover(true)}
       onMouseLeave={() => setIsHover(false)}
     >
