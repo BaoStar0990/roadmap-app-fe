@@ -11,6 +11,7 @@ export type UserResponse = {
   totalFriends: number;
   totalFollowers: number;
   uid: string;
+  isFollowed: boolean;
 };
 
 export type RegisterRequest = {

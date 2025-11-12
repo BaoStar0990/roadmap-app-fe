@@ -8,28 +8,22 @@ import { useState, useRef, useEffect } from "react"
 import type { FeedResponse } from "../../../types/dto/feed.dto"
 import { feedService } from "../../../features/social-network/apis/feed.service"
 import FeedDetailCard from "./FeedDetailCard"
-import { useApi } from "../../../context/providers/UserContextProvider"
 import { IconButton, Menu, MenuItem } from "@mui/material"
 import CreateFeedModal from "../CreateFeedComps/CreateFeedModal"
 import { timeDistance } from "../../../utils/TimeUtils"
 import RoadmapLinkImage from "../ReuseComps/RoadmapLinkImage"
 import MoreVertIcon from "@mui/icons-material/MoreVert"
+import { reactions, type Reaction } from "../../../const/ReactionTypes"
+import { useApi } from "../../../context/providers/useApi"
 
-const reactions = [
-  { emoji: "❤️", label: "LOVE" },
-  { emoji: "😂", label: "LAUGH" },
-  { emoji: "😢", label: "SAD" },
-  { emoji: "😮", label: "SHOCK" },
-  { emoji: "😡", label: "ANGRY" },
-  { emoji: "👍", label: "LIKE" },
-]
 
-export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedResponse; handleLike: (reaction: any) => void; getFeeds?: () => void }) {
+
+export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedResponse; handleLike: (reaction: Reaction) => void; getFeeds?: () => void }) {
   const commentRef = useRef(null)
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
   const [selectedFeed, setSelectedFeed] = useState<FeedResponse | null>(null)
-  const [selectedReaction, setSelectedReaction] = useState<any | null>()
+  const [selectedReaction, setSelectedReaction] = useState<Reaction | null>()
   const [commentOpen, setCommentOpen] = useState(false)
   const [commentText, setCommentText] = useState("")
   const [commentList, setCommentList] = useState<string[]>([])
@@ -40,7 +34,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
   const current = useApi();
   const userInfo = current?.userInfo;
 
-  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, feed: any) => {
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, feed: FeedResponse) => {
     setAnchorEl(event.currentTarget)
     setSelectedFeed(feed)
   }
@@ -58,8 +52,9 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
         setCreateFeedOpen(true)
         break;
       case "Delete":
-        // Call API to delete feed
-        await feedService.deleteFeed(selectedFeed?.id!)
+        // Call API to delete feed\
+        if(selectedFeed?.id)
+          await feedService.deleteFeed(selectedFeed?.id)
         // Refresh feed list
         if (getFeeds) getFeeds()
         break;
@@ -87,10 +82,10 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
     }
   }
 
-  const followUser = async (userId: string) => {
+  const followUser = async (userId: string | undefined) => {
 
     try {
-      await feedService.followUser(userId, { requestType: "FOLLOW" });
+      await feedService.followUser(userId!, { requestType: "FOLLOW" });
     } catch (error) {
       console.error("Error call API Follow User:", error)
     }
@@ -127,7 +122,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
     }, 1000)
   }
 
-  const handleReactionClick = (reaction: any) => {
+  const handleReactionClick = (reaction: Reaction) => {
 
     handleLike(reaction);
     if (!reaction.label && !reaction.emoji) {
@@ -155,11 +150,11 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
         <div className="flex items-center gap-3">
           {/* Avatar */}
           <Link to="/profile/johndoe">
-            <img src={feed.user.avatar || chibi} alt="Lionel Messi" className="w-12 h-12 rounded-full object-cover" />
+            <img src={feed.user?.avatar || chibi} alt="Lionel Messi" className="w-12 h-12 rounded-full object-cover" />
           </Link>
           <div>
             <Link to="/profile/johndoe">
-              <h3 className="font-semibold text-white">{`${feed.user.firstName} ${feed.user.lastName}`}</h3>
+              <h3 className="font-semibold text-white">{`${feed.user?.firstName} ${feed.user?.lastName}`}</h3>
             </Link>
 
             <button
@@ -171,7 +166,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
           </div>
         </div>
         <div className="flex items-center gap-3">
-          {(!(userInfo?.uid == feed?.user?.uid) && !feed?.user?.isFollowed) && <button onClick={() => followUser(feed.user.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition">+ Follow</button>}
+          {(!(userInfo?.uid == feed?.user?.uid) && !feed?.user?.isFollowed) && <button onClick={() => followUser(feed.user?.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition">+ Follow</button>}
           <button className="p-2 hover:bg-slate-800 rounded-full transition cursor-pointer" onClick={(e) => handleMenuOpen(e, feed)}>
             <MoreVertical size={20} className="text-slate-400" />
           </button>
@@ -285,7 +280,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
             if (!selectedReaction) {
               handleReactionClick({ feedId: feed.id, emoji: "👍", label: "LIKE" })
             } else {
-              handleReactionClick({ feedId: feed.id })
+              handleReactionClick({ feedId: feed.id, emoji: null, label: null })
             }
           }}
           onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}
@@ -329,7 +324,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
                 key={reaction.label}
                 onClick={() => handleReactionClick({ feedId: feed.id, emoji: reaction.emoji, label: reaction.label })}
                 className="w-10 h-10 flex items-center justify-center text-2xl rounded-md transition-all duration-200 hover:scale-125 hover:bg-accent active:scale-110 cursor-pointer"
-                title={reaction.label}
+                title={reaction.label!}
               >
                 {reaction.emoji}
               </button>
@@ -363,7 +358,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
 
       {commentList.length > 0 &&
         commentList.map((comment) => (
-          <div className="border-t border-slate-700 px-6 py-4">
+          <div className="border-t border-slate-700 px-6 py-4" key={comment}>
             <div className="space-y-4">
               <div className="flex gap-3">
                 <div className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" />

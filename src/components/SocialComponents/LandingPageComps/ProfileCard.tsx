@@ -3,7 +3,7 @@
 import { Paper, Box, Typography, Divider } from "@mui/material"
 import chibi from "../../../assets/images/chibi.jpg"
 import { Link } from "react-router-dom"
-import { useApi } from "../../../context/providers/UserContextProvider"
+import { useApi } from "../../../context/providers/useApi";
 
 export default function ProfileCard() {
 

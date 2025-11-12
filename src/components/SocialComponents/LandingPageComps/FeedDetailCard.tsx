@@ -6,25 +6,30 @@ import MoreVertIcon from "@mui/icons-material/MoreVert"
 import FeedCard from "./FeedCard";
 import { useEffect, useState } from "react";
 import { feedService } from "../../../features/social-network/apis/feed.service";
+import type { FeedResponse } from "../../../types/dto/feed.dto";
+import type { CommentResponse } from "../../../types/dto/comment.dto";
+import { timeDistance } from "../../../utils/TimeUtils";
 
 
-const CustomDialogContent = styled(DialogContent)(({ theme }) => ({
+const CustomDialogContent = styled(DialogContent)(() => ({
     '&::-webkit-scrollbar': { width: '6px' },
     '&::-webkit-scrollbar-thumb': { background: '#aaa', borderRadius: '0.25rem' },
     '&:hover::-webkit-scrollbar-thumb': { background: '#aaa' },
 }));
 
-const FeedDetailCard = ({ feed, onClose }: { feed?: any; onClose: () => void }) => {
+const FeedDetailCard = ({ feed, onClose }: { feed?: FeedResponse; onClose: () => void }) => {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
-    const [selectedCommentId, setSelectedCommentId] = useState<number | null>(null)
-    const [comments, setComments] = useState<any[]>([])
+    const [selectedCommentId, setSelectedCommentId] = useState<string | null>(null)
+    const [comments, setComments] = useState<CommentResponse[]>([])
 
     useEffect(() => {
 
         (async () => {
             try {
-                const res = await feedService.getFeedDetail(feed.id);
-                setComments(res.data.data.comments);
+                if (feed?.id) {
+                    const res = await feedService.getFeedDetail(feed.id);
+                    setComments(res.data?.comments ?? []);
+                }
             } catch (error) {
                 console.error('Error fetching feed detail:', error);
             }
@@ -32,7 +37,7 @@ const FeedDetailCard = ({ feed, onClose }: { feed?: any; onClose: () => void }) 
 
     }, [])
 
-    const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, commentId: number) => {
+    const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, commentId: string) => {
         setAnchorEl(event.currentTarget)
         setSelectedCommentId(commentId)
     }
@@ -67,7 +72,7 @@ const FeedDetailCard = ({ feed, onClose }: { feed?: any; onClose: () => void }) 
                 <Box className="px-1 py-4 flex items-center justify-between">
                     <Box className="flex items-center gap-3">
                     </Box>
-                    <h1 className="text-white font-bold text-xl absolute left-1/2 transform -translate-x-1/2">Feed of {feed.user.firstName}</h1>
+                    <h1 className="text-white font-bold text-xl absolute left-1/2 transform -translate-x-1/2">Feed of {feed?.user!.firstName}</h1>
                     <IconButton onClick={onClose} size="small" className="text-slate-400 hover:text-white">
                         <CloseRoundedIcon sx={{ color: "var(--text-primary)" }} />
                     </IconButton>
@@ -83,14 +88,14 @@ const FeedDetailCard = ({ feed, onClose }: { feed?: any; onClose: () => void }) 
                 <div className="border-t border-slate-700 px-6 py-4">
                     <h3 className="text-white font-semibold text-sm mb-4">Comments ({comments.length})</h3>
                     <div className="space-y-4">
-                        {comments.length > 0 && comments.map((comment) => (
+                        {comments.length > 0 && comments.sort((a, b) => b.createdDate - a.createdDate).map((comment) => (
                             <div key={comment.id} className="flex gap-3">
                                 <div className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" />
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 justify-between">
                                         <div className="flex items-center gap-2">
                                             <p className="text-white font-medium text-sm">{`${comment?.user?.firstName} ${comment?.user?.lastName}`}</p>
-                                            <p className="text-slate-500 text-xs">{comment.time}</p>
+                                            <p className="text-slate-500 text-xs">{timeDistance(comment.createdDate)}</p>
                                         </div>
                                         <div>
                                             <IconButton
