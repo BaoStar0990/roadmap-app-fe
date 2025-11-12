@@ -48,7 +48,13 @@ function AppRoute() {
               </ProtectedRoute>
             }
           />
-          <Route path="/social" element={<SocialNetwork />} />
+
+          <Route path="/social" element={
+            <ProtectedRoute
+              requiredRoles={[USER_ROLES.STUDENT, USER_ROLES.TEACHER]}
+            >
+              <SocialNetwork />
+            </ProtectedRoute>} />
           <Route path="/forbidden" element={<Forbidden />} />
         </Route>
         <Route

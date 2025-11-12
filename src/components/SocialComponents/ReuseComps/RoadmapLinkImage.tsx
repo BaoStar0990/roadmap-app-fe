@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react";
 import moto from "../../../assets/images/moto.jpg";
 
 const RoadmapLinkImage = ({ url }: { url: string }) => {
     const [imageUrl, setImageUrl] = useState("mockurl");
 
     useEffect(() => {
-    //     setImageUrl(`https://api.microlink.io/?url=${encodeURIComponent(url)}&screenshot=true&meta=false&embed=screenshot.url&force=true`);
+        // setImageUrl(`https://api.microlink.io/?url=${encodeURIComponent(url)}&screenshot=true&meta=false&embed=screenshot.url&force=true`);
+        setImageUrl(url);
     }, [url]);
 
     // useEffect(() => {

@@ -17,8 +17,8 @@ import {
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import PublicIcon from "@mui/icons-material/Public"
 import { feedService } from "../../../features/social-network/apis/feed.service"
-import { useApi } from "../../../context/providers/UserContextProvider";
 import type { FeedResponse } from "../../../types/dto/feed.dto";
+import { useApi } from "../../../context/providers/useApi";
 
 interface CreateFeedModalProps {
   open: boolean

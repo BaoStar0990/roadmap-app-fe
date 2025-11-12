@@ -1,3 +1,5 @@
+import type { CommentResponse } from "./comment.dto";
+import type { UserResponse } from "./user.dto";
 
 export type FeedResponse = {
     id: string;
@@ -11,5 +13,9 @@ export type FeedResponse = {
     totalComments: number;
     reactType: string | null;
     createdDate: number;
-    user?: any;
+    user?: UserResponse | undefined | null;
+    feeds?: FeedResponse[];
+    comments?: CommentResponse[];
+    
+
 }

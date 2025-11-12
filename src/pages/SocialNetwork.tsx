@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Card,
@@ -15,29 +15,34 @@ import SuggestionPeople from "../components/SocialComponents/LandingPageComps/Su
 import SuggestionFeed from "../components/SocialComponents/LandingPageComps/SuggestionFeed";
 import { feedService } from "../features/social-network/apis/feed.service";
 import type { FeedResponse } from "../types/dto/feed.dto";
+import type { Reaction } from "../const/ReactionTypes";
 
 export default function SocialPage() {
 
-  const [feeds, setFeeds] = useState<FeedResponse[]>([]);
-  const [reaction, setReaction] = useState();
+  const [feeds, setFeeds] = useState<FeedResponse[] | undefined>([]);
+  const [reaction, setReaction] = useState<Reaction | null>(null);
+  const prevReaction = useRef<Reaction | null>(null);
 
-  const handleLike = async (reaction: any) => {
+  const handleLike = async (newReaction: Reaction | null, prevReaction: Reaction | null) => {
 
-    for (let feed of feeds) {
-      if (feed.id === reaction.feedId) {
-        if (reaction?.emoji) {
-          await feedService.reactFeed(reaction.feedId, { type: reaction.label });
-          setFeeds(
-            feeds.map((feed: any) =>
-              feed.id === reaction.feedId ? { ...feed, totalReactions: ++feed.totalReactions } : feed
-            )
-          );
+    if(feeds === undefined) return;
+    for (const feed of feeds) {
+      if (feed.id === newReaction?.feedId) {
+        if (reaction?.emoji && reaction?.label) {
+          await feedService.reactFeed(newReaction.feedId, { type: reaction.label });
+          if ((!prevReaction?.emoji && newReaction.emoji) || prevReaction?.emoji && !newReaction.emoji) {
+            setFeeds(
+              feeds.map((feed: FeedResponse) =>
+                feed.id === reaction.feedId ? { ...feed, totalReactions: ++feed.totalReactions } : feed
+              )
+            );
+          }
         }
         else {
-          await feedService.unreactFeed(reaction.feedId);
+          await feedService.unreactFeed(newReaction.feedId);
           setFeeds(
-            feeds.map((feed: any) =>
-              feed.id === reaction.feedId ? { ...feed, totalReactions: --feed.totalReactions } : feed
+            feeds.map((feed: FeedResponse) =>
+              feed.id === newReaction.feedId ? { ...feed, totalReactions: --feed.totalReactions } : feed
             )
           );
         }
@@ -46,8 +51,8 @@ export default function SocialPage() {
     }
 
     setFeeds(
-      feeds.map((feed: any) =>
-        feed.id === reaction.feedId ? { ...feed, reactType: reaction.label } : feed
+      feeds.map((feed: FeedResponse) =>
+        feed.id === reaction?.feedId ? { ...feed, reactType: reaction.label } : feed
       )
     );
   };
@@ -55,7 +60,8 @@ export default function SocialPage() {
   const getFeeds = async () => {
     try {
       const feeds = await feedService.getFeeds();
-      setFeeds(feeds.data.data.feeds);
+      console.log('Fetched feeds:', feeds);
+      setFeeds(feeds.data?.feeds);
     } catch (error) {
       console.error('Error fetching user data:', error);
     }
@@ -68,7 +74,8 @@ export default function SocialPage() {
   }, []);
 
   useEffect(() => {
-    handleLike(reaction);
+    handleLike(reaction, prevReaction.current);
+    prevReaction.current = reaction;
   }, [reaction]);
 
   return (
@@ -85,16 +92,21 @@ export default function SocialPage() {
 
           {/* Center Feed */}
           <div className="md:col-span-2 lg:col-span-2 overflow-y-auto scrollbar-hide h-screen space-y-4 pr-2">
-            {feeds.map((feed) => (
-              <FeedCard
-                key={feed.id}
-                feed={feed}
-                handleLike={(reaction) => {
-                  setReaction(reaction)
-                }}
-                getFeeds={() => getFeeds()}
-              />
-            ))}
+            {feeds && feeds.length > 0
+              ? feeds.map((feed) => (
+                <FeedCard
+                  key={feed.id}
+                  feed={feed}
+                  handleLike={(reaction) => {
+                    setReaction(reaction)
+                  }}
+                  getFeeds={() => getFeeds()}
+                />
+              ))
+              : <Typography variant="h6" sx={{ color: 'var(--text-primary)', textAlign: 'center', marginTop: '20px' }}>
+                No feeds available.
+              </Typography>
+            }
           </div>
 
           {/* Right Sidebar */}
