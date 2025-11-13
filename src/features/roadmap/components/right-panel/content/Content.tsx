@@ -134,9 +134,7 @@ function Content({
         const response = await RoadmapService.getStatusOfANode(roadmapId, id);
         if (response.result?.trackingStatus) {
           setTrackingStatus(response.result.trackingStatus);
-          setTimeout(() => {
-            setIsLoading(false);
-          }, 399);
+          setIsLoading(false);
         }
       }
     } catch (e) {

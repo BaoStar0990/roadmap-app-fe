@@ -5,7 +5,7 @@ import App from "./App.tsx";
 import "./index.css";
 import { rootStore } from "./store/store.ts";
 import UserProvider from "./context/providers/UserContextProvider.tsx";
-import { HashRouter as Router } from "react-router-dom";
+import { BrowserRouter as Router } from "react-router-dom";
 
 createRoot(document.getElementById("root")!).render(
   <UserProvider>

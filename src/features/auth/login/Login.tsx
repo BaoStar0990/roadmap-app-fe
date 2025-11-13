@@ -1,22 +1,21 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import DOMPurify from "dompurify";
+import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { BsLock } from "react-icons/bs";
+import { useForm } from "react-hook-form";
 import { FaUser } from "react-icons/fa6";
+import { MdEmail } from "react-icons/md";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Bounce, toast, ToastContainer } from "react-toastify";
+import * as yup from "yup";
 import FloatingInput from "../../../components/FloatingInput/FloatingInput";
+import FloatingSelect from "../../../components/FloatingSelect/FloatingSelect";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import {
   getprofile,
   login,
   register,
 } from "../../../store/slices/auth/userSlice";
-import { motion, AnimatePresence } from "framer-motion";
-import { MdEmail } from "react-icons/md";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import DOMPurify from "dompurify";
-import { yupResolver } from "@hookform/resolvers/yup";
-import FloatingSelect from "../../../components/FloatingSelect/FloatingSelect";
 import { ForgotPasswordModal } from "../forgot-password/ForgotPasswordModal";
 
 type LoginFormInputs = {
@@ -230,7 +229,6 @@ function Login() {
                     id="password"
                     type="password"
                     label="Password"
-                    // icon={<BsLock />}
                     control={loginFormControl.control}
                   />
 
@@ -375,14 +373,12 @@ function Login() {
                     id="password"
                     type="password"
                     label="Password"
-                    icon={<BsLock />}
                     control={registerFormControl.control}
                   />
                   <FloatingInput
                     id="confirmPassword"
                     type="password"
                     label="Confirm Password"
-                    icon={<BsLock />}
                     control={registerFormControl.control}
                   />
                 </div>
