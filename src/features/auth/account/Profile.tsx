@@ -107,11 +107,13 @@ function Profile() {
 
       <div className="text-3xl font-bold ">Profile</div>
       <div className="my-4 relative lg:w-[120px] md:w-[100px] w-[60px] ">
-        <img
-          className="w-full h-auto rounded-full  object-cover transition-transform duration-300 hover:scale-110"
-          src={profile?.avatar ?? "/images/avatar.jpg"}
-          alt="logo-icon"
-        />
+        <div className="w-32 h-32 rounded-full overflow-hidden">
+          <img
+            className="w-full h-full object-cover transition-transform duration-300 hover:scale-110"
+            src={profile?.avatar ?? "/images/avatar.jpg"}
+            alt="logo-icon"
+          />
+        </div>
         <div className="absolute right-0 bottom-0">
           <button
             onClick={handleEditAvatar}
