@@ -68,7 +68,12 @@ function MainHeader() {
         ></div>
       )}
       {/* Logo */}
-      <div className="flex gap-3 items-center">
+      <div
+        className="flex gap-3 items-center cursor-pointer"
+        onClick={() => {
+          navigate("/");
+        }}
+      >
         <img src="/images/logo-icon.png" className="w-[28px] h-auto" />
         <span className="text-white font-bold text-xl">Memap</span>
       </div>
