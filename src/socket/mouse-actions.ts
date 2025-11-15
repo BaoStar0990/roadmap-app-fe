@@ -2,7 +2,6 @@ import { StorageKeys } from "../constants/storage-key";
 import socket from "./socket";
 
 const COLORS = ["#F54927", "#F5276C", "#F5B027", "#009AEB", "#18DD39"];
-const randomIndex = Math.floor(Math.random() * COLORS.length);
 const svgNS = "http://www.w3.org/2000/svg";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -34,6 +33,7 @@ export function mouseSender(room: string, reactFlowInstance: any) {
 }
 
 export function createMouse(userId: string, name: string) {
+  const randomIndex = Math.floor(Math.random() * COLORS.length);
   // tính độ dài name
   let usernameSlice = name;
   let textLength = name.length * 7;

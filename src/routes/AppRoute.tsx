@@ -7,9 +7,10 @@ import EditorRoadmapPage from "../pages/EditorRoadmapPage";
 import Forbidden from "../pages/errors/Forbidden";
 import HomePage from "../pages/HomePage";
 import Layout from "../pages/Layout";
+import MultiChoiceQuizPage from "../pages/MultiChoiceQuizPage";
+import SocialNetwork from "../pages/SocialNetwork";
 import ViewRoadmapPage from "../pages/ViewRoadmapPage";
 import ProtectedRoute from "./ProtectedRoute";
-import SocialNetwork from "../pages/SocialNetwork";
 
 function AppRoute() {
   return (
@@ -37,7 +38,8 @@ function AppRoute() {
                 <ViewRoadmapPage />
               </ProtectedRoute>
             }
-          />
+          ></Route>
+          <Route path="/roadmap/:id/quiz" element={<MultiChoiceQuizPage />} />
           <Route
             path="/account/:section"
             element={
@@ -49,12 +51,16 @@ function AppRoute() {
             }
           />
 
-          <Route path="/social" element={
-            <ProtectedRoute
-              requiredRoles={[USER_ROLES.STUDENT, USER_ROLES.TEACHER]}
-            >
-              <SocialNetwork />
-            </ProtectedRoute>} />
+          <Route
+            path="/social"
+            element={
+              <ProtectedRoute
+                requiredRoles={[USER_ROLES.STUDENT, USER_ROLES.TEACHER]}
+              >
+                <SocialNetwork />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/forbidden" element={<Forbidden />} />
         </Route>
         <Route

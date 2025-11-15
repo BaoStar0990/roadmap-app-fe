@@ -1,26 +1,27 @@
+import type { Edge, Node } from "@xyflow/react";
 import { useEffect, useState } from "react";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { FaRegEdit } from "react-icons/fa";
+import { FaListCheck } from "react-icons/fa6";
 import { IoMdArrowBack } from "react-icons/io";
 import { IoLockClosedOutline, IoShareSocialOutline } from "react-icons/io5";
 import { LuDot } from "react-icons/lu";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { useNavigate, useParams } from "react-router-dom";
+import ActionDropdown from "../components/ActionDropdown/ActionDropdown";
 import Button from "../components/Button/Button";
 import RoadmapViewer from "../features/roadmap/RoadmapViewer";
-import ActionDropdown from "../components/ActionDropdown/ActionDropdown";
 import { RoadmapService } from "../features/roadmap/services/roadmap.service";
 import {
   convertToEdges,
   convertToTopics,
 } from "../features/roadmap/utils/convert-data";
-import type { Edge, Node } from "@xyflow/react";
+import { useAppDispatch } from "../store/hooks";
+import { setRoadmapId } from "../store/slices/roadmap/viewSlice";
 import {
   type NodeTrackingResponse,
   type RoadmapResponse,
 } from "../types/dto/roadmap.dto";
-import { useAppDispatch } from "../store/hooks";
-import { setRoadmapId } from "../store/slices/roadmap/viewSlice";
 
 function ViewRoadmapPage() {
   const [openAction, setOpenAction] = useState(false);
@@ -47,6 +48,11 @@ function ViewRoadmapPage() {
       icon: <IoLockClosedOutline className="w-[14px] h-[14px]" />,
       label: "Sharing",
       onClick: () => console.log("Sharing clicked"),
+    },
+    {
+      icon: <FaListCheck className="w-[14px] h-[14px]" />,
+      label: "Quiz choice",
+      onClick: () => navigate("quiz"),
     },
     {
       icon: <RiDeleteBin6Line className="w-[14px] h-[14px]" />,
@@ -111,6 +117,7 @@ function ViewRoadmapPage() {
                     icon={<BsThreeDotsVertical />}
                     onClick={() => setOpenAction(true)}
                     border={true}
+                    hoverColor="#eff0f0"
                   />
                   {/* dropdown */}
                   <ActionDropdown isOpen={openAction} items={dropdownItems} />
