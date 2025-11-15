@@ -10,8 +10,11 @@ import { useNavigate } from "react-router-dom";
 import { authenticateService } from "../../features/auth/services/authenticate.service";
 import { StorageKeys } from "../../constants/storage-key";
 import { useAppSelector } from "../../store/hooks";
+import LeftMenu from "./LeftMenu";
 function MainHeader() {
   const [openAccount, setOpenAccount] = useState(false);
+  const [openLeftMenu, setOpenLeftMenu] = useState(false);
+
   const profile = useAppSelector((state) => state.auth.user.profile);
 
   const navigate = useNavigate();
@@ -65,7 +68,12 @@ function MainHeader() {
         ></div>
       )}
       {/* Logo */}
-      <div className="flex gap-3 items-center">
+      <div
+        className="flex gap-3 items-center cursor-pointer"
+        onClick={() => {
+          navigate("/");
+        }}
+      >
         <img src="/images/logo-icon.png" className="w-[28px] h-auto" />
         <span className="text-white font-bold text-xl">Memap</span>
       </div>
@@ -76,24 +84,35 @@ function MainHeader() {
       </div>
 
       {/* Bell + Avatar trên lg */}
-      <div className="relative hidden lg:flex gap-2 items-center">
-        <FaBell className="cursor-pointer h-[18px] w-[18px] text-white" />
-        <img
-          className="cursor-pointer rounded-full w-[38px] h-[38px]"
-          src={profile?.avatar ?? "/images/avatar.jpg"}
-          alt="avatar"
-          onClick={() => setOpenAccount(!openAccount)}
-        />
-        {/* Dropdown */}
-        {openAccount && (
-          <ActionDropdown isOpen={openAccount} items={actionAccountItems} />
-        )}
-      </div>
+      {profile ? (
+        <div className="relative hidden lg:flex gap-2 items-center">
+          <FaBell className="cursor-pointer h-[18px] w-[18px] text-white" />
+
+          <img
+            className="cursor-pointer rounded-full w-[38px] h-[38px]"
+            src={profile?.avatar ?? "/images/avatar.jpg"}
+            alt="avatar"
+            onClick={() => setOpenAccount(!openAccount)}
+          />
+          {/* Dropdown */}
+          {openAccount && (
+            <ActionDropdown isOpen={openAccount} items={actionAccountItems} />
+          )}
+        </div>
+      ) : (
+        <div className="relative hidden lg:flex gap-2 items-center"></div>
+      )}
 
       {/* Hamburger menu - chỉ hiện trên md và sm */}
       <div className="lg:hidden flex items-center gap-4">
-        <FaBell className="cursor-pointer h-[18px] w-[18px] text-white" />
-        <FaBars className="cursor-pointer h-[18px] w-[18px] text-white" />
+        {!openLeftMenu ? (
+          <FaBars
+            className="cursor-pointer h-[18px] w-[18px] text-white"
+            onClick={() => setOpenLeftMenu(!openLeftMenu)}
+          />
+        ) : (
+          <LeftMenu onOpen={setOpenLeftMenu} />
+        )}
       </div>
     </div>
   );
