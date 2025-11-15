@@ -30,6 +30,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
   const [createFeedOpen, setCreateFeedOpen] = useState(false)
 
   const [detailOpen, setDetailOpen] = useState(false)
+  const [isFollowButtonDisabled, setIsFollowButtonDisabled] = useState(false)
 
   const current = useApi();
   const userInfo = current?.userInfo;
@@ -83,12 +84,13 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
   }
 
   const followUser = async (userId: string | undefined) => {
+    setIsFollowButtonDisabled(isFollowButtonDisabled => !isFollowButtonDisabled)
 
-    try {
-      await feedService.followUser(userId!, { requestType: "FOLLOW" });
-    } catch (error) {
-      console.error("Error call API Follow User:", error)
-    }
+    // try {
+    //   await feedService.followUser(userId!, { requestType: "FOLLOW" });
+    // } catch (error) {
+    //   console.error("Error call API Follow User:", error)
+    // }
 
   }
 
@@ -100,6 +102,14 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
       })
     }
   }, [feed]);
+
+  useEffect(() => {
+
+    if(!(userInfo?.uid == feed?.user?.uid) && !feed?.user?.isFollowed){
+      setIsFollowButtonDisabled(false)
+    }
+
+  }, [])
 
   /**Handle popup reaction list */
 
@@ -166,7 +176,10 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
           </div>
         </div>
         <div className="flex items-center gap-3">
-          {(!(userInfo?.uid == feed?.user?.uid) && !feed?.user?.isFollowed) && <button onClick={() => followUser(feed.user?.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition">+ Follow</button>}
+          {/* (!(userInfo?.uid == feed?.user?.uid) && !feed?.user?.isFollowed) &&  */}
+          <button onClick={() => followUser(feed.user?.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed">
+            {isFollowButtonDisabled ? "+ Follow" : "Unfollow"}
+          </button>
           <button className="p-2 hover:bg-slate-800 rounded-full transition cursor-pointer" onClick={(e) => handleMenuOpen(e, feed)}>
             <MoreVertical size={20} className="text-slate-400" />
           </button>

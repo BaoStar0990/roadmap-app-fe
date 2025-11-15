@@ -52,8 +52,8 @@ export const feedService = {
     const url = `/users/current`;
     return axiosInstance.get(url);
   },
-  followUser: (userId: string, body: FollowRequest): void => {
+  followUser: (userId: string, body: FollowRequest): Promise<ApiResponse<UserResponse>> => {
     const url = `/users/${userId}/request`;
-    axiosInstance.post(url, body);
+    return axiosInstance.post(url, body);
   },
 };

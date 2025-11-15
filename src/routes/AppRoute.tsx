@@ -10,6 +10,7 @@ import Layout from "../pages/Layout";
 import ViewRoadmapPage from "../pages/ViewRoadmapPage";
 import ProtectedRoute from "./ProtectedRoute";
 import SocialNetwork from "../pages/SocialNetwork";
+import UserProvider from "../context/providers/UserContextProvider";
 
 function AppRoute() {
   return (
@@ -53,7 +54,9 @@ function AppRoute() {
             <ProtectedRoute
               requiredRoles={[USER_ROLES.STUDENT, USER_ROLES.TEACHER]}
             >
-              <SocialNetwork />
+              <UserProvider>
+                <SocialNetwork />
+              </UserProvider>
             </ProtectedRoute>} />
           <Route path="/forbidden" element={<Forbidden />} />
         </Route>
