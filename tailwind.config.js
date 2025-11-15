@@ -6,12 +6,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        // Custom font family
-        sans: ['Roboto', 'ui-sans-serif', 'system-ui'],
+        sans: ["Inter", "sans-serif"],
       },
     },
   },
-  plugins: [
-    require('tailwind-scrollbar-hide'),
-  ],
+  plugins: [require("tailwind-scrollbar-hide")],
 };

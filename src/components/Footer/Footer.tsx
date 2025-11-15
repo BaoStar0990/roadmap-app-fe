@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   FaFacebook,
   FaInstagram,
@@ -7,6 +7,8 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 function Footer() {
+  const navigate = useNavigate();
+
   return (
     <div className="text-white pl-10 pr-10 pt-5">
       <div
@@ -16,7 +18,12 @@ function Footer() {
         bg-[#212A2B] lg:px-[40px] lg:py-[80px] md:px-[20px] lg:py-[40px] 
         sm:px-[10px] sm:py-[20px] px-[10px] py-[20px]"
       >
-        <div>
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            navigate("/");
+          }}
+        >
           <img
             src="/images/logo-icon.png"
             alt="logo-icon"
