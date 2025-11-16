@@ -4,7 +4,6 @@ import { Provider } from "react-redux";
 import App from "./App.tsx";
 import "./index.css";
 import { rootStore } from "./store/store.ts";
-import UserProvider from "./context/providers/UserContextProvider.tsx";
 import { BrowserRouter as Router } from "react-router-dom";
 
 createRoot(document.getElementById("root")!).render(

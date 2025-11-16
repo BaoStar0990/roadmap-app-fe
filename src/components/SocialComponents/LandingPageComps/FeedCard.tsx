@@ -15,6 +15,7 @@ import RoadmapLinkImage from "../ReuseComps/RoadmapLinkImage"
 import MoreVertIcon from "@mui/icons-material/MoreVert"
 import { reactions, type Reaction } from "../../../const/ReactionTypes"
 import { useApi } from "../../../context/providers/useApi"
+import type { CommentResponse } from "../../../types/dto/comment.dto"
 
 
 
@@ -26,11 +27,12 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
   const [selectedReaction, setSelectedReaction] = useState<Reaction | null>()
   const [commentOpen, setCommentOpen] = useState(false)
   const [commentText, setCommentText] = useState("")
-  const [commentList, setCommentList] = useState<string[]>([])
+  const [commentList, setCommentList] = useState<CommentResponse[]>([])
   const [createFeedOpen, setCreateFeedOpen] = useState(false)
 
   const [detailOpen, setDetailOpen] = useState(false)
-  const [isFollowButtonDisabled, setIsFollowButtonDisabled] = useState(false)
+  const [isFollowButtonActive, setIsFollowButtonActive] = useState(false)
+  const [isFeedNotification, setIsFeedNotification] = useState(false)
 
   const current = useApi();
   const userInfo = current?.userInfo;
@@ -59,6 +61,13 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
         // Refresh feed list
         if (getFeeds) getFeeds()
         break;
+      case "Notifications":
+        if(selectedFeed?.id)
+        {
+          await feedService.toggleNotification(selectedFeed?.id)
+          setIsFeedNotification(!isFeedNotification)
+        }
+        break;
     }
 
     handleMenuClose()
@@ -71,26 +80,31 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
   const handleSubmitComment = async (id: string) => {
     if (commentText.trim()) {
       try {
-        await feedService.createComment(id.toString(), { content: commentText.trim() })
+        const res = await feedService.createComment(id.toString(), { content: commentText.trim() })
+        if(res.data)
+          setCommentList([...commentList, res.data])
       } catch (error) {
         console.error("Error submitting comment:", error)
       }
 
       console.log("Comment submitted:", commentText)
       setCommentText("")
-      setCommentList([...commentList, commentText.trim()])
       setCommentOpen(false)
+
+      if(getFeeds) getFeeds()
     }
   }
 
   const followUser = async (userId: string | undefined) => {
-    setIsFollowButtonDisabled(isFollowButtonDisabled => !isFollowButtonDisabled)
+    setIsFollowButtonActive(isFollowButtonActive => !isFollowButtonActive)
 
-    // try {
-    //   await feedService.followUser(userId!, { requestType: "FOLLOW" });
-    // } catch (error) {
-    //   console.error("Error call API Follow User:", error)
-    // }
+    try {
+      const res = !isFollowButtonActive ? await feedService.unfollowUser(userId!, { requestType: "FOLLOW" }) : await feedService.followUser(userId!, { requestType: "FOLLOW" });
+      console.log("Response Follow User:", res)
+
+    } catch (error) {
+      console.error("Error call API Follow User:", error)
+    }
 
   }
 
@@ -105,9 +119,11 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
 
   useEffect(() => {
 
-    if(!(userInfo?.uid == feed?.user?.uid) && !feed?.user?.isFollowed){
-      setIsFollowButtonDisabled(false)
+    if(userInfo?.uid != feed?.creator?.uid && !feed?.creator?.isFollowed){
+      setIsFollowButtonActive(true)
     }
+
+    setIsFeedNotification(feed.isNotification ?? false)
 
   }, [])
 
@@ -159,12 +175,12 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
       <div className="px-6 py-4 flex items-center justify-between border-b border-slate-700">
         <div className="flex items-center gap-3">
           {/* Avatar */}
-          <Link to="/profile/johndoe">
-            <img src={feed.user?.avatar || chibi} alt="Lionel Messi" className="w-12 h-12 rounded-full object-cover" />
+          <Link to="/account/profile">
+            <img src={feed.creator?.avatar || chibi} alt="Lionel Messi" className="w-12 h-12 rounded-full object-cover" />
           </Link>
           <div>
-            <Link to="/profile/johndoe">
-              <h3 className="font-semibold text-white">{`${feed.user?.firstName} ${feed.user?.lastName}`}</h3>
+            <Link to="/account/profile">
+              <h3 className="font-semibold text-white">{`${feed.creator?.firstName} ${feed.creator?.lastName}`}</h3>
             </Link>
 
             <button
@@ -176,10 +192,11 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
           </div>
         </div>
         <div className="flex items-center gap-3">
-          {/* (!(userInfo?.uid == feed?.user?.uid) && !feed?.user?.isFollowed) &&  */}
-          <button onClick={() => followUser(feed.user?.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed">
-            {isFollowButtonDisabled ? "+ Follow" : "Unfollow"}
+          {userInfo?.uid != feed?.creator?.uid &&
+            <button onClick={() => followUser(feed.creator?.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed">
+            {isFollowButtonActive ? "+ Follow" : "Unfollow"}
           </button>
+          }
           <button className="p-2 hover:bg-slate-800 rounded-full transition cursor-pointer" onClick={(e) => handleMenuOpen(e, feed)}>
             <MoreVertical size={20} className="text-slate-400" />
           </button>
@@ -209,9 +226,9 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
             "&:hover": { backgroundColor: "#334155" },
           }}
         >
-          Turn off notifications
+          Turn {isFeedNotification ? 'off' : 'on'} notifications
         </MenuItem>
-        {userInfo?.uid == feed?.user?.uid && <MenuItem
+        {userInfo?.uid == feed?.creator?.uid && <MenuItem
           onClick={() => handleMenuAction("Edit")}
           sx={{
             color: "#e2e8f0",
@@ -220,7 +237,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
         >
           Edit
         </MenuItem>}
-        {userInfo?.uid == feed?.user?.uid && <MenuItem
+        {userInfo?.uid == feed?.creator?.uid && <MenuItem
           onClick={() => handleMenuAction("Delete")}
           sx={{
             color: "#e2e8f0",
@@ -229,7 +246,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
         >
           Delete
         </MenuItem>}
-        {(!(userInfo?.uid == feed?.user?.uid) && feed?.user?.isFollowed) && <MenuItem
+        {(!(userInfo?.uid == feed?.creator?.uid) && feed?.creator?.isFollowed) && <MenuItem
           onClick={() => handleMenuAction("Unfollow")}
           sx={{
             color: "#ef4444",
@@ -238,7 +255,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
         >
           Unfollow
         </MenuItem>}
-        {userInfo?.uid != feed?.user?.uid && <MenuItem
+        {userInfo?.uid != feed?.creator?.uid && <MenuItem
           onClick={() => handleMenuAction("Report")}
           sx={{
             color: "#ef4444",
@@ -258,7 +275,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
         </div>
 
         {/* Image Section */}
-        <RoadmapLinkImage url={`https://memapp.vercel.app/roadmap/691007dbe69e0712fb6c5b39`} />
+        <RoadmapLinkImage url={`https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
 
         {/* CTA Button */}
         <Link to={`/roadmap/${feed.roadmapId}`}>
@@ -371,7 +388,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
 
       {commentList.length > 0 &&
         commentList.map((comment) => (
-          <div className="border-t border-slate-700 px-6 py-4" key={comment}>
+          <div className="border-t border-slate-700 px-6 py-4" key={comment.id}>
             <div className="space-y-4">
               <div className="flex gap-3">
                 <div className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" />
@@ -379,7 +396,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
                   <div className="flex items-center gap-2 justify-between">
                     <div className="flex items-center gap-2">
                       <p className="text-white font-medium text-sm">{`${userInfo?.firstName} ${userInfo?.lastName}`}</p>
-                      <p className="text-slate-500 text-xs">{'99h'}</p>
+                      <p className="text-slate-500 text-xs">{timeDistance(comment.createdDate)}</p>
                     </div>
                     <div>
                       <IconButton
@@ -392,7 +409,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
                       </IconButton>
                     </div>
                   </div>
-                  <p className="text-slate-300 text-sm mt-1 break-words">{comment}</p>
+                  <p className="text-slate-300 text-sm mt-1 break-words">{comment.content}</p>
                 </div>
               </div>
             </div>
