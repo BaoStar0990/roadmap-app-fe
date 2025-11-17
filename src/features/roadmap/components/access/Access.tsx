@@ -8,10 +8,14 @@ import { useState } from "react";
 import PrivateContent from "./PrivateContent";
 import PublicContent from "./PublicContent";
 
-function Access({ setOpen }: { setOpen: (open: boolean) => void }) {
-  const [accessScope, setAccessScope] = useState<
-    "PUBLIC" | "PRIVATE" | "GROUP"
-  >();
+function Access({
+  setOpen,
+  scope,
+}: {
+  setOpen: (open: boolean) => void;
+  scope: string;
+}) {
+  const [accessScope, setAccessScope] = useState<string>(scope);
   return (
     <div className="bg-white rounded-lg p-5 flex flex-col justify-between w-[552px] h-[470px] gap-3 shrink ">
       <div className="flex flex-row justify-between items-center">
