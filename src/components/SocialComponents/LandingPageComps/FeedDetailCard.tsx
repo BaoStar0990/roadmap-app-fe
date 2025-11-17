@@ -72,7 +72,7 @@ const FeedDetailCard = ({ feed, onClose }: { feed?: FeedResponse; onClose: () =>
                 <Box className="px-1 py-4 flex items-center justify-between">
                     <Box className="flex items-center gap-3">
                     </Box>
-                    <h1 className="text-white font-bold text-xl absolute left-1/2 transform -translate-x-1/2">Feed of {feed?.user!.firstName}</h1>
+                    <h1 className="text-white font-bold text-xl absolute left-1/2 transform -translate-x-1/2">Feed of {feed?.creator!.firstName}</h1>
                     <IconButton onClick={onClose} size="small" className="text-slate-400 hover:text-white">
                         <CloseRoundedIcon sx={{ color: "var(--text-primary)" }} />
                     </IconButton>

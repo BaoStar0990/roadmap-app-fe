@@ -40,9 +40,9 @@ export const feedService = {
     const url = `/feeds/${feedId}`;
     return axiosInstance.put(url, body);
   },
-  deleteFeed: (feedId: string): void => {
+  deleteFeed: (feedId: string): Promise<ApiResponse<string>> => {
     const url = `/feeds/${feedId}`;
-    axiosInstance.delete(url);
+    return axiosInstance.delete(url);
   },
   createComment: (feedId: string, body: CommentRequest): Promise<ApiResponse<CommentResponse>> => {
     const url = `/feeds/${feedId}/comments`;
@@ -52,8 +52,16 @@ export const feedService = {
     const url = `/users/current`;
     return axiosInstance.get(url);
   },
-  followUser: (userId: string, body: FollowRequest): void => {
+  followUser: (userId: string, body: FollowRequest): Promise<ApiResponse<UserResponse>> => {
     const url = `/users/${userId}/request`;
-    axiosInstance.post(url, body);
+    return axiosInstance.post(url, body);
+  },
+  unfollowUser: (userId: string, body: FollowRequest): Promise<ApiResponse<UserResponse>> => {
+    const url = `/users/${userId}/unfollow`;
+    return axiosInstance.post(url, body);
+  },
+  toggleNotification: (feedId: string): Promise<ApiResponse<string>> => {
+    const url = `/feeds/${feedId}/notification/toggle`;
+    return axiosInstance.post(url, {});
   },
 };

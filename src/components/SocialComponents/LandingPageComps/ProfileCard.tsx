@@ -25,7 +25,7 @@ export default function ProfileCard() {
       }}
     >
       {/* Profile Image with Blue Glow Border */}
-      <Link to="/">
+      <Link to="/account/profile">
         <Box
           className="relative w-32 h-32 rounded-full"
           sx={{
@@ -46,7 +46,7 @@ export default function ProfileCard() {
       </Link>
 
       {/* Name */}
-      <Link to="/">
+      <Link to="/account/profile">
         <Typography
           variant="h3"
           className="text-center font-bold text-white"

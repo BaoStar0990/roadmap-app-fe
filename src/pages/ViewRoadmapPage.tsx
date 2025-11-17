@@ -23,12 +23,17 @@ import {
   type RoadmapResponse,
 } from "../types/dto/roadmap.dto";
 
+type StateQuiz = {
+  roadmapId: string;
+  title: string;
+};
 function ViewRoadmapPage() {
   const [openAction, setOpenAction] = useState(false);
   const [roadmap, setRoadmap] = useState<RoadmapResponse>();
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [nodeTracking, setNodeTracking] = useState<NodeTrackingResponse[]>();
+  const [stateQuiz, setStateQuiz] = useState<StateQuiz>();
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -52,7 +57,11 @@ function ViewRoadmapPage() {
     {
       icon: <FaListCheck className="w-[14px] h-[14px]" />,
       label: "Quiz choice",
-      onClick: () => navigate("quiz"),
+      onClick: () => {
+        navigate("quiz", {
+          state: stateQuiz,
+        });
+      },
     },
     {
       icon: <RiDeleteBin6Line className="w-[14px] h-[14px]" />,
@@ -69,6 +78,10 @@ function ViewRoadmapPage() {
         setNodes(convertToTopics(res?.result?.nodes || []));
         setEdges(convertToEdges(res?.result?.edges || []));
         dispatch(setRoadmapId(id));
+        setStateQuiz({
+          roadmapId: res.result?.id || "",
+          title: res.result?.name || "",
+        });
       })
       .catch((err) => console.log(err));
     // get node trackings
