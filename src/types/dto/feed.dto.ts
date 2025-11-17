@@ -8,12 +8,13 @@ export type FeedResponse = {
     locationIP?: string;
     title: string;
     content: string;
+    isNotification: boolean;
     roadmapId: string;
     totalReactions: number;
     totalComments: number;
     reactType: string | null;
     createdDate: number;
-    user?: UserResponse | undefined | null;
+    creator?: UserResponse | undefined | null;
     feeds?: FeedResponse[];
     comments?: CommentResponse[];
     
