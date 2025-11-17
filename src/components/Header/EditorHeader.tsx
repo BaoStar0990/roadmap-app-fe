@@ -3,8 +3,8 @@ import { IoCloseSharp, IoEarthOutline, IoEyeOutline } from "react-icons/io5";
 import { PiDotsThreeBold } from "react-icons/pi";
 import Button from "../Button/Button";
 import { IoMdArrowDropdown } from "react-icons/io";
-import { useEffect, useState } from "react";
-import Acess from "../../features/roadmap/components/access/Access";
+import { useEffect, useState, type ReactElement } from "react";
+import Access from "../../features/roadmap/components/access/Access";
 import type {
   CreateRoadmapRequest,
   RoadmapCategory,
@@ -18,6 +18,21 @@ import * as yup from "yup";
 import { RoadmapService } from "../../features/roadmap/services/roadmap.service";
 import socket from "../../socket/socket";
 import { useNavigate } from "react-router-dom";
+import { CiLock } from "react-icons/ci";
+import { HiOutlineUserGroup } from "react-icons/hi2";
+
+type Scope = {
+  label: string;
+  icon: ReactElement;
+};
+const scopes: Scope[] = [
+  { label: "Public", icon: <IoEarthOutline className="w-[24px] h-[24px]" /> },
+  { label: "Private", icon: <CiLock className="w-[24px] h-[24px]" /> },
+  {
+    label: "Group",
+    icon: <HiOutlineUserGroup className="w-[24px] h-[24px]" />,
+  },
+];
 
 function EditorHeader({
   roadmap,
@@ -28,7 +43,18 @@ function EditorHeader({
 }) {
   const [openAcess, setOpenAcess] = useState(false);
   const [openEditorInfor, setOpenEditorInfor] = useState(false);
+  const [scope, setScope] = useState<Scope>();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (roadmap.scope === "PUBLIC") {
+      setScope(scopes.at(0));
+    } else if (roadmap.scope === "PRIVATE") {
+      setScope(scopes.at(1));
+    } else if (roadmap.scope === "GROUP") {
+      setScope(scopes.at(1));
+    }
+  }, [scope, setScope, roadmap]);
 
   return (
     <div className="pt-2 pb-2 pl-3 pr-3  border-b-1 border-[#676767] flex flex-row justify-between flex-wrap">
@@ -40,7 +66,7 @@ function EditorHeader({
       )}
       {openAcess && (
         <div className="fixed z-200 inset-0 flex items-center justify-center  ">
-          <Acess setOpen={setOpenAcess} />
+          <Access setOpen={setOpenAcess} scope={roadmap.scope} />
         </div>
       )}
       <div className="">
@@ -64,8 +90,8 @@ function EditorHeader({
           className="flex flex-row items-center justify-start gap-2 
                        text-[#979797] p-2  cursor-pointer hover:bg-[#f2f2f2]"
         >
-          <IoEarthOutline className="w-[24px] h-[24px]" />
-          Public
+          {scope?.icon}
+          {scope?.label}
           <IoMdArrowDropdown className="w-[14px] h-[14px]" />
         </div>
         <Button

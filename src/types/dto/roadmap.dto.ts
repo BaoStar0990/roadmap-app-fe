@@ -11,6 +11,7 @@ export type RoadmapResponse = {
   privileges: {
     [key: string]: boolean;
   };
+  scope: string;
   category: RoadmapCategory;
 };
 

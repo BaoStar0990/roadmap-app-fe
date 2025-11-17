@@ -23,3 +23,10 @@ export type RegisterRequest = {
   username: string;
   password: string;
 };
+
+export type UserEmailResponse = {
+  userId: string;
+  email: string;
+  // name?: string;
+  // avatarUrl?: string;
+};

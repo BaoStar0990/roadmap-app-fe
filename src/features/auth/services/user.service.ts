@@ -1,6 +1,10 @@
-import type { ApiResponse } from "../../../types/dto/api-response.dto";
+import type {
+  ApiResponse,
+  PageResponse,
+} from "../../../types/dto/api-response.dto";
 import type {
   RegisterRequest,
+  UserEmailResponse,
   UserResponse,
 } from "../../../types/dto/user.dto";
 import axiosInstance from "./axios-instance";
@@ -44,5 +48,18 @@ export const userService = {
   forgotPassword: (email: string): Promise<ApiResponse<void>> => {
     const url = "/users/forgot-password";
     return axiosInstance.post(url, { email });
+  },
+  getEmailsOfUser: (
+    email: string,
+    page: number = 0,
+    size: number = 10
+  ): Promise<ApiResponse<PageResponse<UserEmailResponse[]>>> => {
+    return axiosInstance.get("/users", {
+      params: {
+        page,
+        size,
+        email,
+      },
+    });
   },
 };

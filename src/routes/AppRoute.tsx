@@ -11,6 +11,7 @@ import MultiChoiceQuizPage from "../pages/MultiChoiceQuizPage";
 import SocialNetwork from "../pages/SocialNetwork";
 import ViewRoadmapPage from "../pages/ViewRoadmapPage";
 import ProtectedRoute from "./ProtectedRoute";
+import UserProvider from "../context/providers/UserContextProvider";
 
 function AppRoute() {
   return (
@@ -57,8 +58,10 @@ function AppRoute() {
               <ProtectedRoute
                 requiredRoles={[USER_ROLES.STUDENT, USER_ROLES.TEACHER]}
               >
+                <UserProvider>
                 <SocialNetwork />
-              </ProtectedRoute>
+                </UserProvider>
+            </ProtectedRoute>
             }
           />
           <Route path="/forbidden" element={<Forbidden />} />
