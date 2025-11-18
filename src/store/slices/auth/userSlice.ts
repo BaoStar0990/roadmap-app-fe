@@ -80,7 +80,22 @@ export const getprofile = createAsyncThunk(
     }
   }
 );
-
+export const logout = createAsyncThunk(
+  "user/logout",
+  async (_, { rejectWithValue }) => {
+    try {
+      await authenticateService.logout(); // gọi API logout
+      return true;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      console.log("Logout failed:", error);
+      return rejectWithValue({
+        code: error?.response?.data?.code,
+        message: error?.response?.data?.message,
+      });
+    }
+  }
+);
 const userSlice = createSlice({
   name: "user",
   initialState,
@@ -150,6 +165,16 @@ const userSlice = createSlice({
           | { code?: string; message?: string }
           | undefined;
         toast.error(errorPayload?.message || "Có lỗi xảy ra khi lấy thông tin");
+      })
+      .addCase(logout.fulfilled, (state) => {
+        state.profile = null;
+        localStorage.removeItem(StorageKeys.PROFILE);
+      })
+      .addCase(logout.rejected, (_, action) => {
+        const errorPayload = action.payload as
+          | { code?: string; message?: string }
+          | undefined;
+        toast.error(errorPayload?.message || "Có lỗi xảy ra khi đăng xuất");
       });
   },
 });

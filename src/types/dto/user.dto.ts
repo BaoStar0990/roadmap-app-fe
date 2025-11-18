@@ -27,6 +27,6 @@ export type RegisterRequest = {
 export type UserEmailResponse = {
   userId: string;
   email: string;
-  // name?: string;
-  // avatarUrl?: string;
+  name: string;
+  avatar?: string;
 };
