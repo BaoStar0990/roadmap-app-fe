@@ -4,12 +4,12 @@ import { GiNetworkBars } from "react-icons/gi";
 import { IoMdExit } from "react-icons/io";
 import { MdOutlineMap } from "react-icons/md";
 import { useNavigate, useParams } from "react-router-dom";
-import { authenticateService } from "../services/authenticate.service";
-import { StorageKeys } from "../../../constants/storage-key";
+import Activity from "./Activity";
 import MenuItem from "./components/MenuItem";
 import Profile from "./Profile";
 import Roadmaps from "./Roadmaps";
-import Activity from "./Activity";
+import { useAppDispatch } from "../../../store/hooks";
+import { logout } from "../../../store/slices/auth/userSlice";
 
 const AccountSections = {
   PROFILE: "profile",
@@ -46,6 +46,8 @@ const menuItems = [
 
 function Account() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+
   const { session } = useParams<{ session: AccountSections }>();
 
   // State quản lý content đang active
@@ -54,17 +56,8 @@ function Account() {
   );
 
   const handleLogout = async () => {
-    try {
-      console.log("Logging out...");
-      // Gọi API logout
-      await authenticateService.logout();
-      // Xoá token khỏi localStorage
-      localStorage.removeItem(StorageKeys.PROFILE);
-      // Chuyển hướng về trang login
-      navigate("/auth");
-    } catch (error) {
-      console.log("Logout error: ", error);
-    }
+    await dispatch(logout());
+    navigate("/auth");
   };
 
   // Xử lý khi click vào menu

@@ -51,11 +51,11 @@ function GroupContent() {
               >
                 <img
                   className="rounded-full w-8 h-8"
-                  src="/images/avatar.jpg"
+                  src={user?.avatar ?? "/images/avatar.jpg"}
                   alt=""
                 />
                 <div>
-                  <p className="font-semibold text-sm">Cao Thị Xuân Hương</p>
+                  <p className="font-semibold text-sm">{user.name}</p>
                   <p className="text-xs">{user.email}</p>
                 </div>
               </div>
@@ -75,9 +75,12 @@ function GroupContent() {
             key={u.email}
             className="flex flex-row items-center p-2 gap-2 border-b last:border-none"
           >
-            <img className="rounded-full w-8 h-8" src="/images/avatar.jpg" />
+            <img
+              className="rounded-full w-8 h-8"
+              src={u?.avatar ?? "/images/avatar.jpg"}
+            />
             <div className="flex flex-col">
-              <p className="text-sm font-bold">Cao Thị Xuân Hương</p>
+              <p className="text-sm font-bold">{u.name}</p>
               <p className="text-xs">{u.email}</p>
             </div>
           </div>

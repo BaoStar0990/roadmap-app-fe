@@ -1,21 +1,21 @@
 import { useState } from "react";
-import Navbar from "./Navbar";
-import { FaBars, FaBell } from "react-icons/fa";
-import ActionDropdown from "../ActionDropdown/ActionDropdown";
 import { BsPerson } from "react-icons/bs";
+import { FaBars, FaBell } from "react-icons/fa";
 import { GiNetworkBars } from "react-icons/gi";
-import { MdOutlineMap } from "react-icons/md";
 import { IoMdExit } from "react-icons/io";
+import { MdOutlineMap } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
-import { authenticateService } from "../../features/auth/services/authenticate.service";
-import { StorageKeys } from "../../constants/storage-key";
-import { useAppSelector } from "../../store/hooks";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import ActionDropdown from "../ActionDropdown/ActionDropdown";
 import LeftMenu from "./LeftMenu";
+import Navbar from "./Navbar";
+import { logout } from "../../store/slices/auth/userSlice";
 function MainHeader() {
   const [openAccount, setOpenAccount] = useState(false);
   const [openLeftMenu, setOpenLeftMenu] = useState(false);
 
   const profile = useAppSelector((state) => state.auth.user.profile);
+  const dispatch = useAppDispatch();
 
   const navigate = useNavigate();
   // ds các action trong dropdown
@@ -45,17 +45,8 @@ function MainHeader() {
       icon: <IoMdExit className="w-[14px] h-[14px]" />,
       label: "Log out",
       onClick: async () => {
-        try {
-          console.log("Logging out...");
-          // Gọi API logout
-          await authenticateService.logout();
-          // Xoá token khỏi localStorage
-          localStorage.removeItem(StorageKeys.PROFILE);
-          // Chuyển hướng về trang login
-          navigate("/auth");
-        } catch (error) {
-          console.log("Logout error: ", error);
-        }
+        await dispatch(logout());
+        navigate("/auth");
       },
     },
   ];
