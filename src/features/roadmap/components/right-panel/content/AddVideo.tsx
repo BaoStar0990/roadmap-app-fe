@@ -37,6 +37,7 @@ function AddVideo({ editor }: { editor: Editor }) {
       />
 
       <button
+        className="cursor-pointer"
         onClick={() => {
           fileInputRef.current?.click(); // Mở File Explorer
         }}
