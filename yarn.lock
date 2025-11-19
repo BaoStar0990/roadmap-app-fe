@@ -1728,6 +1728,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tiptap/extension-youtube@npm:^3.10.8":
+  version: 3.10.8
+  resolution: "@tiptap/extension-youtube@npm:3.10.8"
+  peerDependencies:
+    "@tiptap/core": ^3.10.8
+  checksum: 10c0/2e2ea09948b03779cd1bb71e67a801c98ee97d9374db0d5206099450a4e8fce2aeb9301e92708c6c2528b012ac73c14b9628d3e257ae252a545226edf8b05947
+  languageName: node
+  linkType: hard
+
 "@tiptap/extensions@npm:^3.10.1":
   version: 3.10.1
   resolution: "@tiptap/extensions@npm:3.10.1"
@@ -5262,6 +5271,7 @@ __metadata:
     "@tiptap/extension-text-align": "npm:^3.10.1"
     "@tiptap/extension-text-style": "npm:^3.0.9"
     "@tiptap/extension-underline": "npm:^3.10.1"
+    "@tiptap/extension-youtube": "npm:^3.10.8"
     "@tiptap/pm": "npm:^3.10.1"
     "@tiptap/react": "npm:^3.10.1"
     "@tiptap/starter-kit": "npm:^3.10.1"

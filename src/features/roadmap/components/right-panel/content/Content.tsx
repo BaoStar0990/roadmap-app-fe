@@ -1,5 +1,6 @@
 import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import Highlight from "@tiptap/extension-highlight";
+import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import {
   BulletList,
@@ -13,23 +14,23 @@ import Superscript from "@tiptap/extension-superscript";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import Underline from "@tiptap/extension-underline";
+import Youtube from "@tiptap/extension-youtube";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { all, createLowlight } from "lowlight";
 import { useEffect, useState } from "react";
 import { IoCloseSharp } from "react-icons/io5";
+import { useAppSelector } from "../../../../../store/hooks";
+import type { NodeTracking } from "../../../../../types/dto/roadmap.dto";
 import { useUpdateNode } from "../../../hooks/useUpdateNode";
-import { Video, type VideoAttrs } from "../../../utils/tiptap-extensions/Video";
-import MenuBar from "../content/MenuBar";
-import Image from "@tiptap/extension-image";
+import { RoadmapService } from "../../../services/roadmap.service";
 import {
   ResizableImage,
   type ImageAttrs,
 } from "../../../utils/tiptap-extensions/ResizableImage";
-import { RoadmapService } from "../../../services/roadmap.service";
-import { useAppSelector } from "../../../../../store/hooks";
+import { Video, type VideoAttrs } from "../../../utils/tiptap-extensions/Video";
+import MenuBar from "../content/MenuBar";
 import StatusDropdown from "./StatusDropdown";
-import type { NodeTracking } from "../../../../../types/dto/roadmap.dto";
 
 const lowlight = createLowlight(all);
 
@@ -40,6 +41,14 @@ declare module "@tiptap/core" {
     };
     imageExtension: {
       setResizableImage: (attrs: ImageAttrs) => ReturnType;
+    };
+    setYoutubeVideo: {
+      (options: {
+        src: string;
+        width?: number;
+        height?: number;
+        align?: "left" | "center" | "right";
+      }): ReturnType;
     };
   }
 }
@@ -76,6 +85,7 @@ const extensions = [
   Image.configure({}),
   ResizableImage,
   Video,
+  Youtube,
 ];
 
 function Content({

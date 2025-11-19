@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { Icons } from "../../../../../assets/icons";
 import AddImage from "../content/AddImage";
 import AddVideo from "./AddVideo";
+import { PiYoutubeLogo } from "react-icons/pi";
 
 const highlightColors = [
   {
@@ -465,13 +466,29 @@ function Menubar({ editor }: { editor: Editor }) {
       </button>
       <div className="tiptap-separator"></div>
 
+      {/* Youtube */}
+      <PiYoutubeLogo
+        className="w-[34px] h-[34px] tiptap-button"
+        onClick={() => {
+          const url = prompt("Enter YouTube URL");
+
+          if (url) {
+            editor.commands.setYoutubeVideo({
+              src: url,
+              width: 540,
+              height: 260,
+            });
+          }
+        }}
+      />
+
       {/* Add Image */}
       <div
-        className="tiptap-button flex items-center justify-between"
+        className="tiptap-button w-[34px] h-[34px] flex items-center justify-between "
         onClick={() => setAddImage(!addImage)}
       >
         <div>{Icons.Editor.AddImage}</div>
-        <span className="pr-2">Add</span>
+        <span className="pr-2"></span>
       </div>
       {addImage && <AddImage editor={editor} onClose={setAddImage} />}
 
