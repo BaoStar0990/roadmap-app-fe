@@ -7,7 +7,6 @@ import { Link } from "react-router-dom"
 import { useState, useRef, useEffect } from "react"
 import type { FeedResponse } from "../../../types/dto/feed.dto"
 import { feedService } from "../../../features/social-network/apis/feed.service"
-import FeedDetailCard from "./FeedDetailCard"
 import { IconButton, Menu, MenuItem } from "@mui/material"
 import CreateFeedModal from "../CreateFeedComps/CreateFeedModal"
 import { timeDistance } from "../../../utils/TimeUtils"
@@ -16,21 +15,33 @@ import MoreVertIcon from "@mui/icons-material/MoreVert"
 import { reactions, type Reaction } from "../../../const/ReactionTypes"
 import { useApi } from "../../../context/providers/useApi"
 import type { CommentResponse } from "../../../types/dto/comment.dto"
+import { UserProfileHoverCard } from "../ReuseComps/UserProfileHoverCard"
+import FeedReportDialog from "../ReuseComps/ReportFeedDialog"
+// import { useDispatch, useSelector } from "react-redux"
+// import type { AppDispatch, RootState } from "../../../store/store"
+// import { setOpen } from "../../../store/slices/social/feedDetail.slice"
 
 
 
-export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedResponse; handleLike: (reaction: Reaction) => void; getFeeds?: () => void }) {
+export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenDetail, openDetail, setDetailOpen, selectedFeed }: { feed: FeedResponse; comments?: CommentResponse[]; handleLike: (reaction: Reaction) => void; getFeeds?: () => void; onOpenDetail: (feed: FeedResponse) => void, openDetail: boolean, setDetailOpen: (isOpen: boolean) => void, selectedFeed: FeedResponse }) {
   const commentRef = useRef(null)
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
-  const [selectedFeed, setSelectedFeed] = useState<FeedResponse | null>(null)
   const [selectedReaction, setSelectedReaction] = useState<Reaction | null>()
   const [commentOpen, setCommentOpen] = useState(false)
   const [commentText, setCommentText] = useState("")
   const [commentList, setCommentList] = useState<CommentResponse[]>([])
   const [createFeedOpen, setCreateFeedOpen] = useState(false)
+  // Open feed report dialog
+  const [isReportDialogOpen, setReportDialogOpen] = useState(false)
 
-  const [detailOpen, setDetailOpen] = useState(false)
+  // const detailOpen = useSelector((state: RootState) => state.social.isOpen)
+  // const dispatch = useDispatch<AppDispatch>()
+
+  //Comment state
+  // const [commentAnchorEl, setCommentAnchorEl] = useState<null | HTMLElement>(null)
+  // const [selectedCommentId, setSelectedCommentId] = useState<string | null>(null)
+
   const [isFollowButtonActive, setIsFollowButtonActive] = useState(false)
   const [isFeedNotification, setIsFeedNotification] = useState(false)
 
@@ -38,8 +49,9 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
   const userInfo = current?.userInfo;
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, feed: FeedResponse) => {
+    console.log(feed)
     setAnchorEl(event.currentTarget)
-    setSelectedFeed(feed)
+    onOpenDetail(feed)
   }
 
   const handleMenuClose = () => {
@@ -56,23 +68,32 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
         break;
       case "Delete":
         // Call API to delete feed\
-        if(selectedFeed?.id)
+        if (selectedFeed?.id)
           await feedService.deleteFeed(selectedFeed?.id)
         // Refresh feed list
         if (getFeeds) getFeeds()
         break;
       case "Notifications":
-        if(selectedFeed?.id)
-        {
-          await feedService.toggleNotification(selectedFeed?.id)
+        if (selectedFeed?.id) {
+          if (isFeedNotification) {
+            await feedService.turnOffNotification(selectedFeed?.id)
+          }
+          else {
+            await feedService.turnOnNotification(selectedFeed?.id)
+          }
           setIsFeedNotification(!isFeedNotification)
         }
+        break;
+      case "Report":
+        setReportDialogOpen(true)
         break;
     }
 
     handleMenuClose()
   }
 
+
+  /**Actions for comments */
   const handleCommentClick = () => {
     setCommentOpen(!commentOpen)
   }
@@ -81,7 +102,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
     if (commentText.trim()) {
       try {
         const res = await feedService.createComment(id.toString(), { content: commentText.trim() })
-        if(res.data)
+        if (res.data)
           setCommentList([...commentList, res.data])
       } catch (error) {
         console.error("Error submitting comment:", error)
@@ -91,9 +112,25 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
       setCommentText("")
       setCommentOpen(false)
 
-      if(getFeeds) getFeeds()
+      if (getFeeds) getFeeds()
     }
   }
+
+  // const handleCommentMenuOpen = (event: React.MouseEvent<HTMLElement>, commentId: string) => {
+  //   setAnchorEl(event.currentTarget)
+  //   setSelectedCommentId(commentId)
+  // }
+
+  // const handleCommentMenuClose = () => {
+  //   setAnchorEl(null)
+  //   setSelectedCommentId(null)
+  // }
+
+  // const handleCommentMenuAction = (action: string) => {
+  //   console.log(`[v0] ${action} comment ${selectedCommentId}`)
+  //   handleMenuClose()
+  // }
+  /** */
 
   const followUser = async (userId: string | undefined) => {
     setIsFollowButtonActive(isFollowButtonActive => !isFollowButtonActive)
@@ -115,17 +152,26 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
         label: feed.reactType
       })
     }
+    if (feed.isNotification) {
+      setIsFeedNotification(feed.isNotification)
+    }
   }, [feed]);
 
   useEffect(() => {
 
-    if(userInfo?.uid != feed?.creator?.uid && !feed?.creator?.isFollowed){
+    if (userInfo?.uid != feed?.creator?.uid && !feed?.creator?.isFollowed) {
       setIsFollowButtonActive(true)
     }
 
     setIsFeedNotification(feed.isNotification ?? false)
 
   }, [])
+
+  useEffect(() => {
+    if (comments && comments.length > 0) {
+      setCommentList([...commentList, ...comments])
+    }
+  }, [comments])
 
   /**Handle popup reaction list */
 
@@ -145,7 +191,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
 
     leaveTimerRef.current = setTimeout(() => {
       setShowPopup(false)
-    }, 1000)
+    }, 800)
   }
 
   const handleReactionClick = (reaction: Reaction) => {
@@ -169,23 +215,74 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
 
   /** */
 
+  /**Handle popup user profile */
+
+  const [isHovered, setIsHovered] = useState(false)
+  const buttonRef = useRef<HTMLAnchorElement | null>(null)
+  const hideTimeoutRef = useRef<number | null>(null)
+
+  const handleUserNameMouseEnter = () => {
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current)
+      hideTimeoutRef.current = null
+    }
+    setIsHovered(true)
+  }
+
+  const handleUserNameMouseLeave = () => {
+    hideTimeoutRef.current = setTimeout(() => {
+      setIsHovered(false)
+    }, 300)
+  }
+
+  const handleCardMouseEnter = () => {
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current)
+      hideTimeoutRef.current = null
+    }
+  }
+
+  const handleCardMouseLeave = () => {
+    hideTimeoutRef.current = setTimeout(() => {
+      setIsHovered(false)
+    }, 300)
+  }
+
+  /** */
+
   return (
     <div className="w-full max-w-2xl mx-auto bg-slate-900 rounded-2xl">
       {/* Header */}
       <div className="px-6 py-4 flex items-center justify-between border-b border-slate-700">
-        <div className="flex items-center gap-3">
+        <div className="relative flex items-center gap-3">
           {/* Avatar */}
-          <Link to="/account/profile">
+          <Link to="/account/profile"
+            ref={buttonRef}
+            onMouseEnter={handleUserNameMouseEnter}
+            onMouseLeave={handleUserNameMouseLeave}
+          >
             <img src={feed.creator?.avatar || chibi} alt="Lionel Messi" className="w-12 h-12 rounded-full object-cover" />
           </Link>
+
+          {isHovered && (
+            <UserProfileHoverCard
+              user={feed?.creator}
+              onMouseEnter={handleCardMouseEnter}
+              onMouseLeave={handleCardMouseLeave}
+            />
+          )}
           <div>
             <Link to="/account/profile">
               <h3 className="font-semibold text-white">{`${feed.creator?.firstName} ${feed.creator?.lastName}`}</h3>
             </Link>
 
             <button
-              onClick={() => setDetailOpen(true)}
-              className="text-sm text-slate-400 hover:underline hover:cursor-pointer bg-none border-none p-0 text-left"
+              onClick={() => {
+                onOpenDetail(feed)
+                setDetailOpen(true)
+              }}
+              className={`text-sm text-slate-400 ${!openDetail ? 'hover:underline' : ''} hover:cursor-pointer bg-none border-none p-0 text-left`}
+
             >
               {timeDistance(feed?.createdDate)}
             </button>
@@ -194,12 +291,14 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
         <div className="flex items-center gap-3">
           {userInfo?.uid != feed?.creator?.uid &&
             <button onClick={() => followUser(feed.creator?.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed">
-            {isFollowButtonActive ? "+ Follow" : "Unfollow"}
-          </button>
+              {isFollowButtonActive ? "+ Follow" : "Unfollow"}
+            </button>
           }
-          <button className="p-2 hover:bg-slate-800 rounded-full transition cursor-pointer" onClick={(e) => handleMenuOpen(e, feed)}>
-            <MoreVertical size={20} className="text-slate-400" />
-          </button>
+          {!openDetail &&
+            <button className="p-2 hover:bg-slate-800 rounded-full transition cursor-pointer" onClick={(e) => handleMenuOpen(e, feed)}>
+              <MoreVertical size={20} className="text-slate-400" />
+            </button>
+          }
         </div>
       </div>
 
@@ -279,7 +378,8 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
 
         {/* CTA Button */}
         <Link to={`/roadmap/${feed.roadmapId}`}>
-          <button className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition">
+          <button className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition  disabled:bg-gray-400 disabled:cursor-not-allowed"
+            disabled={feed.roadmapId ? false : true}>
             Link to roadmap
           </button>
         </Link>
@@ -296,8 +396,12 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
           <span className="text-sm">{feed.totalReactions}</span>
         </div>
         <button
-          onClick={() => setDetailOpen(true)}
-          className="text-sm text-slate-400 hover:underline hover:cursor-pointer bg-none border-none p-0 text-left"
+          onClick={() => {
+            onOpenDetail(feed)
+            setDetailOpen(true)
+          }}
+          className={`text-sm text-slate-400 ${!openDetail ? 'hover:underline' : ''} hover:cursor-pointer bg-none border-none p-0 text-left`}
+
         >
           {feed.totalComments} comments
         </button>
@@ -342,7 +446,7 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
 
         {showPopup && (
           <div
-            className="absolute flex flex-row inset-x-0 -top-10"
+            className="absolute flex flex-row -top-10 left-0"
             onMouseEnter={() => {
               if (leaveTimerRef.current) { clearTimeout(leaveTimerRef.current); leaveTimerRef.current = null }
               setShowPopup(true)
@@ -386,39 +490,48 @@ export default function FeedCard({ feed, handleLike, getFeeds }: { feed: FeedRes
         </div>
       )}
 
-      {commentList.length > 0 &&
-        commentList.map((comment) => (
-          <div className="border-t border-slate-700 px-6 py-4" key={comment.id}>
-            <div className="space-y-4">
-              <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 justify-between">
-                    <div className="flex items-center gap-2">
-                      <p className="text-white font-medium text-sm">{`${userInfo?.firstName} ${userInfo?.lastName}`}</p>
-                      <p className="text-slate-500 text-xs">{timeDistance(comment.createdDate)}</p>
-                    </div>
-                    <div>
-                      <IconButton
-                        size="small"
-                        // onClick={(e) => handleMenuOpen(e, comment.id)}
-                        className="text-slate-400 hover:text-white"
-                        sx={{ padding: "4px" }}
-                      >
-                        <MoreVertIcon sx={{ color: "var(--text-primary)" }} />
-                      </IconButton>
+      <div className="border-t border-slate-700 py-4">
+        {openDetail && <h3 className="text-white font-semibold px-6 text-sm mb-4">Comments ({commentList.length})</h3>}
+        <div className="space-y-4">
+          {commentList.length > 0 &&
+
+            commentList.map((comment) => (
+
+              <div className={`${openDetail ? "border-t border-slate-700" : ""} px-6 py-4`} key={comment.id}>
+                <div className="space-y-4">
+                  <div className="flex gap-3">
+                    <div className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 justify-between">
+                        <div className="flex items-center gap-2">
+                          <p className="text-white font-medium text-sm">{openDetail ? `${comment?.user?.firstName} ${comment?.user?.lastName}` : `${userInfo?.firstName} ${userInfo?.lastName}`}</p>
+                          <p className="text-slate-500 text-xs">{timeDistance(comment.createdDate)}</p>
+                        </div>
+                        <div>
+                          <IconButton
+                            size="small"
+                            // onClick={(e) => handleMenuOpen(e, comment.id)}
+                            className="text-slate-400 hover:text-white"
+                            sx={{ padding: "4px" }}
+                          >
+                            <MoreVertIcon sx={{ color: "var(--text-primary)" }} />
+                          </IconButton>
+                        </div>
+                      </div>
+                      <p className="text-slate-300 text-sm mt-1 break-words">{comment.content}</p>
                     </div>
                   </div>
-                  <p className="text-slate-300 text-sm mt-1 break-words">{comment.content}</p>
                 </div>
               </div>
-            </div>
-          </div>
-        ))
-      }
+            ))
 
-      {detailOpen && <FeedDetailCard feed={feed} onClose={() => setDetailOpen(false)} />}
+          }
+        </div>
+      </div>
+
       <CreateFeedModal open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} feed={selectedFeed} getFeeds={() => getFeeds?.() ?? (() => { })} />
+      <FeedReportDialog open={isReportDialogOpen} onOpenChange={setReportDialogOpen} />
+
     </div>
   );
 }
