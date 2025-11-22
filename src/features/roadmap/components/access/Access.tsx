@@ -7,17 +7,49 @@ import GroupContent from "./GroupContent";
 import { useState } from "react";
 import PrivateContent from "./PrivateContent";
 import PublicContent from "./PublicContent";
+import { RoadmapService } from "../../services/roadmap.service";
+import {
+  AccessStatusRoadmapEnum,
+  type AccessStatusRoadmap,
+} from "../../../../types/dto/roadmap.dto";
+import { Bounce, toast, ToastContainer } from "react-toastify";
 
 function Access({
+  roadmapId,
   setOpen,
   scope,
 }: {
+  roadmapId: string;
   setOpen: (open: boolean) => void;
   scope: string;
 }) {
   const [accessScope, setAccessScope] = useState<string>(scope);
+  const handleUpdateScope = (scope: AccessStatusRoadmap) => {
+    RoadmapService.updateScopeRoadmap(roadmapId, scope)
+      .then(() => {
+        console.log("Success");
+        toast.success("Update scope successfully");
+      })
+      .catch((e) => {
+        console.log(e);
+        toast.error(e instanceof Error ? e.message : "Failed to update avatar");
+      });
+  };
   return (
     <div className="bg-white rounded-lg p-5 flex flex-col justify-between w-[552px] h-[470px] gap-3 shrink ">
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick={false}
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+        transition={Bounce}
+      />
       <div className="flex flex-row justify-between items-center">
         <div>
           <p className="text-2xl">Sharing roadmap</p>
@@ -37,7 +69,10 @@ function Access({
           text="Only me"
           border={true}
           borderColor={accessScope === "PRIVATE" ? "#000000" : "#979797"}
-          onClick={() => setAccessScope("PRIVATE")}
+          onClick={() => {
+            setAccessScope("PRIVATE");
+            handleUpdateScope(AccessStatusRoadmapEnum.PRIVATE);
+          }}
         />
         <Button
           icon={<IoEarthOutline />}
@@ -45,7 +80,10 @@ function Access({
           text="Public"
           border={true}
           borderColor={accessScope === "PUBLIC" ? "#000000" : "#979797"}
-          onClick={() => setAccessScope("PUBLIC")}
+          onClick={() => {
+            setAccessScope("PUBLIC");
+            handleUpdateScope(AccessStatusRoadmapEnum.PUBLIC);
+          }}
         />
         <Button
           icon={<HiOutlineUserGroup />}
@@ -53,7 +91,10 @@ function Access({
           text="Group"
           border={true}
           borderColor={accessScope === "GROUP" ? "#000000" : "#979797"}
-          onClick={() => setAccessScope("GROUP")}
+          onClick={() => {
+            setAccessScope("GROUP");
+            handleUpdateScope(AccessStatusRoadmapEnum.GROUP);
+          }}
         />
       </div>
       <div
@@ -75,14 +116,6 @@ function Access({
           border={true}
           textColor="#48CC62"
           rounded={12}
-        />
-        <Button
-          text="Update settings"
-          textColor="#FFFFFF"
-          backgroundColor="#157EFF"
-          paddingTop={8}
-          paddingBottom={8}
-          rounded={8}
         />
       </div>
     </div>

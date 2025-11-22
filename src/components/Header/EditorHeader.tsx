@@ -66,7 +66,11 @@ function EditorHeader({
       )}
       {openAcess && (
         <div className="fixed z-200 inset-0 flex items-center justify-center  ">
-          <Access setOpen={setOpenAcess} scope={roadmap.scope} />
+          <Access
+            roadmapId={roadmap.id}
+            setOpen={setOpenAcess}
+            scope={roadmap.scope}
+          />
         </div>
       )}
       <div className="">
