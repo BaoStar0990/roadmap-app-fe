@@ -17,12 +17,16 @@ import { feedService } from "../features/social-network/apis/feed.service";
 import type { FeedResponse } from "../types/dto/feed.dto";
 import type { Reaction } from "../const/ReactionTypes";
 import FeedDetailCard from "../components/SocialComponents/LandingPageComps/FeedDetailCard";
+import { useAppDispatch } from "../store/hooks";
+import { getUserRoadmap } from '../store/slices/roadmap/userRoadmapSlice.slice'
 
 export default function SocialPage() {
 
   const [feeds, setFeeds] = useState<FeedResponse[] | undefined>([]);
   const [reaction, setReaction] = useState<Reaction | null>(null);
   const prevReaction = useRef<Reaction | null>(null);
+
+  const dispatch = useAppDispatch()
 
   // FeedDetailCard open once
   const [detailOpen, setDetailOpen] = useState(false)
@@ -75,6 +79,7 @@ export default function SocialPage() {
   useEffect(() => {
 
     (getFeeds)();
+    dispatch(getUserRoadmap());
 
   }, []);
 
@@ -111,7 +116,8 @@ export default function SocialPage() {
                     setReaction(reaction)
                   }}
                   getFeeds={() => getFeeds()}
-                  onOpenDetail={(feed: FeedResponse) => {
+                  onOpenDetail={(feed?: FeedResponse) => {
+                    if(!feed) return
                     setSelectedFeed(feed)
                   }}
                   setDetailOpen={(isOpen: boolean) => setDetailOpen(isOpen)}

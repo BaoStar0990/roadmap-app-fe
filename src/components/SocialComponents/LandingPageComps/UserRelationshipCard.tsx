@@ -36,7 +36,8 @@ export default function UserRelationshipCard({ open, type, onClose }: FollowersM
       try {
         if (userInfo?.id && type) {
           const res = type == "Followers" ? await feedService.getUserFollowers(userInfo.uid) : await feedService.getUserFriends(userInfo.uid)
-          setFollowers(res.data)
+          if(res.data)
+            setFollowers(res.data)
         }
         else{
           setFollowers([])

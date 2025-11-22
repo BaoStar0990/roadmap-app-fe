@@ -23,7 +23,7 @@ import FeedReportDialog from "../ReuseComps/ReportFeedDialog"
 
 
 
-export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenDetail, openDetail, setDetailOpen, selectedFeed }: { feed: FeedResponse; comments?: CommentResponse[]; handleLike: (reaction: Reaction) => void; getFeeds?: () => void; onOpenDetail: (feed: FeedResponse) => void, openDetail: boolean, setDetailOpen: (isOpen: boolean) => void, selectedFeed: FeedResponse }) {
+export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenDetail, openDetail, setDetailOpen, selectedFeed }: { feed: FeedResponse; comments?: CommentResponse[]; handleLike: (reaction: Reaction) => void; getFeeds?: () => void; onOpenDetail: (feed?: FeedResponse) => void, openDetail: boolean, setDetailOpen: (isOpen: boolean) => void, selectedFeed: FeedResponse | null | undefined }) {
   const commentRef = useRef(null)
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)

@@ -85,7 +85,6 @@ function Navbar() {
       ))}
 
       <div
-        aria-hidden
         style={{
           left: underline.left,
           width: underline.width,

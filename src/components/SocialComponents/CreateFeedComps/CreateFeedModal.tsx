@@ -20,10 +20,9 @@ import PublicIcon from "@mui/icons-material/Public"
 import { feedService } from "../../../features/social-network/apis/feed.service"
 import type { FeedResponse } from "../../../types/dto/feed.dto";
 import { useApi } from "../../../context/providers/useApi";
-import { RoadmapService } from "../../../features/roadmap/services/roadmap.service";
 import type { RoadmapResponse } from "../../../types/dto/roadmap.dto";
-import type { ApiResponse, PageResponse } from "../../../types/dto/api-response.dto";
 import { CustomDialogContent } from "../ReuseComps/custom/CustomDialogContent";
+import { useAppSelector } from "../../../store/hooks";
 
 interface CreateFeedModalProps {
   open: boolean
@@ -43,6 +42,8 @@ export default function CreateFeedModal({
 
   const context = useApi();
   const userInfo = context?.userInfo;
+
+  const userRoadmaps = useAppSelector((state) => state.userRoadmap)
 
 
   const [newFeed, setNewFeed] = useState(feed || {
@@ -102,17 +103,11 @@ export default function CreateFeedModal({
   }
 
   useEffect(() => {
-    (async () => {
-      try {
-        const res: ApiResponse<PageResponse<RoadmapResponse>> = await RoadmapService.getMyRoadmap({ size: 10, page: 1 })
-        console.log(res)
-        if (res.result)
-          setUserRoadmap(Array.isArray(res?.result?.data) ? res?.result?.data : [])
-      } catch (error) {
-        console.log(error)
-      }
-    })()
-  }, [])
+  
+    console.log(userRoadmaps)
+    setUserRoadmap(userRoadmaps)
+
+  }, [userRoadmaps])
 
   useEffect(() => {
     if (feed) {
@@ -201,7 +196,6 @@ export default function CreateFeedModal({
                 onChange={(e) => setNewFeedProps(e, "scope")}
                 className="text-white"
                 variant="standard"
-                disableUnderline
                 sx={{
                   "& .MuiSelect-select": {
                     padding: 0,
@@ -295,7 +289,6 @@ export default function CreateFeedModal({
               onChange={(e) => setNewFeedProps(e, "roadmapId")}
               id="roadmap"
               labelId="roadmap-label"
-              disableUnderline
               sx={{
                 "&.Mui-focused .MuiSvgIcon-root": {
                   color: "white",

@@ -76,7 +76,7 @@ const FeedDetailCard = ({ feed, onClose, isDetailOpen }: { feed?: FeedResponse; 
                     padding: 0
                 }}
             >
-                <div className="">{feed ? <FeedCard feed={feed} comments={comments} handleLike={() => { } } onOpenDetail={undefined} openDetail={isDetailOpen} setDetailOpen={() => {}} selectedFeed={undefined} /> : "Feed Card"}</div>
+                <div className="">{feed ? <FeedCard feed={feed} comments={comments} handleLike={() => { } } onOpenDetail={() => {}} openDetail={isDetailOpen} setDetailOpen={() => {}} selectedFeed={undefined} /> : "Feed Card"}</div>
 
                 <Menu
                     anchorEl={anchorEl}
