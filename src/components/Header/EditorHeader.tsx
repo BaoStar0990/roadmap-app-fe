@@ -52,7 +52,7 @@ function EditorHeader({
     } else if (roadmap.scope === "PRIVATE") {
       setScope(scopes.at(1));
     } else if (roadmap.scope === "GROUP") {
-      setScope(scopes.at(1));
+      setScope(scopes.at(2));
     }
   }, [scope, setScope, roadmap]);
 

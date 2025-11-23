@@ -62,4 +62,11 @@ export const userService = {
       },
     });
   },
+  getUsersBulk: ({
+    userIds,
+  }: {
+    userIds: string[];
+  }): Promise<ApiResponse<UserEmailResponse[]>> => {
+    return axiosInstance.post("/users/bulk", { userIds });
+  },
 };

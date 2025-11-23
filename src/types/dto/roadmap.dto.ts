@@ -136,3 +136,16 @@ export const AccessStatusRoadmapEnum = {
 
 export type AccessStatusRoadmap =
   (typeof AccessStatusRoadmapEnum)[keyof typeof AccessStatusRoadmapEnum];
+
+export const AccessPermissionEnum = {
+  VIEW: "VIEW",
+  EDIT: "EDIT",
+} as const;
+
+export type AccessPermission =
+  (typeof AccessPermissionEnum)[keyof typeof AccessPermissionEnum];
+
+export type RoadmapAccessPermission = {
+  userId: string;
+  permission: AccessPermission;
+};

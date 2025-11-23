@@ -8,6 +8,7 @@ import type {
   FileResponse,
   NodeTrackingResponse,
   NodeTrackingUpdate,
+  RoadmapAccessPermission,
   RoadmapCategory,
   RoadmapResponse,
   RoadmapTrackingProgressResponse,
@@ -89,5 +90,25 @@ export const RoadmapService = {
   ): Promise<ApiResponse<boolean>> {
     const url = `/api/roadmap/scope/${roadmapId}`;
     return axiosInstance.patch(url, { scope });
+  },
+  getRoadmapPermission(
+    roadmapId: string
+  ): Promise<ApiResponse<RoadmapAccessPermission[]>> {
+    const url = `/api/roadmap/${roadmapId}/permissions`;
+    return axiosInstance.get(url);
+  },
+  addRoadMapPermission(
+    roadmapId: string,
+    roadmapPermisisonRequest: RoadmapAccessPermission
+  ): Promise<ApiResponse<RoadmapAccessPermission>> {
+    const url = `/api/roadmap/scope/user/${roadmapId}`;
+    return axiosInstance.post(url, roadmapPermisisonRequest);
+  },
+  removeRoadmapPermission(
+    roadmapId: string,
+    userId: string
+  ): Promise<ApiResponse<RoadmapAccessPermission>> {
+    const url = `/api/roadmap/scope/user/${roadmapId}`;
+    return axiosInstance.delete(url, { data: { userId } });
   },
 };
