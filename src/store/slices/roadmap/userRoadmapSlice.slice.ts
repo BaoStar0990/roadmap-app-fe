@@ -28,7 +28,6 @@ const userRoadmapSlice = createSlice({
     builder
       .addCase(getUserRoadmap.fulfilled, (_state, action) => {
         if (action.payload) {
-          console.log(action)
           return action.payload;
         }
       })

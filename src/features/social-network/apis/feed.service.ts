@@ -24,7 +24,7 @@ export const feedService = {
     const url = `/feeds/${feedId}`;
     return axiosInstance.get(url);
   },
-  reactFeed: (feedId: string, body: {type: string | null;}): Promise<ApiResponse<ReactionResponse>> => {
+  reactFeed: (feedId: string, body: { type: string | null; }): Promise<ApiResponse<ReactionResponse>> => {
     const url = `/feeds/${feedId}/react`;
     return axiosInstance.post(url, body);
   },
@@ -75,5 +75,25 @@ export const feedService = {
   getUserFriends: (userId: string): Promise<ApiResponse<UserResponse[]>> => {
     const url = `/users/${userId}/friends`;
     return axiosInstance.get(url);
+  },
+  deleteComment: (feedId: string, commentId: string): Promise<ApiResponse<string>> => {
+    const url = `/feeds/${feedId}/comment/${commentId}`;
+    return axiosInstance.delete(url);
+  },
+  editComment: (feedId: string, commentId: string, body: {content: string}): Promise<ApiResponse<string>> => {
+    const url = `/feeds/${feedId}/comment/${commentId}`;
+    return axiosInstance.put(url, body);
+  },
+  getSuggestionUsers: (): Promise<ApiResponse<UserResponse[]>> => {
+    const url = `/users/suggestions`;
+    return axiosInstance.get(url);
+  },
+  getSuggestionFeeds: (): Promise<ApiResponse<FeedResponse[]>> => {
+    const url = `/feeds/suggestions`;
+    return axiosInstance.get(url);
+  },
+  reportFeed: (feedId: string, body: {type: string, reason: string}): Promise<ApiResponse<string>> => {
+    const url = `/feeds/${feedId}/report`;
+    return axiosInstance.post(url, body);
   },
 };

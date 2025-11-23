@@ -1,35 +1,42 @@
 "use client"
 
-import { useState } from "react"
-import { Box, Button, Typography, Paper } from "@mui/material"
+import { useEffect, useState } from "react"
+import { Box, Button, Typography, Paper, Dialog, DialogContent, Avatar, DialogTitle, IconButton } from "@mui/material"
 import { Add } from "@mui/icons-material"
 import chibi from "../../../assets/images/chibi.jpg"
 import { Link } from "react-router-dom"
+import type { UserResponse } from "../../../types/dto/user.dto"
+import { feedService } from "../../../features/social-network/apis/feed.service"
 
-interface Person {
-    id: number
-    name: string
-    image: string
-}
+import { X } from 'lucide-react';
 
 const SuggestionPeople = () => {
-    const [people] = useState<Person[]>([
-        {
-            id: 1,
-            name: "Cristiano Ronaldo",
-            image: chibi,
-        },
-        {
-            id: 2,
-            name: "Cristiano Ronaldo",
-            image: chibi,
-        },
-        {
-            id: 3,
-            name: "Cristiano Ronaldo",
-            image: chibi,
-        },
-    ])
+
+    // Suggestion user list
+    const [users, setUsers] = useState<UserResponse[]>([])
+    const [isMoreUsersShowed, setIsMoreUsersShowed] = useState<boolean>(false)
+
+    /** userEffect renders */
+
+    useEffect(() => {
+
+        (async () => {
+
+            try {
+                const res = await feedService.getSuggestionUsers()
+                console.log(res)
+
+                if (res.data)
+                    setUsers(res.data)
+            } catch (error) {
+                console.log("Error get user: ", error)
+            }
+
+        })()
+
+    }, [])
+
+    /** */
 
     return (
         <Box className="w-full max-w-md">
@@ -42,7 +49,7 @@ const SuggestionPeople = () => {
             >Suggestion People</Typography>
 
             <Box className="flex flex-col gap-6">
-                {people.map((person) => (
+                {users.slice(0, 3).map((person) => (
                     <Paper
                         key={person.id}
                         className="bg-gray-900 border border-gray-700 p-4 flex items-center justify-between hover:border-gray-600 transition-colors"
@@ -52,16 +59,16 @@ const SuggestionPeople = () => {
                         }}
                     >
                         <Box className="flex items-center gap-4">
-                            <Link to="/">
+                            <Link to="/account/profile">
                                 <img
-                                src={person.image || "/placeholder.svg"}
-                                alt={person.name}
-                                className="w-14 h-14 rounded-full object-cover"
-                            />
+                                    src={person.avatar || chibi}
+                                    alt={'avatar'}
+                                    className="w-14 h-14 rounded-full object-cover"
+                                />
                             </Link>
 
                             <Box className="flex flex-col gap-2">
-                                <Link to="/"><Typography className="text-white font-semibold">{person.name}</Typography></Link>
+                                <Link to="/account/profile"><Typography className="text-white font-semibold">{`${person.firstName} ${person.lastName}`}</Typography></Link>
                                 <Button
                                     variant="outlined"
                                     size="small"
@@ -86,6 +93,10 @@ const SuggestionPeople = () => {
                     fullWidth
                     variant="outlined"
                     className="text-white border-gray-700 hover:border-gray-600 hover:bg-gray-800 text-base py-2"
+                    onClick={() => {
+                        if(users.length > 0)
+                            setIsMoreUsersShowed(true)
+                    }}
                     sx={{
                         backgroundColor: 'transparent',
                         borderColor: 'var(--text-primary)',
@@ -96,6 +107,36 @@ const SuggestionPeople = () => {
                     More People
                 </Button>
             </Box>
+
+            <Dialog open={isMoreUsersShowed} onClose={() => setIsMoreUsersShowed(false)} fullWidth maxWidth="sm">
+                <DialogTitle className="flex justify-between items-center">
+                    User List
+                    <IconButton onClick={() => setIsMoreUsersShowed(false)}>
+                        <X />
+                    </IconButton>
+                </DialogTitle>
+
+                <DialogContent>
+                    <div className="grid grid-cols-2 gap-4">
+                        {users.map((user) => (
+                            <div
+                                key={user.id}
+                                className="flex items-center justify-between p-3 border rounded-xl bg-gray-50"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <Avatar src={user.avatar || chibi} alt={'avatar'} />
+                                    <span className="font-medium">{user.firstName}</span>
+                                </div>
+
+                                <Button variant="contained" size="small">
+                                    Add
+                                </Button>
+                            </div>
+                        ))}
+                    </div>
+                </DialogContent>
+            </Dialog>
+
         </Box>
     )
 }
