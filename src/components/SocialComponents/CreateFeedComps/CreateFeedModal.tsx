@@ -104,7 +104,6 @@ export default function CreateFeedModal({
 
   useEffect(() => {
   
-    console.log(userRoadmaps)
     setUserRoadmap(userRoadmaps)
 
   }, [userRoadmaps])

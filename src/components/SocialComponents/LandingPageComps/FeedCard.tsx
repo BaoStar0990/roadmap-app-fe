@@ -7,7 +7,7 @@ import { Link } from "react-router-dom"
 import { useState, useRef, useEffect } from "react"
 import type { FeedResponse } from "../../../types/dto/feed.dto"
 import { feedService } from "../../../features/social-network/apis/feed.service"
-import { IconButton, Menu, MenuItem } from "@mui/material"
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Menu, MenuItem } from "@mui/material"
 import CreateFeedModal from "../CreateFeedComps/CreateFeedModal"
 import { timeDistance } from "../../../utils/TimeUtils"
 import RoadmapLinkImage from "../ReuseComps/RoadmapLinkImage"
@@ -17,13 +17,10 @@ import { useApi } from "../../../context/providers/useApi"
 import type { CommentResponse } from "../../../types/dto/comment.dto"
 import { UserProfileHoverCard } from "../ReuseComps/UserProfileHoverCard"
 import FeedReportDialog from "../ReuseComps/ReportFeedDialog"
-// import { useDispatch, useSelector } from "react-redux"
-// import type { AppDispatch, RootState } from "../../../store/store"
-// import { setOpen } from "../../../store/slices/social/feedDetail.slice"
 
 
-
-export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenDetail, openDetail, setDetailOpen, selectedFeed }: { feed: FeedResponse; comments?: CommentResponse[]; handleLike: (reaction: Reaction) => void; getFeeds?: () => void; onOpenDetail: (feed?: FeedResponse) => void, openDetail: boolean, setDetailOpen: (isOpen: boolean) => void, selectedFeed: FeedResponse | null | undefined }) {
+export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenDetail, openDetail, setDetailOpen, selectedFeed }
+  : { feed: FeedResponse; comments?: CommentResponse[]; handleLike: (reaction: Reaction) => void; getFeeds?: () => void; onOpenDetail: (feed?: FeedResponse) => void, openDetail: boolean, setDetailOpen: (isOpen: boolean) => void, selectedFeed: FeedResponse | null | undefined }) {
   const commentRef = useRef(null)
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
@@ -32,22 +29,25 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
   const [commentText, setCommentText] = useState("")
   const [commentList, setCommentList] = useState<CommentResponse[]>([])
   const [createFeedOpen, setCreateFeedOpen] = useState(false)
+
+  // Open feed deletion dialog
+  const [isFeedDeletionOpen, setIsFeedDeletionOpen] = useState<boolean>(false)
+
   // Open feed report dialog
   const [isReportDialogOpen, setReportDialogOpen] = useState(false)
 
-  // const detailOpen = useSelector((state: RootState) => state.social.isOpen)
-  // const dispatch = useDispatch<AppDispatch>()
-
   //Comment state
-  // const [commentAnchorEl, setCommentAnchorEl] = useState<null | HTMLElement>(null)
-  // const [selectedCommentId, setSelectedCommentId] = useState<string | null>(null)
+  const [commentAnchorEl, setCommentAnchorEl] = useState<null | HTMLElement>(null)
+  const [selectedComment, setSelectedComment] = useState<{ id: string, content: string, isEdit?: boolean } | null>(null)
 
+  //Check status
   const [isFollowButtonActive, setIsFollowButtonActive] = useState(false)
   const [isFeedNotification, setIsFeedNotification] = useState(false)
 
   const current = useApi();
   const userInfo = current?.userInfo;
 
+  /** Actions for Feed Menu */
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, feed: FeedResponse) => {
     console.log(feed)
     setAnchorEl(event.currentTarget)
@@ -67,11 +67,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
         setCreateFeedOpen(true)
         break;
       case "Delete":
-        // Call API to delete feed\
-        if (selectedFeed?.id)
-          await feedService.deleteFeed(selectedFeed?.id)
-        // Refresh feed list
-        if (getFeeds) getFeeds()
+        setIsFeedDeletionOpen(true)
         break;
       case "Notifications":
         if (selectedFeed?.id) {
@@ -92,6 +88,16 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
     handleMenuClose()
   }
 
+  const handleDeletionConfirm = async () => {
+    // Call API to delete feed
+    if (selectedFeed?.id)
+      await feedService.deleteFeed(selectedFeed?.id)
+    // Refresh feed list
+    if (getFeeds) getFeeds()
+  }
+
+  /** */
+
 
   /**Actions for comments */
   const handleCommentClick = () => {
@@ -101,9 +107,17 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
   const handleSubmitComment = async (id: string) => {
     if (commentText.trim()) {
       try {
-        const res = await feedService.createComment(id.toString(), { content: commentText.trim() })
-        if (res.data)
-          setCommentList([...commentList, res.data])
+
+        if (selectedComment?.isEdit) {
+          const res = await feedService.editComment(id.toString(), selectedComment.id, { content: commentText })
+          console.log(res)
+        }
+        else {
+          const res = await feedService.createComment(id.toString(), { content: commentText.trim() })
+          if (res.data)
+            setCommentList([...commentList, res.data])
+        }
+
       } catch (error) {
         console.error("Error submitting comment:", error)
       }
@@ -116,20 +130,43 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
     }
   }
 
-  // const handleCommentMenuOpen = (event: React.MouseEvent<HTMLElement>, commentId: string) => {
-  //   setAnchorEl(event.currentTarget)
-  //   setSelectedCommentId(commentId)
-  // }
+  const handleCommentMenuOpen = (event: React.MouseEvent<HTMLElement>, comment: { id: string, content: string }) => {
+    setCommentAnchorEl(event.currentTarget)
+    setSelectedComment(comment)
+  }
 
-  // const handleCommentMenuClose = () => {
-  //   setAnchorEl(null)
-  //   setSelectedCommentId(null)
-  // }
+  const handleCommentMenuClose = () => {
+    setCommentAnchorEl(null)
+    setSelectedComment(null)
+  }
 
-  // const handleCommentMenuAction = (action: string) => {
-  //   console.log(`[v0] ${action} comment ${selectedCommentId}`)
-  //   handleMenuClose()
-  // }
+  const handleCommentMenuAction = (action: string) => {
+    console.log(`[v0] ${action} comment ${selectedComment}`)
+
+    switch (action) {
+
+      case "Edit": {
+        if (selectedComment) {
+          setCommentText(selectedComment.content)
+          setSelectedComment({ ...selectedComment, isEdit: true })
+          setCommentOpen(true)
+        }
+        break;
+      }
+
+      case "Delete": {
+        (async () => {
+          if (selectedComment) {
+            await feedService.deleteComment(feed.id, selectedComment?.id)
+            console.log("Comment deleted")
+          }
+        })()
+      }
+
+    }
+
+    setCommentAnchorEl(null)
+  }
   /** */
 
   const followUser = async (userId: string | undefined) => {
@@ -152,10 +189,13 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
         label: feed.reactType
       })
     }
+    else {
+      setSelectedReaction(null)
+    }
     if (feed.isNotification) {
       setIsFeedNotification(feed.isNotification)
     }
-  }, [feed]);
+  }, [feed.reactType]);
 
   useEffect(() => {
 
@@ -510,7 +550,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                         <div>
                           <IconButton
                             size="small"
-                            // onClick={(e) => handleMenuOpen(e, comment.id)}
+                            onClick={(e) => handleCommentMenuOpen(e, { id: comment.id, content: comment.content })}
                             className="text-slate-400 hover:text-white"
                             sx={{ padding: "4px" }}
                           >
@@ -527,10 +567,74 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
           }
         </div>
+
+        <Menu
+          anchorEl={commentAnchorEl}
+          open={Boolean(commentAnchorEl)}
+          onClose={handleCommentMenuClose}
+          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+          transformOrigin={{ vertical: "top", horizontal: "right" }}
+          slotProps={{
+            paper: {
+              sx: {
+                backgroundColor: "#1e293b",
+                borderRadius: "8px",
+                border: "1px solid #334155",
+              },
+            },
+          }}
+        >
+          <MenuItem
+            onClick={() => handleCommentMenuAction("Edit")}
+            sx={{
+              color: "#e2e8f0",
+              "&:hover": { backgroundColor: "#334155" },
+            }}
+          >
+            Edit
+          </MenuItem>
+          <MenuItem
+            onClick={() => handleCommentMenuAction("Delete")}
+            sx={{
+              color: "#e2e8f0",
+              "&:hover": { backgroundColor: "#334155" },
+            }}
+          >
+            Delete
+          </MenuItem>
+          {/* <MenuItem
+            onClick={() => handleCommentMenuAction("Report")}
+            sx={{
+              color: "#ef4444",
+              "&:hover": { backgroundColor: "#334155" },
+            }}
+          >
+            Report
+          </MenuItem> */}
+        </Menu>
+
       </div>
 
       <CreateFeedModal open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} feed={selectedFeed} getFeeds={() => getFeeds?.() ?? (() => { })} />
-      <FeedReportDialog open={isReportDialogOpen} onOpenChange={setReportDialogOpen} />
+      <FeedReportDialog open={isReportDialogOpen} onOpenChange={setReportDialogOpen} feedId={selectedFeed?.id}/>
+
+      {/* Delete feed confirm dialog */}
+      <Dialog open={isFeedDeletionOpen} onClose={() => setIsFeedDeletionOpen(false)}>
+        <DialogTitle className="font-semibold">Confirm Delete</DialogTitle>
+
+        <DialogContent>
+          <p className="text-gray-700">
+            Are you sure you want to delete this item? This action cannot be undone.
+          </p>
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={() => setIsFeedDeletionOpen(false)}>Cancel</Button>
+          <Button color="error" onClick={() => handleDeletionConfirm()} variant="contained">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
 
     </div>
   );
