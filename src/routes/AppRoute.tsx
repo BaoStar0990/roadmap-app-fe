@@ -59,9 +59,9 @@ function AppRoute() {
                 requiredRoles={[USER_ROLES.STUDENT, USER_ROLES.TEACHER]}
               >
                 <UserProvider>
-                <SocialNetwork />
+                  <SocialNetwork />
                 </UserProvider>
-            </ProtectedRoute>
+              </ProtectedRoute>
             }
           />
           <Route path="/forbidden" element={<Forbidden />} />
@@ -69,9 +69,9 @@ function AppRoute() {
         <Route
           path="/roadmap/edt/:id"
           element={
-            <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
-              <EditorRoadmapPage />
-            </ProtectedRoute>
+            // <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
+            <EditorRoadmapPage />
+            // </ProtectedRoute>
           }
         ></Route>
       </Routes>
