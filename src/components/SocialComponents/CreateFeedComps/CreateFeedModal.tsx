@@ -3,7 +3,6 @@
 import { useEffect, useState, type ChangeEvent } from "react"
 import {
   Dialog,
-  DialogContent,
   TextField,
   Button,
   MenuItem,
@@ -13,12 +12,17 @@ import {
   IconButton,
   Stack,
   type SelectChangeEvent,
+  InputLabel,
+  FormControl,
 } from "@mui/material"
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import PublicIcon from "@mui/icons-material/Public"
 import { feedService } from "../../../features/social-network/apis/feed.service"
 import type { FeedResponse } from "../../../types/dto/feed.dto";
 import { useApi } from "../../../context/providers/useApi";
+import type { RoadmapResponse } from "../../../types/dto/roadmap.dto";
+import { CustomDialogContent } from "../ReuseComps/custom/CustomDialogContent";
+import { useAppSelector } from "../../../store/hooks";
 
 interface CreateFeedModalProps {
   open: boolean
@@ -39,6 +43,8 @@ export default function CreateFeedModal({
   const context = useApi();
   const userInfo = context?.userInfo;
 
+  const userRoadmaps = useAppSelector((state) => state.userRoadmap)
+
 
   const [newFeed, setNewFeed] = useState(feed || {
     title: "",
@@ -47,6 +53,8 @@ export default function CreateFeedModal({
     type: "POST",
     roadmapId: "",
   })
+
+  const [userRoadmap, setUserRoadmap] = useState<RoadmapResponse[] | undefined>([])
 
   const setNewFeedProps = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent,
@@ -69,6 +77,7 @@ export default function CreateFeedModal({
           title: newFeed.title,
           content: newFeed.content,
           scope: newFeed.scope,
+          roadmapId: newFeed.roadmapId,
         });
       }
       else {
@@ -92,6 +101,13 @@ export default function CreateFeedModal({
     // // Handle save logic here
     onClose()
   }
+
+  useEffect(() => {
+  
+    console.log(userRoadmaps)
+    setUserRoadmap(userRoadmaps)
+
+  }, [userRoadmaps])
 
   useEffect(() => {
     if (feed) {
@@ -123,7 +139,7 @@ export default function CreateFeedModal({
       </Box>
 
       {/* Form content */}
-      <DialogContent className="bg-slate-900 px-6 py-6">
+      <CustomDialogContent className="bg-slate-900 px-6 py-6">
         <Stack spacing={4}>
           {/* Title and Visibility in a row */}
           <Box className="flex gap-4 items-start">
@@ -180,7 +196,6 @@ export default function CreateFeedModal({
                 onChange={(e) => setNewFeedProps(e, "scope")}
                 className="text-white"
                 variant="standard"
-                disableUnderline
                 sx={{
                   "& .MuiSelect-select": {
                     padding: 0,
@@ -257,42 +272,54 @@ export default function CreateFeedModal({
           />
 
           {/* Roadmap dropdown */}
-          <TextField
-            fullWidth
-            select
-            placeholder="Roadmap"
-            value={newFeed.roadmapId}
-            onChange={(e) => setNewFeedProps(e, "roadmap")}
-            variant="outlined"
-            id="roadmap"
+          <FormControl
+            className="rounded-xl px-4 py-3 bg-slate-600 border-0 flex items-center gap-2"
             sx={{
-              "& .MuiOutlinedInput-root": {
-                backgroundColor: "#64748b",
-                borderRadius: "12px",
-                "& fieldset": {
-                  borderColor: "transparent",
-                },
-                "&:hover fieldset": {
-                  borderColor: "transparent",
-                },
-                "&.Mui-focused fieldset": {
-                  borderColor: "#3b82f6",
-                },
-              },
-              "& .MuiOutlinedInput-input": {
-                color: "#e2e8f0",
-                padding: "12px 14px",
-              },
-              "& .MuiSvgIcon-root": {
-                color: "#e2e8f0",
-              },
+              minWidth: "140px",
             }}
           >
-            <MenuItem value="">Select a roadmap</MenuItem>
-            <MenuItem value="roadmap1">Roadmap 1</MenuItem>
-            <MenuItem value="roadmap2">Roadmap 2</MenuItem>
-            <MenuItem value="roadmap3">Roadmap 3</MenuItem>
-          </TextField>
+            {!newFeed.roadmapId && (
+              <InputLabel id="roadmap-label" sx={{ color: "#94a3b8" }}>
+                Select a roadmap
+              </InputLabel>
+            )}
+            <Select
+              fullWidth
+              value={newFeed.roadmapId}
+              onChange={(e) => setNewFeedProps(e, "roadmapId")}
+              id="roadmap"
+              labelId="roadmap-label"
+              sx={{
+                "&.Mui-focused .MuiSvgIcon-root": {
+                  color: "white",
+                }
+              }}
+
+              MenuProps={{
+                PaperProps: {
+                  sx: {
+                    backgroundColor: "#1e293b",
+                    color: "#e2e8f0",
+                    borderRadius: "12px",
+                    mt: 1,
+                    "& .MuiMenuItem-root": {
+                      fontSize: "15px",
+                      paddingY: 1,
+                      borderRadius: "8px",
+                      "&:hover": {
+                        backgroundColor: "#334155",
+                      },
+                    },
+                  },
+                },
+              }}
+            >
+              <MenuItem value="">Select a roadmap</MenuItem>
+              {userRoadmap &&
+                userRoadmap.map((r) => <MenuItem key={r.id} value={r.id}>{r.name}</MenuItem>)
+              }
+            </Select>
+          </FormControl>
 
           {/* Save button */}
           <Box className="flex justify-end pt-4">
@@ -322,7 +349,7 @@ export default function CreateFeedModal({
 
           </Box>
         </Stack>
-      </DialogContent>
+      </CustomDialogContent>
     </Dialog>
   )
 }

@@ -4,11 +4,25 @@ import { Paper, Box, Typography, Divider } from "@mui/material"
 import chibi from "../../../assets/images/chibi.jpg"
 import { Link } from "react-router-dom"
 import { useApi } from "../../../context/providers/useApi";
+import { useState } from "react";
+import UserRelationshipCard from "./UserRelationshipCard";
+
+interface OpenCard {
+  type: string,
+  isCardOpen: boolean
+}
 
 export default function ProfileCard() {
 
+  //Get current user
   const context = useApi();
   const userInfo = context?.userInfo;
+
+  /**Check follower card opened */
+  const [cardOpen, setCardOpen] = useState<OpenCard>({
+    type: "",
+    isCardOpen: false
+  })
 
   return (
     <Paper
@@ -93,53 +107,58 @@ export default function ProfileCard() {
         }}
       >
         {/* Friends Stat */}
-        <Link to="/social/friends">
-          <Box className="flex flex-col items-center">
-            <Typography
-              className="text-white font-bold"
-              sx={{
-                fontSize: "20px",
-                fontWeight: 700,
-              }}
-            >
-              {userInfo?.totalFriends || 0}
-            </Typography>
-            <Typography
-              className="text-gray-400"
-              sx={{
-                fontSize: "14px",
-                fontWeight: 400,
-              }}
-            >
-              Friends
-            </Typography>
-          </Box>
-        </Link>
+        <Box className="flex flex-col items-center cursor-pointer hover:opacity-80 transition"
+          onClick={() => setCardOpen({ type: "Friends", isCardOpen: true })}
+        >
+          <Typography
+            className="text-white font-bold"
+            sx={{
+              fontSize: "20px",
+              fontWeight: 700,
+            }}
+          >
+            {userInfo?.totalFriends || 0}
+          </Typography>
+          <Typography
+            className="text-gray-400"
+            sx={{
+              fontSize: "14px",
+              fontWeight: 400,
+            }}
+          >
+            Friends
+          </Typography>
+        </Box>
 
         {/* Followers Stat */}
-        <Link to="/social/followers">
-          <Box className="flex flex-col items-center">
-            <Typography
-              className="text-white font-bold"
-              sx={{
-                fontSize: "20px",
-                fontWeight: 700,
-              }}
-            >
-              {userInfo?.totalFollowers || 0}
-            </Typography>
-            <Typography
-              className="text-gray-400"
-              sx={{
-                fontSize: "14px",
-                fontWeight: 400,
-              }}
-            >
-              Followers
-            </Typography>
-          </Box>
-        </Link>
+        <Box className="flex flex-col items-center cursor-pointer hover:opacity-80 transition"
+          onClick={() => setCardOpen({ type: "Followers", isCardOpen: true })}
+        >
+          <Typography
+            className="text-white font-bold"
+            sx={{
+              fontSize: "20px",
+              fontWeight: 700,
+            }}
+          >
+            {userInfo?.totalFollowers || 0}
+          </Typography>
+          <Typography
+            className="text-gray-400"
+            sx={{
+              fontSize: "14px",
+              fontWeight: 400,
+            }}
+          >
+            Followers
+          </Typography>
+        </Box>
       </Box>
+
+      <UserRelationshipCard open={cardOpen.isCardOpen} type={cardOpen.type} onClose={() => setCardOpen({
+        type: "",
+        isCardOpen: false
+      })} />
     </Paper>
   );
 }

@@ -60,8 +60,20 @@ export const feedService = {
     const url = `/users/${userId}/unfollow`;
     return axiosInstance.post(url, body);
   },
-  toggleNotification: (feedId: string): Promise<ApiResponse<string>> => {
-    const url = `/feeds/${feedId}/notification/toggle`;
+  turnOnNotification: (feedId: string): Promise<ApiResponse<string>> => {
+    const url = `/feeds/${feedId}/notification/on`;
     return axiosInstance.post(url, {});
+  },
+  turnOffNotification: (feedId: string): Promise<ApiResponse<string>> => {
+    const url = `/feeds/${feedId}/notification/off`;
+    return axiosInstance.post(url, {});
+  },
+  getUserFollowers: (userId: string): Promise<ApiResponse<UserResponse[]>> => {
+    const url = `/users/${userId}/followers`;
+    return axiosInstance.get(url);
+  },
+  getUserFriends: (userId: string): Promise<ApiResponse<UserResponse[]>> => {
+    const url = `/users/${userId}/friends`;
+    return axiosInstance.get(url);
   },
 };

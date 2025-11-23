@@ -16,6 +16,9 @@ import SuggestionFeed from "../components/SocialComponents/LandingPageComps/Sugg
 import { feedService } from "../features/social-network/apis/feed.service";
 import type { FeedResponse } from "../types/dto/feed.dto";
 import type { Reaction } from "../const/ReactionTypes";
+import FeedDetailCard from "../components/SocialComponents/LandingPageComps/FeedDetailCard";
+import { useAppDispatch } from "../store/hooks";
+import { getUserRoadmap } from '../store/slices/roadmap/userRoadmapSlice.slice'
 
 export default function SocialPage() {
 
@@ -23,9 +26,15 @@ export default function SocialPage() {
   const [reaction, setReaction] = useState<Reaction | null>(null);
   const prevReaction = useRef<Reaction | null>(null);
 
+  const dispatch = useAppDispatch()
+
+  // FeedDetailCard open once
+  const [detailOpen, setDetailOpen] = useState(false)
+  const [selectedFeed, setSelectedFeed] = useState<FeedResponse | null>(null)
+
   const handleLike = async (newReaction: Reaction | null, prevReaction: Reaction | null) => {
 
-    if(feeds === undefined) return;
+    if (feeds === undefined) return;
     for (const feed of feeds) {
       if (feed.id === newReaction?.feedId) {
         if (reaction?.emoji && reaction?.label) {
@@ -70,6 +79,7 @@ export default function SocialPage() {
   useEffect(() => {
 
     (getFeeds)();
+    dispatch(getUserRoadmap());
 
   }, []);
 
@@ -77,6 +87,11 @@ export default function SocialPage() {
     handleLike(reaction, prevReaction.current);
     prevReaction.current = reaction;
   }, [reaction]);
+
+  // useEffect(() => {
+  //   console.log(detailOpen)
+  //   console.log(selectedFeed)
+  // }, [detailOpen])
 
   return (
     <div className="min-h-screen">
@@ -101,6 +116,13 @@ export default function SocialPage() {
                     setReaction(reaction)
                   }}
                   getFeeds={() => getFeeds()}
+                  onOpenDetail={(feed?: FeedResponse) => {
+                    if(!feed) return
+                    setSelectedFeed(feed)
+                  }}
+                  setDetailOpen={(isOpen: boolean) => setDetailOpen(isOpen)}
+                  openDetail={detailOpen}
+                  selectedFeed={selectedFeed}
                 />
               ))
               : <Typography variant="h6" sx={{ color: 'var(--text-primary)', textAlign: 'center', marginTop: '20px' }}>
@@ -146,6 +168,13 @@ export default function SocialPage() {
 
         </div>
       </div>
+      {detailOpen && selectedFeed && (
+        <FeedDetailCard
+          feed={selectedFeed}
+          onClose={() => setDetailOpen(false)}
+          isDetailOpen={detailOpen}
+        />
+      )}
     </div>
   );
 }

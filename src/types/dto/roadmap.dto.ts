@@ -127,3 +127,12 @@ export type NodeTrackingUpdate = {
   nodeId: string;
   status: NodeTracking;
 };
+
+export const AccessStatusRoadmapEnum = {
+  PRIVATE: "PRIVATE",
+  PUBLIC: "PUBLIC",
+  GROUP: "GROUP",
+} as const;
+
+export type AccessStatusRoadmap =
+  (typeof AccessStatusRoadmapEnum)[keyof typeof AccessStatusRoadmapEnum];

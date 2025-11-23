@@ -123,7 +123,7 @@ function ViewRoadmapPage() {
                   backgroundColor="#FDC700"
                 />
               </div>
-              {roadmap?.privileges?.["edit"] && (
+              {/* {roadmap?.privileges?.["edit"] && (
                 <div className="relative">
                   <Button
                     text="Action"
@@ -132,10 +132,20 @@ function ViewRoadmapPage() {
                     border={true}
                     hoverColor="#eff0f0"
                   />
-                  {/* dropdown */}
                   <ActionDropdown isOpen={openAction} items={dropdownItems} />
                 </div>
-              )}
+              )} */}
+              <div className="relative">
+                <Button
+                  text="Action"
+                  icon={<BsThreeDotsVertical />}
+                  onClick={() => setOpenAction(true)}
+                  border={true}
+                  hoverColor="#eff0f0"
+                />
+                {/* dropdown */}
+                <ActionDropdown isOpen={openAction} items={dropdownItems} />
+              </div>
             </div>
           </div>
         </div>
