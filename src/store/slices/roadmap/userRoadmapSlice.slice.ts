@@ -1,38 +1,39 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import type { RoadmapResponse } from "../../../types/dto/roadmap.dto";
 import { RoadmapService } from "../../../features/roadmap/services/roadmap.service";
-import type { ApiResponse, PageResponse } from "../../../types/dto/api-response.dto";
+import type {
+  ApiResponse,
+  PageResponse,
+} from "../../../types/dto/api-response.dto";
 
-const initialState: RoadmapResponse[] = []
+const initialState: RoadmapResponse[] = [];
 
 export const getUserRoadmap = createAsyncThunk(
-  'roadmap/getUserRoadmap',
+  "roadmap/getUserRoadmap",
   async () => {
     try {
-      const res: ApiResponse<PageResponse<RoadmapResponse>> = await RoadmapService.getMyRoadmap({ size: 10, page: 1 })
-      console.log(res?.result?.data)
+      const res: ApiResponse<PageResponse<RoadmapResponse[]>> =
+        await RoadmapService.getMyRoadmap({ size: 10, page: 1 });
+      console.log(res?.result?.data);
       if (res.result)
-        return Array.isArray(res?.result?.data) ? res.result.data : []
+        return Array.isArray(res?.result?.data) ? res.result.data : [];
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
   }
 );
-
 
 const userRoadmapSlice = createSlice({
   name: "userRoadmap",
   initialState,
   reducers: {},
   extraReducers: (builder) => {
-    builder
-      .addCase(getUserRoadmap.fulfilled, (_state, action) => {
-        if (action.payload) {
-          console.log(action)
-          return action.payload;
-        }
-      })
-  }
+    builder.addCase(getUserRoadmap.fulfilled, (_state, action) => {
+      if (action.payload) {
+        return action.payload;
+      }
+    });
+  },
 });
 
 export default userRoadmapSlice.reducer;

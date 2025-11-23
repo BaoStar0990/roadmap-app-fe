@@ -35,11 +35,12 @@ function Access({
         toast.error(e instanceof Error ? e.message : "Failed to update avatar");
       });
   };
+
   return (
     <div className="bg-white rounded-lg p-5 flex flex-col justify-between w-[552px] h-[470px] gap-3 shrink ">
       <ToastContainer
         position="top-right"
-        autoClose={3000}
+        autoClose={2000}
         hideProgressBar={false}
         newestOnTop={false}
         closeOnClick={false}
@@ -106,7 +107,7 @@ function Access({
         ) : accessScope === "PRIVATE" ? (
           <PrivateContent />
         ) : (
-          <GroupContent />
+          <GroupContent roadmapId={roadmapId} />
         )}
       </div>
       <div className="flex flex-row justify-between items-center">
@@ -116,6 +117,17 @@ function Access({
           border={true}
           textColor="#48CC62"
           rounded={12}
+          onClick={() => {
+            const currentUrl = window.location.href;
+            navigator.clipboard
+              .writeText(currentUrl)
+              .then(() => {
+                toast.success("Link copied to clipboard!");
+              })
+              .catch((err) => {
+                console.error("Failed to copy: ", err);
+              });
+          }}
         />
       </div>
     </div>
