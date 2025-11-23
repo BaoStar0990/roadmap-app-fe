@@ -8,14 +8,16 @@ import { useNavigate } from "react-router-dom";
 import { Bounce, ToastContainer } from "react-toastify";
 import * as yup from "yup";
 import Button from "../components/Button/Button";
+import FloatingSelect from "../components/FloatingSelect/FloatingSelect";
 import StandardInput from "../components/StandardInput/StandardInput";
+import { userService } from "../features/auth/services/user.service";
 import { RoadmapService } from "../features/roadmap/services/roadmap.service";
 import type {
   CreateRoadmapRequest,
   RoadmapCategory,
   RoadmapResponse,
 } from "../types/dto/roadmap.dto";
-import FloatingSelect from "../components/FloatingSelect/FloatingSelect";
+import type { UserEmailResponse } from "../types/dto/user.dto";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -25,6 +27,9 @@ function Dashboard() {
   const [yourSharedRoadmap, setYourSharedRoadmap] = useState<RoadmapResponse[]>(
     []
   );
+  const [emails, setEmails] = useState<
+    Record<string, UserEmailResponse | null>
+  >({});
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -32,15 +37,33 @@ function Dashboard() {
     const fetchYourCustomRoadmap = async () => {
       try {
         setIsLoading(true);
-        setTimeout(() => {}, 3);
         const response = await RoadmapService.getMyRoadmap({
           size: 5,
           page: 1,
         });
-        console.log("My Roadmap:", response.result);
-        setYourCustomRoadmap(
-          Array.isArray(response?.result?.data) ? response.result.data : []
+        if (!response?.result?.data) return;
+
+        // fetch owner emails
+        const emailEntries = await Promise.all(
+          response.result.data.map(async (roadmap) => {
+            try {
+              const res = await userService.getEmailsOfUser(
+                undefined,
+                roadmap.ownerId
+              );
+              return [roadmap.id, res.result?.data.at(0) ?? null] as const;
+            } catch (err) {
+              console.error(err);
+              return [roadmap.id, null] as const;
+            }
+          })
         );
+
+        const emailsMap: Record<string, UserEmailResponse | null> =
+          Object.fromEntries(emailEntries);
+        setEmails(emailsMap);
+
+        setYourCustomRoadmap(response.result.data);
         setIsLoading(false);
       } catch (error) {
         console.error("Error fetching my roadmap:", error);
@@ -54,7 +77,7 @@ function Dashboard() {
 
     fetchYourCustomRoadmap();
     setYourSharedRoadmap([]);
-  }, []);
+  }, [navigate]);
 
   return (
     <div>
@@ -74,55 +97,47 @@ function Dashboard() {
 
       {/* create roadmap form */}
       {showCreateForm && (
-        <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[120]">
-          <CreateRoadmapForm setOpen={(value) => setShowCreateForm(value)} />
-        </div>
-      )}
-      {showCreateForm && (
-        <div className="absolute top-0 lef-0 h-full w-full bg-black opacity-49 z-[119]"></div>
+        <>
+          <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[120]">
+            <CreateRoadmapForm setOpen={setShowCreateForm} />
+          </div>
+          <div className="absolute top-0 left-0 h-full w-full bg-black opacity-49 z-[119]"></div>
+        </>
       )}
 
-      <div
-        className="absolute inset-0 position-fixed
-       bg-[#0F1415] m-3 z-0 h-[564px] rounded-b-[32px] ml-10 mr-10"
-      >
+      <div className="absolute inset-0 bg-[#0F1415] m-3 z-0 h-[564px] rounded-b-[32px] ml-10 mr-10">
         <div className="relative overflow-hidden">
-          <div
-            className="absolute -top-1/2 left-1/2 -translate-x-1/2 
-               w-[728px] h-[506px] 
-               bg-gradient-to-b from-[#00FFD1] to-[#2400FF] 
-               opacity-60 blur-3xl rounded-full"
-          />
-          <div
-            className="relative w-[720px] left-1/2 -translate-x-1/2  
-                        z-10 text-white pt-40 text-center flex flex-col items-center"
-          >
+          <div className="absolute -top-1/2 left-1/2 -translate-x-1/2 w-[728px] h-[506px] bg-gradient-to-b from-[#00FFD1] to-[#2400FF] opacity-60 blur-3xl rounded-full" />
+          <div className="relative w-[720px] left-1/2 -translate-x-1/2 z-10 text-white pt-40 text-center flex flex-col items-center">
             <p className="font-bold text-7xl mb-5">
               Everything About Website & Beyond
             </p>
-            <p className="text-2xl w-[600px] ">
+            <p className="text-2xl w-[600px]">
               Pellentesque vel consequat amet tincidunt sodales. Idetac
               tristique lectus sed eu consequat egestas dui faucibus.
             </p>
           </div>
         </div>
       </div>
+
       <div className="z-10 pt-[500px] m-10 pb-[40px]">
         <div className="flex flex-col mb-[30px]">
           <div className="text-white text-2xl font-bold text-center pb-[24px]">
             Your progress
           </div>
           {yourSharedRoadmap.length !== 0 && (
-            <div
-              className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1  gap-4 border-[#157EFF] border-solid 
-             bg-[#0F1415] rounded-[32px] p-[40px] border-t-[1.5px] p-[40px]"
-            >
+            <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4 border-[#157EFF] border-solid bg-[#0F1415] rounded-[32px] p-[40px] border-t-[1.5px]">
               {yourSharedRoadmap.map((roadmap) => (
-                <RoadmapItem {...roadmap} key={roadmap.id} />
+                <RoadmapItem
+                  roadmap={roadmap}
+                  key={roadmap.id}
+                  owner={emails[roadmap.id] ?? undefined}
+                />
               ))}
             </div>
           )}
         </div>
+
         <div className="flex flex-col">
           <div className="flex justify-between items-center pb-[24px]">
             <div className="text-white text-2xl font-bold text-center">
@@ -146,12 +161,13 @@ function Dashboard() {
             </div>
           ) : (
             yourCustomRoadmap.length !== 0 && (
-              <div
-                className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4 border-[#157EFF] border-solid 
-      bg-[#0F1415] rounded-[32px] border-t-[1.5px] p-[40px]"
-              >
+              <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4 border-[#157EFF] border-solid bg-[#0F1415] rounded-[32px] border-t-[1.5px] p-[40px]">
                 {yourCustomRoadmap.map((roadmap) => (
-                  <RoadmapItem {...roadmap} key={roadmap.id} />
+                  <RoadmapItem
+                    roadmap={roadmap}
+                    key={roadmap.id}
+                    owner={emails[roadmap.id] ?? undefined}
+                  />
                 ))}
               </div>
             )
@@ -162,17 +178,22 @@ function Dashboard() {
   );
 }
 
-function RoadmapItem(roadmap: RoadmapResponse) {
+function RoadmapItem({
+  roadmap,
+  owner,
+}: {
+  roadmap: RoadmapResponse;
+  owner?: UserEmailResponse | null;
+}) {
   const navigate = useNavigate();
-  const handleClickRoadmap = (id: string) => () => {
-    navigate(`/roadmap/${id}`);
-  };
+  const handleClickRoadmap = (id: string) => () => navigate(`/roadmap/${id}`);
+
   return (
     <div
       className="bg-[#212A2B] p-[24px] rounded-[24px] shadow-inner cursor-pointer"
       style={{
         boxShadow:
-          "inset 0 2px 6px rgba(255, 255, 255, 0.1), inset 0 -2px 6px rgba(0, 0, 0, 0.5)",
+          "inset 0 2px 6px rgba(255,255,255,0.1), inset 0 -2px 6px rgba(0,0,0,0.5)",
       }}
       onClick={handleClickRoadmap(roadmap.id)}
     >
@@ -182,18 +203,13 @@ function RoadmapItem(roadmap: RoadmapResponse) {
       <div className="flex gap-3">
         <div className="flex gap-1 items-center">
           <img
-            src="/images/avatar.jpg"
+            src={owner?.avatar ?? "/images/avatar.jpg"}
             className="rounded-full w-[20px] h-[20px]"
           />
-          <div className="text-[#6C8184]">Xuan Huong</div>
+          <div className="text-[#6C8184]">{owner?.name ?? "Unknown"}</div>
         </div>
-
         <div className="text-[#6C8184]">{roadmap.category.name}</div>
-        <div className="text-[#6C8184]">
-          {/* {roadmap.nodes.length > 1 || 0}{" "}
-          {roadmap.nodes.length > 1 ? "modules" : "module"} */}
-          15 modules
-        </div>
+        <div className="text-[#6C8184]">15 modules</div>
       </div>
     </div>
   );
@@ -204,33 +220,32 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
   const [roadmapCategories, setRoadmapCategories] = useState<RoadmapCategory[]>(
     []
   );
+
   const handleCreateRoadmap = async (data: CreateRoadmapRequest) => {
     try {
       const response = await RoadmapService.createRoadmap(data);
       const id = response?.result?.id;
-      navigate(`/roadmap/edt/${id}`);
+      if (id) navigate(`/roadmap/edt/${id}`);
     } catch (error) {
       console.error("Error creating roadmap:", error);
     }
   };
+
   const schema = yup.object().shape({
     name: yup.string().required("Name is required"),
     description: yup.string().nullable().default(null),
     roadmapCategoryId: yup.string().required("Category is required"),
   });
+
   const { control, handleSubmit } = useForm<CreateRoadmapRequest>({
-    defaultValues: {
-      name: "",
-      description: null,
-      roadmapCategoryId: "",
-    },
+    defaultValues: { name: "", description: null, roadmapCategoryId: "" },
     resolver: yupResolver(schema),
   });
+
   useEffect(() => {
     const getRoadmapCategories = async () => {
       try {
         const response = await RoadmapService.getRoadmapCategories();
-        console.log("Roadmap Categories:", response.result);
         setRoadmapCategories(response.result || []);
       } catch (error) {
         console.error("Error fetching roadmap categories:", error);
@@ -249,10 +264,11 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
           </p>
         </div>
         <IoCloseSharp
-          className="p-2 w-[40px] h-[40px] rounded-lg cursor:pointer hover:bg-gray-200"
+          className="p-2 w-[40px] h-[40px] rounded-lg cursor-pointer hover:bg-gray-200"
           onClick={() => setOpen(false)}
         />
       </div>
+
       <div className="flex flex-col justify-center items-center">
         <StandardInput id="name" label="Name" control={control} required />
         <div className="flex flex-col gap-1 w-full mb-7">
@@ -278,6 +294,7 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
           }))}
         />
       </div>
+
       <div className="flex flex-row justify-between items-start">
         <Button
           text="Cancel"

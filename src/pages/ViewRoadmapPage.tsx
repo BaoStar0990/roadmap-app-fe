@@ -22,6 +22,8 @@ import {
   type NodeTrackingResponse,
   type RoadmapResponse,
 } from "../types/dto/roadmap.dto";
+import { userService } from "../features/auth/services/user.service";
+import type { UserEmailResponse } from "../types/dto/user.dto";
 
 type StateQuiz = {
   roadmapId: string;
@@ -34,6 +36,7 @@ function ViewRoadmapPage() {
   const [edges, setEdges] = useState<Edge[]>([]);
   const [nodeTracking, setNodeTracking] = useState<NodeTrackingResponse[]>();
   const [stateQuiz, setStateQuiz] = useState<StateQuiz>();
+  const [ownerInfo, setOwnerInfo] = useState<UserEmailResponse>();
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -69,11 +72,21 @@ function ViewRoadmapPage() {
       onClick: () => console.log("Delete clicked"),
     },
   ];
+  const fetchOwnerInfo = async (roadmap: RoadmapResponse) => {
+    try {
+      const res = await userService.getEmailsOfUser(undefined, roadmap.ownerId);
+      setOwnerInfo(res.result?.data.at(0));
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   useEffect(() => {
     // get data roadmap
     RoadmapService.getRoadmapById(id || "")
       .then((res) => {
+        if (!res?.result) return;
+
         setRoadmap(res?.result);
         setNodes(convertToTopics(res?.result?.nodes || []));
         setEdges(convertToEdges(res?.result?.edges || []));
@@ -82,6 +95,8 @@ function ViewRoadmapPage() {
           roadmapId: res.result?.id || "",
           title: res.result?.name || "",
         });
+
+        fetchOwnerInfo(res?.result);
       })
       .catch((err) => console.log(err));
     // get node trackings
@@ -106,7 +121,7 @@ function ViewRoadmapPage() {
       <div className="grid grid-cols-4 pt-4 pb-8">
         <div className="col-span-2 col-start-2">
           <div className="flex flex-col gap-3">
-            <div>Create by Xuân Hương</div>
+            <div>Create by {ownerInfo?.name}</div>
             <div className="text-[32px] font-bold">{roadmap?.name}</div>
             <div className="text-[#8A8A8A]">{roadmap?.description}</div>
             <div className="flex flex-row justify-between">
@@ -123,7 +138,7 @@ function ViewRoadmapPage() {
                   backgroundColor="#FDC700"
                 />
               </div>
-              {/* {roadmap?.privileges?.["edit"] && (
+              {roadmap?.permission !== "VIEW" && (
                 <div className="relative">
                   <Button
                     text="Action"
@@ -134,18 +149,7 @@ function ViewRoadmapPage() {
                   />
                   <ActionDropdown isOpen={openAction} items={dropdownItems} />
                 </div>
-              )} */}
-              <div className="relative">
-                <Button
-                  text="Action"
-                  icon={<BsThreeDotsVertical />}
-                  onClick={() => setOpenAction(true)}
-                  border={true}
-                  hoverColor="#eff0f0"
-                />
-                {/* dropdown */}
-                <ActionDropdown isOpen={openAction} items={dropdownItems} />
-              </div>
+              )}
             </div>
           </div>
         </div>

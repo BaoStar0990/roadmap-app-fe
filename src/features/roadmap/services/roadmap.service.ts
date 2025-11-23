@@ -22,7 +22,7 @@ export const RoadmapService = {
   }: {
     size: number;
     page: number;
-  }): Promise<ApiResponse<PageResponse<RoadmapResponse>>> => {
+  }): Promise<ApiResponse<PageResponse<RoadmapResponse[]>>> => {
     const url = "/api/roadmap/my-roadmap";
     const params = { size, page };
     return axiosInstance.get(url, { params });

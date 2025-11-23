@@ -8,11 +8,10 @@ export type RoadmapResponse = {
   description?: string;
   nodes: NodeResponse[];
   edges: EdgeResponse[];
-  privileges: {
-    [key: string]: boolean;
-  };
   scope: string;
   category: RoadmapCategory;
+  ownerId: string;
+  permission: string;
 };
 
 export type CreateRoadmapRequest = {

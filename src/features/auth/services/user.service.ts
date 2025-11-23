@@ -50,7 +50,8 @@ export const userService = {
     return axiosInstance.post(url, { email });
   },
   getEmailsOfUser: (
-    email: string,
+    email?: string,
+    userId?: string,
     page: number = 0,
     size: number = 10
   ): Promise<ApiResponse<PageResponse<UserEmailResponse[]>>> => {
@@ -59,6 +60,7 @@ export const userService = {
         page,
         size,
         email,
+        userId,
       },
     });
   },
