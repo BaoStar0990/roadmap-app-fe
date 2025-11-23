@@ -166,7 +166,7 @@ function EditorRoadmapPage() {
     <div className="h-screen w-full flex flex-col">
       <ToastContainer
         position="top-right"
-        autoClose={3000}
+        autoClose={2000}
         hideProgressBar={false}
         newestOnTop={false}
         closeOnClick={false}
