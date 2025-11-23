@@ -1,6 +1,6 @@
 "use client"
 
-import { Box, Dialog, DialogTitle, IconButton, Menu, MenuItem } from "@mui/material"
+import { Box, Dialog, DialogTitle, IconButton } from "@mui/material"
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded"
 import FeedCard from "./FeedCard";
 import { useEffect, useState } from "react";
