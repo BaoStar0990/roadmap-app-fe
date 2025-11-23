@@ -99,7 +99,7 @@ function ViewRoadmapPage() {
         fetchOwnerInfo(res?.result);
       })
       .catch((err) => console.log(err));
-    // get node trackings
+    // get node tracking
     RoadmapService.getTracking(id || "").then((res) => {
       console.log(res.result);
       if (res.result?.nodeTrackingStatus)
