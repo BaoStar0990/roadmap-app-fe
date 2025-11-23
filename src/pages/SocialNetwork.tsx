@@ -22,17 +22,19 @@ import { getUserRoadmap } from '../store/slices/roadmap/userRoadmapSlice.slice'
 
 export default function SocialPage() {
 
+  const dispatch = useAppDispatch()
+
   const [feeds, setFeeds] = useState<FeedResponse[] | undefined>([]);
   const [reaction, setReaction] = useState<Reaction | null>(null);
   const prevReaction = useRef<Reaction | null>(null);
-
-  const dispatch = useAppDispatch()
 
   // FeedDetailCard open once
   const [detailOpen, setDetailOpen] = useState(false)
   const [selectedFeed, setSelectedFeed] = useState<FeedResponse | null>(null)
 
   const handleLike = async (newReaction: Reaction | null, prevReaction: Reaction | null) => {
+
+    console.log(newReaction)
 
     if (feeds === undefined) return;
     for (const feed of feeds) {
@@ -64,6 +66,18 @@ export default function SocialPage() {
         feed.id === reaction?.feedId ? { ...feed, reactType: reaction.label } : feed
       )
     );
+
+    setSelectedFeed(prevFeed => {
+
+      if (!prevFeed || !reaction) return prevFeed;
+
+      return {
+        ...prevFeed,
+        reactType: reaction.label,
+      };
+
+    })
+
   };
 
   const getFeeds = async () => {
@@ -117,7 +131,7 @@ export default function SocialPage() {
                   }}
                   getFeeds={() => getFeeds()}
                   onOpenDetail={(feed?: FeedResponse) => {
-                    if(!feed) return
+                    if (!feed) return
                     setSelectedFeed(feed)
                   }}
                   setDetailOpen={(isOpen: boolean) => setDetailOpen(isOpen)}
@@ -173,6 +187,9 @@ export default function SocialPage() {
           feed={selectedFeed}
           onClose={() => setDetailOpen(false)}
           isDetailOpen={detailOpen}
+          handleLike={(reaction) => {
+            setReaction(reaction)
+          }}
         />
       )}
     </div>

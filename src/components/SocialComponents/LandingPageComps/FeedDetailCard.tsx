@@ -1,6 +1,6 @@
 "use client"
 
-import { Box, Dialog, DialogTitle, IconButton, Menu, MenuItem} from "@mui/material"
+import { Box, Dialog, DialogTitle, IconButton } from "@mui/material"
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded"
 import FeedCard from "./FeedCard";
 import { useEffect, useState } from "react";
@@ -8,11 +8,12 @@ import { feedService } from "../../../features/social-network/apis/feed.service"
 import type { FeedResponse } from "../../../types/dto/feed.dto";
 import type { CommentResponse } from "../../../types/dto/comment.dto";
 import { CustomDialogContent } from "../ReuseComps/custom/CustomDialogContent";
+import type { Reaction } from "../../../const/ReactionTypes";
 
 
-const FeedDetailCard = ({ feed, onClose, isDetailOpen }: { feed?: FeedResponse; onClose: () => void; isDetailOpen: boolean }) => {
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
-    const [selectedCommentId, setSelectedCommentId] = useState<string | null>(null)
+const FeedDetailCard = ({ feed, onClose, isDetailOpen, handleLike }: { feed?: FeedResponse; onClose: () => void; isDetailOpen: boolean; handleLike: (reaction: Reaction) => void; }) => {
+    // const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    // const [selectedCommentId, setSelectedCommentId] = useState<string | null>(null)
     const [comments, setComments] = useState<CommentResponse[]>([])
 
     useEffect(() => {
@@ -35,15 +36,15 @@ const FeedDetailCard = ({ feed, onClose, isDetailOpen }: { feed?: FeedResponse; 
     //     setSelectedCommentId(commentId)
     // }
 
-    const handleMenuClose = () => {
-        setAnchorEl(null)
-        setSelectedCommentId(null)
-    }
+    // const handleMenuClose = () => {
+    //     setAnchorEl(null)
+    //     setSelectedCommentId(null)
+    // }
 
-    const handleMenuAction = (action: string) => {
-        console.log(`[v0] ${action} comment ${selectedCommentId}`)
-        handleMenuClose()
-    }
+    // const handleMenuAction = (action: string) => {
+    //     console.log(`[v0] ${action} comment ${selectedCommentId}`)
+    //     handleMenuClose()
+    // }
 
     return (
         <Dialog open={true} onClose={onClose} maxWidth="sm" fullWidth
@@ -76,52 +77,7 @@ const FeedDetailCard = ({ feed, onClose, isDetailOpen }: { feed?: FeedResponse; 
                     padding: 0
                 }}
             >
-                <div className="">{feed ? <FeedCard feed={feed} comments={comments} handleLike={() => { } } onOpenDetail={() => {}} openDetail={isDetailOpen} setDetailOpen={() => {}} selectedFeed={undefined} /> : "Feed Card"}</div>
-
-                <Menu
-                    anchorEl={anchorEl}
-                    open={Boolean(anchorEl)}
-                    onClose={handleMenuClose}
-                    anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-                    transformOrigin={{ vertical: "top", horizontal: "right" }}
-                    slotProps={{
-                        paper: {
-                            sx: {
-                                backgroundColor: "#1e293b",
-                                borderRadius: "8px",
-                                border: "1px solid #334155",
-                            },
-                        },
-                    }}
-                >
-                    <MenuItem
-                        onClick={() => handleMenuAction("Edit")}
-                        sx={{
-                            color: "#e2e8f0",
-                            "&:hover": { backgroundColor: "#334155" },
-                        }}
-                    >
-                        Edit
-                    </MenuItem>
-                    <MenuItem
-                        onClick={() => handleMenuAction("Delete")}
-                        sx={{
-                            color: "#e2e8f0",
-                            "&:hover": { backgroundColor: "#334155" },
-                        }}
-                    >
-                        Delete
-                    </MenuItem>
-                    <MenuItem
-                        onClick={() => handleMenuAction("Report")}
-                        sx={{
-                            color: "#ef4444",
-                            "&:hover": { backgroundColor: "#334155" },
-                        }}
-                    >
-                        Report
-                    </MenuItem>
-                </Menu>
+                <div className="">{feed ? <FeedCard feed={feed} comments={comments} handleLike={handleLike} onOpenDetail={() => { }} openDetail={isDetailOpen} setDetailOpen={() => { }} selectedFeed={undefined} /> : "Feed Card"}</div>
             </CustomDialogContent>
         </Dialog>
     )

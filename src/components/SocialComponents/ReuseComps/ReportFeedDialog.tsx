@@ -14,10 +14,12 @@ import {
   Button as MuiButton,
 } from '@mui/material'
 import { X } from 'lucide-react'
+import { feedService } from '../../../features/social-network/apis/feed.service'
 
 interface ReportDialogProps {
   open: boolean
-  onOpenChange: (open: boolean) => void
+  onOpenChange: (open: boolean) => void,
+  feedId: string | null | undefined
 }
 
 const reportTypes = [
@@ -30,16 +32,26 @@ const reportTypes = [
   'Other',
 ]
 
-export default function FeedReportDialog({ open, onOpenChange }: ReportDialogProps) {
+export default function FeedReportDialog({ open, onOpenChange, feedId }: ReportDialogProps) {
   const [reportType, setReportType] = useState('')
   const [reason, setReason] = useState('')
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     // Handle report submission here
     console.log('Report submitted:', { reportType, reason })
-    
+
+    try {
+
+      if (feedId){
+        await feedService.reportFeed(feedId, { type: reportType, reason: reason })
+      }
+
+    } catch (error) {
+      console.log("Error report feed: ", error)
+    }
+
     // Reset form and close dialog
     setReportType('')
     setReason('')
