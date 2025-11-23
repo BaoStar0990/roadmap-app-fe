@@ -129,7 +129,6 @@ function EditorRoadmapPage() {
     };
   }, [id, userId, roadmapCategories, setNodes, setEdges]);
 
-  // fetch data
   useEffect(() => {
     if (id === undefined) {
       toast.error("URR is invalid");

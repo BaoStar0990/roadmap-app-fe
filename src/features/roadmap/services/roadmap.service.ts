@@ -3,6 +3,7 @@ import type {
   PageResponse,
 } from "../../../types/dto/api-response.dto";
 import type {
+  AccessStatusRoadmap,
   CreateRoadmapRequest,
   FileResponse,
   NodeTrackingResponse,
@@ -81,5 +82,12 @@ export const RoadmapService = {
         "Content-Type": "multipart/form-data",
       },
     });
+  },
+  updateScopeRoadmap(
+    roadmapId: string,
+    scope: AccessStatusRoadmap
+  ): Promise<ApiResponse<boolean>> {
+    const url = `/api/roadmap/scope/${roadmapId}`;
+    return axiosInstance.patch(url, { scope });
   },
 };

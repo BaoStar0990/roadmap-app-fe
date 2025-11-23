@@ -6,7 +6,7 @@ const RoadmapLinkImage = ({ url }: { url: string }) => {
 
     useEffect(() => {
         // setImageUrl(`https://api.microlink.io/?url=${encodeURIComponent(url)}&screenshot=true&meta=false&embed=screenshot.url&force=true`);
-        setImageUrl(url);
+        setImageUrl(url);    
     }, [url]);
 
     // useEffect(() => {
