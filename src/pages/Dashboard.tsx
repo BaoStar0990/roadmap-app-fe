@@ -1,9 +1,9 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { FaCirclePlus } from "react-icons/fa6";
-import { IoCloseSharp } from "react-icons/io5";
+import { IoCloseSharp, IoSearch } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { Bounce, ToastContainer } from "react-toastify";
 import * as yup from "yup";
@@ -12,6 +12,8 @@ import FloatingSelect from "../components/FloatingSelect/FloatingSelect";
 import StandardInput from "../components/StandardInput/StandardInput";
 import { userService } from "../features/auth/services/user.service";
 import { RoadmapService } from "../features/roadmap/services/roadmap.service";
+import { RxTrackNext, RxTrackPrevious } from "react-icons/rx";
+
 import type {
   CreateRoadmapRequest,
   RoadmapCategory,
@@ -21,63 +23,190 @@ import type { UserEmailResponse } from "../types/dto/user.dto";
 
 function Dashboard() {
   const navigate = useNavigate();
+
+  // data lists
   const [yourCustomRoadmap, setYourCustomRoadmap] = useState<RoadmapResponse[]>(
     []
   );
   const [yourSharedRoadmap, setYourSharedRoadmap] = useState<RoadmapResponse[]>(
     []
   );
+
   const [emails, setEmails] = useState<
     Record<string, UserEmailResponse | null>
   >({});
+
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    const fetchYourCustomRoadmap = async () => {
-      try {
-        setIsLoading(true);
-        const response = await RoadmapService.getMyRoadmap({
-          size: 5,
-          page: 1,
-        });
-        if (!response?.result?.data) return;
+  // === Pagination state for "My Roadmaps" ===
+  const [myPage, setMyPage] = useState<number>(1);
+  const mySize = 6;
+  const [myTotalPages, setMyTotalPages] = useState<number>(1);
+  const [myTotalElements, setMyTotalElements] = useState<number | null>(null);
 
-        // fetch owner emails
-        const emailEntries = await Promise.all(
-          response.result.data.map(async (roadmap) => {
+  // === Pagination state for "Shared With Me" ===
+  const [sharedPage, setSharedPage] = useState<number>(1);
+  const sharedSize = 6;
+  const [sharedTotalPages, setSharedTotalPages] = useState<number>(1);
+  const [sharedTotalElements, setSharedTotalElements] = useState<number | null>(
+    null
+  );
+
+  // read pagination
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const extractPagination = (response: any, pageSize: number) => {
+    const meta = response?.result;
+    let totalPages: number | undefined = undefined;
+    let totalElements: number | null = null;
+    if (meta) {
+      if (typeof meta.totalPages === "number") totalPages = meta.totalPages;
+      if (typeof meta.totalElements === "number")
+        totalElements = meta.totalElements;
+    }
+    if (
+      totalPages === undefined &&
+      typeof response?.result?.total === "number"
+    ) {
+      totalElements = response.result.total;
+      totalPages = Math.max(1, Math.ceil(totalElements ?? 0 / pageSize));
+    }
+
+    if (totalPages === undefined) {
+      totalPages = 1;
+    }
+
+    return { totalPages, totalElements };
+  };
+
+  // fetch emails for a list of roadmaps
+  const fetchEmailsForRoadmaps = useCallback(
+    async (roadmaps: RoadmapResponse[]) => {
+      try {
+        const entries = await Promise.all(
+          roadmaps.map(async (r) => {
+            if (Object.prototype.hasOwnProperty.call(emails, r.id)) {
+              return [r.id, emails[r.id]] as const;
+            }
             try {
               const res = await userService.getEmailsOfUser(
                 undefined,
-                roadmap.ownerId
+                r.ownerId
               );
-              return [roadmap.id, res.result?.data.at(0) ?? null] as const;
+              return [r.id, res.result?.data?.at(0) ?? null] as const;
             } catch (err) {
-              console.error(err);
-              return [roadmap.id, null] as const;
+              console.error("Error fetching email for roadmap", r.id, err);
+              return [r.id, null] as const;
             }
           })
         );
+        const map = Object.fromEntries(entries);
+        setEmails((prev) => ({ ...prev, ...map }));
+      } catch (err) {
+        console.error("Error in fetchEmailsForRoadmaps", err);
+      }
+    },
+    [emails]
+  );
 
-        const emailsMap: Record<string, UserEmailResponse | null> =
-          Object.fromEntries(emailEntries);
-        setEmails(emailsMap);
+  // fetch my roadmaps
+  const fetchMyRoadmaps = useCallback(
+    async (pageToFetch = myPage, sizeToFetch = mySize) => {
+      try {
+        setIsLoading(true);
+        const response = await RoadmapService.getMyRoadmap({
+          size: sizeToFetch,
+          page: pageToFetch,
+        });
 
-        setYourCustomRoadmap(response.result.data);
+        const data: RoadmapResponse[] = response?.result?.data ?? [];
+        const { totalPages, totalElements } = extractPagination(
+          response,
+          sizeToFetch
+        );
+
+        setYourCustomRoadmap(data);
+        setMyTotalPages(totalPages ?? 1);
+        setMyTotalElements(totalElements ?? null);
+
+        // fetch emails
+        if (data.length > 0) await fetchEmailsForRoadmaps(data);
+
         setIsLoading(false);
       } catch (error) {
         console.error("Error fetching my roadmap:", error);
+        setIsLoading(false);
         if (error instanceof AxiosError) {
           if (error.response?.data?.code === 1003) {
             navigate("/auth/?section=sign-in");
           }
         }
       }
-    };
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [myPage, mySize]
+  );
 
-    fetchYourCustomRoadmap();
-    setYourSharedRoadmap([]);
-  }, [navigate]);
+  // fetch shared roadmaps
+  const fetchSharedRoadmaps = useCallback(
+    async (pageToFetch = sharedPage, sizeToFetch = sharedSize) => {
+      try {
+        setIsLoading(true);
+        const response = await RoadmapService.getAccessibleRoadmaps({
+          size: sizeToFetch,
+          page: pageToFetch,
+        });
+
+        const data: RoadmapResponse[] = response?.result?.data ?? [];
+        const { totalPages, totalElements } = extractPagination(
+          response,
+          sizeToFetch
+        );
+
+        setYourSharedRoadmap(data);
+        setSharedTotalPages(totalPages ?? 1);
+        setSharedTotalElements(totalElements ?? null);
+
+        // fetch emails
+        if (data.length > 0) await fetchEmailsForRoadmaps(data);
+
+        setIsLoading(false);
+      } catch (error) {
+        console.error("Error fetching shared roadmap:", error);
+        setIsLoading(false);
+        if (error instanceof AxiosError) {
+          if (error.response?.data?.code === 1003) {
+            navigate("/auth/?section=sign-in");
+          }
+        }
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sharedPage, sharedSize]
+  );
+
+  // initial load
+  useEffect(() => {
+    fetchMyRoadmaps(1, mySize);
+    fetchSharedRoadmaps(1, sharedSize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // refetch when page/size changes
+  useEffect(() => {
+    fetchMyRoadmaps(myPage, mySize);
+  }, [myPage, mySize, fetchMyRoadmaps]);
+
+  useEffect(() => {
+    fetchSharedRoadmaps(sharedPage, sharedSize);
+  }, [sharedPage, sharedSize, fetchSharedRoadmaps]);
+
+  // page jump
+  const goMyPrev = () => setMyPage((p) => Math.max(1, p - 1));
+  const goMyNext = () => setMyPage((p) => Math.min(myTotalPages, p + 1));
+  const goSharedPrev = () => setSharedPage((p) => Math.max(1, p - 1));
+  const goSharedNext = () =>
+    setSharedPage((p) => Math.min(sharedTotalPages, p + 1));
 
   return (
     <div>
@@ -122,27 +251,115 @@ function Dashboard() {
 
       <div className="z-10 pt-[500px] m-10 pb-[40px]">
         <div className="flex flex-col mb-[30px]">
-          <div className="text-white text-2xl font-bold text-center pb-[24px]">
-            Your progress
+          <div className="flex flex-row justify-between items-center">
+            <div className="text-white text-2xl font-bold text-center pb-[24px]">
+              Shared With Me
+            </div>
+            <div
+              className="flex flex-row justify-center items-center text-white 
+                text-sm font-bold text-center border-1 border border-gray-600 rounded-md px-2 py-1"
+            >
+              <input type="text" className="focus:outline-none" />
+              <IoSearch className="cursor-pointer hover:scale-120 transform duration-200" />
+            </div>{" "}
           </div>
-          {yourSharedRoadmap.length !== 0 && (
-            <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4 border-[#157EFF] border-solid bg-[#0F1415] rounded-[32px] p-[40px] border-t-[1.5px]">
-              {yourSharedRoadmap.map((roadmap) => (
-                <RoadmapItem
-                  roadmap={roadmap}
-                  key={roadmap.id}
-                  owner={emails[roadmap.id] ?? undefined}
-                />
-              ))}
+
+          {isLoading && yourSharedRoadmap.length === 0 ? (
+            <div className="flex justify-center items-center py-20">
+              <div className="animate-spin rounded-full h-10 w-10 border-4 border-gray-300 border-t-[#157EFF]"></div>
+            </div>
+          ) : yourSharedRoadmap.length !== 0 ? (
+            <>
+              <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4 border-[#157EFF] border-solid bg-[#0F1415] rounded-[32px] p-[40px] border-t-[1.5px]">
+                {yourSharedRoadmap.map((roadmap) => (
+                  <RoadmapItem
+                    roadmap={roadmap}
+                    key={roadmap.id}
+                    owner={emails[roadmap.id] ?? undefined}
+                  />
+                ))}
+              </div>
+
+              {/* shared pagination */}
+              <div className="mt-4 flex items-center justify-between gap-4">
+                <div className="text-sm text-gray-300">
+                  {sharedTotalElements !== null ? (
+                    <span>
+                      Hiển thị trang <strong>{sharedPage}</strong> /{" "}
+                      <strong>{sharedTotalPages}</strong> — tổng{" "}
+                      <strong>{sharedTotalElements}</strong> roadmap
+                    </span>
+                  ) : (
+                    <span>
+                      Trang <strong>{sharedPage}</strong> /{" "}
+                      <strong>{sharedTotalPages}</strong>
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 text-white">
+                  <button
+                    onClick={goSharedPrev}
+                    disabled={sharedPage === 1 || isLoading}
+                    className="px-4 py-2 rounded-xl border border-gray-600 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <RxTrackPrevious />
+                  </button>
+
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: sharedTotalPages }, (_, i) => i + 1)
+                      .slice(
+                        Math.max(0, sharedPage - 3),
+                        Math.min(sharedTotalPages, sharedPage + 2)
+                      )
+                      .map((p) => (
+                        <button
+                          key={p}
+                          onClick={() => setSharedPage(p)}
+                          disabled={isLoading}
+                          className={`w-9 h-9 rounded-full text-sm flex items-center justify-center ${
+                            p === sharedPage
+                              ? "bg-[#157EFF] text-white"
+                              : "bg-transparent border border-gray-700"
+                          }`}
+                        >
+                          {p}
+                        </button>
+                      ))}
+                  </div>
+
+                  <button
+                    onClick={goSharedNext}
+                    disabled={sharedPage === sharedTotalPages || isLoading}
+                    className="px-4 py-2 rounded-xl border border-gray-600 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <RxTrackNext />
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="py-8 text-center text-gray-400">
+              Không có roadmap được chia sẻ.
             </div>
           )}
         </div>
 
         <div className="flex flex-col">
           <div className="flex justify-between items-center pb-[24px]">
-            <div className="text-white text-2xl font-bold text-center">
-              Your custom roadmaps
+            <div className="flex flex-row gap-4 justify-center items-center">
+              <div className="text-white text-2xl font-bold text-center">
+                My Roadmaps
+              </div>
+              <div
+                className="flex flex-row justify-center items-center text-white 
+                text-sm font-bold text-center border-1 border border-gray-600 rounded-md px-2 py-1"
+              >
+                <input type="text" className="focus:outline-none" />
+                <IoSearch className="cursor-pointer hover:scale-120 transform duration-200" />
+              </div>
             </div>
+
             <Button
               text="Create"
               icon={<FaCirclePlus />}
@@ -155,12 +372,12 @@ function Dashboard() {
             />
           </div>
 
-          {isLoading ? (
+          {isLoading && yourCustomRoadmap.length === 0 ? (
             <div className="flex justify-center items-center py-20">
               <div className="animate-spin rounded-full h-10 w-10 border-4 border-gray-300 border-t-[#157EFF]"></div>
             </div>
-          ) : (
-            yourCustomRoadmap.length !== 0 && (
+          ) : yourCustomRoadmap.length !== 0 ? (
+            <>
               <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4 border-[#157EFF] border-solid bg-[#0F1415] rounded-[32px] border-t-[1.5px] p-[40px]">
                 {yourCustomRoadmap.map((roadmap) => (
                   <RoadmapItem
@@ -170,7 +387,69 @@ function Dashboard() {
                   />
                 ))}
               </div>
-            )
+
+              {/* my roadmaps pagination */}
+              <div className="mt-4 flex items-center justify-between gap-4">
+                <div className="text-sm text-gray-300">
+                  {myTotalElements !== null ? (
+                    <span>
+                      Hiển thị trang <strong>{myPage}</strong> /{" "}
+                      <strong>{myTotalPages}</strong> — tổng{" "}
+                      <strong>{myTotalElements}</strong> roadmap
+                    </span>
+                  ) : (
+                    <span>
+                      Trang <strong>{myPage}</strong> /{" "}
+                      <strong>{myTotalPages}</strong>
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2  text-white">
+                  <button
+                    onClick={goMyPrev}
+                    disabled={myPage === 1 || isLoading}
+                    className="px-4 py-2 rounded-xl border border-gray-600 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <RxTrackPrevious />
+                  </button>
+
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: myTotalPages }, (_, i) => i + 1)
+                      .slice(
+                        Math.max(0, myPage - 3),
+                        Math.min(myTotalPages, myPage + 2)
+                      )
+                      .map((p) => (
+                        <button
+                          key={p}
+                          onClick={() => setMyPage(p)}
+                          disabled={isLoading}
+                          className={`w-9 h-9 rounded-full text-sm flex items-center justify-center ${
+                            p === myPage
+                              ? "bg-[#157EFF] text-white"
+                              : "bg-transparent border border-gray-700"
+                          }`}
+                        >
+                          {p}
+                        </button>
+                      ))}
+                  </div>
+
+                  <button
+                    onClick={goMyNext}
+                    disabled={myPage === myTotalPages || isLoading}
+                    className="px-4 py-2 rounded-xl border border-gray-600 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <RxTrackNext />
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="py-8 text-center text-gray-400">
+              Bạn chưa có roadmap nào.
+            </div>
           )}
         </div>
       </div>
@@ -237,7 +516,7 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
     roadmapCategoryId: yup.string().required("Category is required"),
   });
 
-  const { control, handleSubmit } = useForm<CreateRoadmapRequest>({
+  const { control, handleSubmit, register } = useForm<CreateRoadmapRequest>({
     defaultValues: { name: "", description: null, roadmapCategoryId: "" },
     resolver: yupResolver(schema),
   });
@@ -277,7 +556,7 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
           </label>
           <textarea
             id="description"
-            {...control.register("description")}
+            {...register("description")}
             rows={4}
             className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500"
             placeholder="Enter roadmap description..."
