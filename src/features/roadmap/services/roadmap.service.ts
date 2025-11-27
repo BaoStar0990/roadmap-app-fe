@@ -19,25 +19,29 @@ export const RoadmapService = {
   getMyRoadmap: ({
     size,
     page,
+    search,
   }: {
     size: number;
     page: number;
+    search?: string;
   }): Promise<ApiResponse<PageResponse<RoadmapResponse[]>>> => {
     const url = "/api/roadmap/my-roadmap";
-    const params = { size, page };
+    const params = { size, page, search };
     return axiosInstance.get(url, { params });
   },
   getAccessibleRoadmaps: ({
     size,
     page,
     scope,
+    search,
   }: {
     size: number;
     page: number;
     scope?: AccessStatusRoadmap;
+    search?: string;
   }): Promise<ApiResponse<PageResponse<RoadmapResponse[]>>> => {
     const url = "/api/roadmap/accessible";
-    const params = { size, page, scope };
+    const params = { size, page, scope, search };
     return axiosInstance.get(url, { params });
   },
   getRoadmapById: (id: string): Promise<ApiResponse<RoadmapResponse>> => {

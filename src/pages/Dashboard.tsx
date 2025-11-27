@@ -39,19 +39,21 @@ function Dashboard() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  // === Pagination state for "My Roadmaps" ===
+  // Pagination state for My Roadmaps
   const [myPage, setMyPage] = useState<number>(1);
   const mySize = 6;
   const [myTotalPages, setMyTotalPages] = useState<number>(1);
   const [myTotalElements, setMyTotalElements] = useState<number | null>(null);
+  const [searchMy, setSearchMy] = useState<string>("");
 
-  // === Pagination state for "Shared With Me" ===
+  // Pagination state for Shared With Me
   const [sharedPage, setSharedPage] = useState<number>(1);
   const sharedSize = 6;
   const [sharedTotalPages, setSharedTotalPages] = useState<number>(1);
   const [sharedTotalElements, setSharedTotalElements] = useState<number | null>(
     null
   );
+  const [searchShared, setSearchShared] = useState<string>("");
 
   // read pagination
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -111,12 +113,13 @@ function Dashboard() {
 
   // fetch my roadmaps
   const fetchMyRoadmaps = useCallback(
-    async (pageToFetch = myPage, sizeToFetch = mySize) => {
+    async (pageToFetch = myPage, sizeToFetch = mySize, search = searchMy) => {
       try {
         setIsLoading(true);
         const response = await RoadmapService.getMyRoadmap({
           size: sizeToFetch,
           page: pageToFetch,
+          search,
         });
 
         const data: RoadmapResponse[] = response?.result?.data ?? [];
@@ -144,17 +147,22 @@ function Dashboard() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [myPage, mySize]
+    [myPage, mySize, searchMy]
   );
 
   // fetch shared roadmaps
   const fetchSharedRoadmaps = useCallback(
-    async (pageToFetch = sharedPage, sizeToFetch = sharedSize) => {
+    async (
+      pageToFetch = sharedPage,
+      sizeToFetch = sharedSize,
+      search = searchShared
+    ) => {
       try {
         setIsLoading(true);
         const response = await RoadmapService.getAccessibleRoadmaps({
           size: sizeToFetch,
           page: pageToFetch,
+          search,
         });
 
         const data: RoadmapResponse[] = response?.result?.data ?? [];
@@ -182,7 +190,7 @@ function Dashboard() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sharedPage, sharedSize]
+    [sharedPage, sharedSize, searchShared]
   );
 
   // initial load
@@ -259,7 +267,12 @@ function Dashboard() {
               className="flex flex-row justify-center items-center text-white 
                 text-sm font-bold text-center border-1 border border-gray-600 rounded-md px-2 py-1"
             >
-              <input type="text" className="focus:outline-none" />
+              <input
+                type="text"
+                className="focus:outline-none"
+                onChange={(e) => setSearchShared(e.target.value)}
+                value={searchShared}
+              />
               <IoSearch className="cursor-pointer hover:scale-120 transform duration-200" />
             </div>{" "}
           </div>
@@ -355,7 +368,11 @@ function Dashboard() {
                 className="flex flex-row justify-center items-center text-white 
                 text-sm font-bold text-center border-1 border border-gray-600 rounded-md px-2 py-1"
               >
-                <input type="text" className="focus:outline-none" />
+                <input
+                  type="text"
+                  className="focus:outline-none"
+                  onChange={(e) => setSearchMy(e.target.value)}
+                />
                 <IoSearch className="cursor-pointer hover:scale-120 transform duration-200" />
               </div>
             </div>
