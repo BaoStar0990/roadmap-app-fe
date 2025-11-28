@@ -194,6 +194,27 @@ Hãy bắt đầu từ các topic cơ bản và tiến dần đến các topic n
     });
   }, []);
 
+  // Sync tracking status into nodes when nodeTracking changes
+  useEffect(() => {
+    if (nodeTracking && nodeTracking.length > 0 && nodes.length > 0) {
+      setNodes((prevNodes) =>
+        prevNodes.map((node) => {
+          const tracking = nodeTracking.find((t) => t.nodeId === node.id);
+          if (tracking && node.data?.trackingStatus !== tracking.trackingStatus) {
+            return {
+              ...node,
+              data: {
+                ...node.data,
+                trackingStatus: tracking.trackingStatus,
+              },
+            };
+          }
+          return node;
+        })
+      );
+    }
+  }, [nodeTracking]);
+
   useEffect(() => {
     console.log("nodes change", nodes);
   }, [nodes]);
