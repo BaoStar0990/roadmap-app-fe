@@ -13,6 +13,8 @@ import TextAlign from "./components/TextAlign";
 import TextColor from "./components/TextColor";
 import Dimension from "./Dimension";
 import TextSize from "./TextSize";
+import { FaFilePdf, FaPlus, FaTrash, FaExternalLinkAlt } from "react-icons/fa";
+import { HiOutlineDocumentText } from "react-icons/hi";
 
 interface PropertiesProps {
   id: string;
@@ -35,6 +37,8 @@ function ResourceProperties({
   const [prevLabel, setPreLabel] = useState(data?.label ?? "");
 
   const [openResource, setOpenResource] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const handlePositionChange = (position: { x: number; y: number }) => {
     updateNode(id, (node) => ({
@@ -107,10 +111,28 @@ function ResourceProperties({
     try {
       console.log(resource);
       if (resource.file && roadmapId) {
+        setIsUploading(true);
+        setUploadProgress(0);
+        
+        // Simulate progress (since actual progress depends on axios config)
+        const progressInterval = setInterval(() => {
+          setUploadProgress((prev) => {
+            if (prev >= 90) {
+              clearInterval(progressInterval);
+              return prev;
+            }
+            return prev + 10;
+          });
+        }, 200);
+
         const response = await RoadmapService.uploadResource(
           roadmapId,
           resource.file
         );
+        
+        clearInterval(progressInterval);
+        setUploadProgress(100);
+        
         const newResource = {
           title: resource.title,
           url: response.result?.url,
@@ -122,9 +144,18 @@ function ResourceProperties({
             resources: [...(data.resources || []), newResource],
           },
         }));
+        
+        // Small delay before closing to show 100%
+        setTimeout(() => {
+          setIsUploading(false);
+          setUploadProgress(0);
+          setOpenResource(false);
+        }, 500);
       }
     } catch (err) {
       console.log(err);
+      setIsUploading(false);
+      setUploadProgress(0);
     }
   };
 
@@ -190,34 +221,63 @@ function ResourceProperties({
         onMeasuredChange={handleMeasuredChange}
       />
       <div>
-        <div className="font-thin text-sm text-gray-600 text-[14px]">
-          RESOURCE
+        <div className="font-thin text-sm text-gray-600 text-[14px] mb-2">
+          RESOURCES
         </div>
-        <div className="space-y-1">
-          {data.resources?.map((r, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <a
-                href={r.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline cursor-pointer text-blue-600 hover:text-blue-800"
-                onClick={(e) => e.stopPropagation()}
+        <div className="space-y-2">
+          {data.resources && data.resources.length > 0 ? (
+            data.resources.map((r, i) => (
+              <div
+                key={i}
+                className="group flex items-center gap-3 p-3 bg-gradient-to-r from-gray-50 to-white border border-gray-200 rounded-xl hover:border-blue-300 hover:shadow-sm transition-all duration-200"
               >
-                {r.title}
-              </a>
-
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  removeResource(id, i);
-                }}
-                className="text-red-500 hover:text-red-700 font-bold"
-                type="button"
-              >
-                ×
-              </button>
+                <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <FaFilePdf className="w-5 h-5 text-red-500" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <a
+                    href={r.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm font-medium text-gray-800 hover:text-blue-600 transition-colors truncate block"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {r.title}
+                  </a>
+                  <p className="text-xs text-gray-400">PDF Document</p>
+                </div>
+                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <a
+                    href={r.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                    onClick={(e) => e.stopPropagation()}
+                    title="Open in new tab"
+                  >
+                    <FaExternalLinkAlt className="w-3.5 h-3.5" />
+                  </a>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeResource(id, i);
+                    }}
+                    className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    type="button"
+                    title="Remove resource"
+                  >
+                    <FaTrash className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="flex flex-col items-center justify-center py-6 text-center bg-gray-50 rounded-xl border-2 border-dashed border-gray-200">
+              <HiOutlineDocumentText className="w-10 h-10 text-gray-300 mb-2" />
+              <p className="text-sm text-gray-500">No resources yet</p>
+              <p className="text-xs text-gray-400">Add PDF files to this node</p>
             </div>
-          ))}
+          )}
         </div>
       </div>
       <BackgroundNode
@@ -242,17 +302,24 @@ function ResourceProperties({
       <div>
         <button
           onClick={() => setOpenResource(true)}
-          className="px-3 py-1 rounded bg-blue-600 text-white"
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 text-white font-medium hover:from-blue-600 hover:to-purple-700 transition-all shadow-md hover:shadow-lg"
         >
+          <FaPlus className="w-4 h-4" />
           Add Resource
         </button>
 
         <AddResourceModal
           open={openResource}
-          onClose={() => setOpenResource(false)}
+          onClose={() => {
+            if (!isUploading) {
+              setOpenResource(false);
+            }
+          }}
           onSubmit={handleAddFile}
           accept="application/pdf"
           initialTitle=""
+          isUploading={isUploading}
+          uploadProgress={uploadProgress}
         />
       </div>
     </div>
