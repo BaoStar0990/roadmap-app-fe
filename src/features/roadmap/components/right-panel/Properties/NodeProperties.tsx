@@ -96,8 +96,11 @@ function NodeProperties({
   useEffect(() => {}, [updateNode]);
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <div className="font-thin text-sm text-gray-600 text-[14px]">LABEL</div>
+      {/* Label Input */}
+      <div className="bg-gray-50 rounded-xl p-3">
+        <label className="flex items-center gap-2 mb-2">
+          <span className="font-medium text-sm text-gray-700">Label</span>
+        </label>
         <input
           value={tempLabel}
           onChange={(e) => {
@@ -117,37 +120,48 @@ function NodeProperties({
           onFocus={() => {
             setPreLabel(tempLabel);
           }}
-          className="w-full p-2 border border-gray-300 rounded-md mt-1"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all"
+          placeholder="Enter node label..."
         />
       </div>
+      
+      {/* Dimension */}
       <Dimension
         measured={measured}
         position={position}
         onPositionChange={handlePositionChange}
         onMeasuredChange={handleMeasuredChange}
       />
-      <div>
-        <div className="font-thin text-sm text-gray-600 text-[14px]">
-          NODE COLOR
-        </div>
+      
+      {/* Quick Node Colors */}
+      <div className="bg-gray-50 rounded-xl p-3">
+        <label className="font-medium text-sm text-gray-700 mb-2 block">Quick Colors</label>
         <NodeColor
           bgColor={style?.backgroundColor || "#fbbf24"}
           borderColor={style?.borderColor || "#000000"}
           onChange={handleSetColor}
         />
       </div>
+      
+      {/* Fill Color */}
       <BackgroundNode
         color={style?.backgroundColor || "#fbbf24"}
         onChange={handleSetBgColor}
       />
+      
+      {/* Border Color */}
       <BorderNode
         color={style?.borderColor || "#000000"}
         onChange={handleSetBorderColor}
       />
+      
+      {/* Text Color */}
       <TextColor
         color={style?.color || "#000000"}
         onChange={handleSetTextColor}
       />
+      
+      {/* Text Size */}
       <TextSize
         textSize={style?.fontSize || 14}
         onTextSizeChange={handleSetTextSize}

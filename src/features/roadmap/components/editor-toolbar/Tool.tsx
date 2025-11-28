@@ -24,21 +24,21 @@ function Tool({
   return (
     <div
       key={group.name}
-      className="relative w-[50px] flex flex-row gap-0 items-end justify-center"
+      className="relative w-[52px] flex flex-row gap-0 items-end justify-center"
     >
       {expand === group.name && (
         <div
-          className="group absolute z-110 bottom-10 -left-1/2 translate-x-1/3 rounded-[8px] shadow-xl
-                  border p-2 flex flex-col justify-start bg-[#090B0C]"
+          className="group absolute z-110 bottom-14 left-1/2 -translate-x-1/2 rounded-xl shadow-2xl
+                  border border-gray-700 p-2 flex flex-col justify-start bg-gray-900 min-w-[160px]"
         >
           {group.items.map((item) => (
             <div
               key={item.type}
-              className={`text-white grid grid-cols-[14px_32px_1fr] justify-items-start content-center gap-1
-                                    p-2 cursor-pointer rounded-[8px] hover:bg-[#0c8ce9] ${
+              className={`text-white grid grid-cols-[16px_28px_1fr] items-center gap-2
+                                    px-3 py-2.5 cursor-pointer rounded-lg transition-all duration-150 hover:bg-blue-500 ${
                                       itemChooses.get(group.name)?.type ===
                                       item.type
-                                        ? "bg-[#0c8ce9] group-hover:bg-transparent"
+                                        ? "bg-blue-600"
                                         : ""
                                     }`}
               onClick={() => {
@@ -46,11 +46,13 @@ function Tool({
                 setExpand(null);
               }}
             >
-              {itemChooses.get(group.name)?.label === item.label && (
-                <IoCheckmark className="col-start-1 col-span-1 w-[12px] h-[12px]" />
-              )}
-              <div className="col-start-2 col-span-1">{item.img}</div>
-              <div className="text-xs text-nowrap col-start-3">
+              <div className="col-start-1 w-4 h-4 flex items-center justify-center">
+                {itemChooses.get(group.name)?.label === item.label && (
+                  <IoCheckmark className="w-4 h-4 text-white" />
+                )}
+              </div>
+              <div className="col-start-2 text-lg">{item.img}</div>
+              <div className="text-sm text-nowrap col-start-3 font-medium">
                 {item.label}
               </div>
             </div>
@@ -65,10 +67,16 @@ function Tool({
         }}
         onClick={() => setExpand(group.name)}
         draggable
-        className="p-1  flex flex-row text-center hover:bg-gray-200 cursor-pointer rounded-sm"
+        className={`p-2.5 flex flex-row items-center gap-0.5 text-center cursor-pointer rounded-xl transition-all duration-150 ${
+          expand === group.name 
+            ? 'bg-blue-100 text-blue-600' 
+            : 'hover:bg-gray-100 text-gray-600 hover:text-gray-800'
+        }`}
       >
-        <div>{itemChooses.get(group.name)?.img}</div>
-        <span className="text-xs translate-y-1/2">{group.items.length}</span>
+        <div className="text-xl">{itemChooses.get(group.name)?.img}</div>
+        <span className="text-[10px] font-semibold bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded-full">
+          {group.items.length}
+        </span>
       </div>
     </div>
   );

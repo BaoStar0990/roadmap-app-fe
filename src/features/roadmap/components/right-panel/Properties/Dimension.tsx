@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TbDimensions, TbArrowsMaximize, TbLink, TbLinkOff } from "react-icons/tb";
 
 interface DimensionProps {
   position?: {
@@ -19,6 +20,14 @@ const round = (value?: number, decimals = 1) => {
   return Math.round(value * factor) / factor;
 };
 
+// Preset sizes for quick selection
+const sizePresets = [
+  { label: "S", width: 120, height: 40, desc: "Small" },
+  { label: "M", width: 180, height: 50, desc: "Medium" },
+  { label: "L", width: 240, height: 60, desc: "Large" },
+  { label: "XL", width: 300, height: 80, desc: "Extra Large" },
+];
+
 function Dimension({
   measured,
   position,
@@ -29,6 +38,8 @@ function Dimension({
   const [y, setY] = useState<number>(round(position?.y, 1));
   const [w, setW] = useState<number>(round(measured?.width, 1));
   const [h, setH] = useState<number>(round(measured?.height, 1));
+  const [lockAspectRatio, setLockAspectRatio] = useState(false);
+  const [aspectRatio, setAspectRatio] = useState(1);
 
   useEffect(() => {
     const active = document.activeElement as HTMLElement | null;
@@ -40,6 +51,9 @@ function Dimension({
       setY(round(position?.y, 1));
       setW(round(measured?.width, 1));
       setH(round(measured?.height, 1));
+      if (measured?.width && measured?.height) {
+        setAspectRatio(measured.width / measured.height);
+      }
     }
   }, [position?.x, position?.y, measured?.width, measured?.height]);
 
@@ -56,62 +70,184 @@ function Dimension({
     if (onMeasuredChange) onMeasuredChange({ w, h });
   };
 
+  const handleWidthChange = (newWidth: number) => {
+    setW(newWidth);
+    if (lockAspectRatio) {
+      const newHeight = Math.round(newWidth / aspectRatio);
+      setH(newHeight);
+    }
+  };
+
+  const handleHeightChange = (newHeight: number) => {
+    setH(newHeight);
+    if (lockAspectRatio) {
+      const newWidth = Math.round(newHeight * aspectRatio);
+      setW(newWidth);
+    }
+  };
+
+  const applyPreset = (preset: typeof sizePresets[0]) => {
+    setW(preset.width);
+    setH(preset.height);
+    if (onMeasuredChange) onMeasuredChange({ w: preset.width, h: preset.height });
+  };
+
   return (
-    <div className="grid grid-flow-row grid-cols-2 gap-4 dimension-root">
-      <div className="flex flex-row items-center gap-2">
-        <div className="font-thin text-sm text-gray-600 text-[14px]">X</div>
-        <input
-          className="min-w-15"
-          type="number"
-          value={Number.isFinite(x) ? x : ""}
-          onChange={(e) => {
-            const val = e.target.value === "" ? 0 : Number(e.target.value);
-            setX(val);
-          }}
-          onBlur={handleXBlur}
-        />
+    <div className="bg-gray-50 rounded-xl p-3 dimension-root space-y-4">
+      {/* Position Section */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <TbDimensions className="w-4 h-4 text-gray-500" />
+          <span className="font-medium text-sm text-gray-700">Position</span>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {/* Position X */}
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-gray-500">X</label>
+            <input
+              type="number"
+              value={Number.isFinite(x) ? x : ""}
+              onChange={(e) => {
+                const val = e.target.value === "" ? 0 : Number(e.target.value);
+                setX(val);
+              }}
+              onBlur={handleXBlur}
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+            />
+          </div>
+
+          {/* Position Y */}
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-gray-500">Y</label>
+            <input
+              type="number"
+              value={Number.isFinite(y) ? y : ""}
+              onChange={(e) => {
+                const val = e.target.value === "" ? 0 : Number(e.target.value);
+                setY(val);
+              }}
+              onBlur={handleYBlur}
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="flex flex-row items-center gap-2">
-        <div className="font-thin text-sm text-gray-600 text-[14px]">Y</div>
-        <input
-          className="min-w-15"
-          type="number"
-          value={Number.isFinite(y) ? y : ""}
-          onChange={(e) => {
-            const val = e.target.value === "" ? 0 : Number(e.target.value);
-            setY(val);
-          }}
-          onBlur={handleYBlur}
-        />
-      </div>
+      {/* Size Section */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <TbArrowsMaximize className="w-4 h-4 text-gray-500" />
+            <span className="font-medium text-sm text-gray-700">Size</span>
+          </div>
+          <button
+            onClick={() => setLockAspectRatio(!lockAspectRatio)}
+            className={`p-1.5 rounded-md transition-all duration-200 ${
+              lockAspectRatio 
+                ? 'bg-indigo-100 text-indigo-600' 
+                : 'bg-gray-200 text-gray-500 hover:bg-gray-300'
+            }`}
+            title={lockAspectRatio ? "Unlock aspect ratio" : "Lock aspect ratio"}
+          >
+            {lockAspectRatio ? <TbLink className="w-4 h-4" /> : <TbLinkOff className="w-4 h-4" />}
+          </button>
+        </div>
 
-      <div className="flex flex-row items-center gap-2">
-        <div className="font-thin text-sm text-gray-600 text-[14px]">W</div>
-        <input
-          className="min-w-15"
-          type="number"
-          value={Number.isFinite(w) ? w : ""}
-          onChange={(e) => {
-            const val = e.target.value === "" ? 0 : Number(e.target.value);
-            setW(val);
-          }}
-          onBlur={handleWBlur}
-        />
-      </div>
+        {/* Size Presets */}
+        <div className="flex gap-2 mb-3">
+          {sizePresets.map((preset) => (
+            <button
+              key={preset.label}
+              onClick={() => applyPreset(preset)}
+              className={`
+                flex-1 py-1.5 px-2 rounded-lg text-xs font-medium
+                border-2 transition-all duration-200
+                ${w === preset.width && h === preset.height
+                  ? 'border-indigo-500 bg-indigo-50 text-indigo-600'
+                  : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50'
+                }
+              `}
+              title={`${preset.desc} (${preset.width}×${preset.height})`}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
 
-      <div className="flex flex-row items-center gap-2">
-        <div className="font-thin text-sm text-gray-600 text-[14px]">H</div>
-        <input
-          className="min-w-15"
-          type="number"
-          value={Number.isFinite(h) ? h : ""}
-          onChange={(e) => {
-            const val = e.target.value === "" ? 0 : Number(e.target.value);
-            setH(val);
-          }}
-          onBlur={handleHBlur}
-        />
+        {/* Width & Height Inputs */}
+        <div className="grid grid-cols-2 gap-3 mb-3">
+          {/* Width */}
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-gray-500">Width</label>
+            <input
+              type="number"
+              value={Number.isFinite(w) ? w : ""}
+              onChange={(e) => {
+                const val = e.target.value === "" ? 0 : Number(e.target.value);
+                handleWidthChange(val);
+              }}
+              onBlur={handleWBlur}
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+            />
+          </div>
+
+          {/* Height */}
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-gray-500">Height</label>
+            <input
+              type="number"
+              value={Number.isFinite(h) ? h : ""}
+              onChange={(e) => {
+                const val = e.target.value === "" ? 0 : Number(e.target.value);
+                handleHeightChange(val);
+              }}
+              onBlur={handleHBlur}
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+            />
+          </div>
+        </div>
+
+        {/* Width Slider */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-medium text-gray-500">Width</label>
+            <span className="text-xs text-indigo-600 font-medium">{w}px</span>
+          </div>
+          <input
+            type="range"
+            min="50"
+            max="500"
+            value={w}
+            onChange={(e) => {
+              const val = Number(e.target.value);
+              handleWidthChange(val);
+            }}
+            onMouseUp={handleWBlur}
+            onTouchEnd={handleWBlur}
+            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+          />
+        </div>
+
+        {/* Height Slider */}
+        <div className="space-y-2 mt-3">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-medium text-gray-500">Height</label>
+            <span className="text-xs text-indigo-600 font-medium">{h}px</span>
+          </div>
+          <input
+            type="range"
+            min="20"
+            max="300"
+            value={h}
+            onChange={(e) => {
+              const val = Number(e.target.value);
+              handleHeightChange(val);
+            }}
+            onMouseUp={handleHBlur}
+            onTouchEnd={handleHBlur}
+            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+          />
+        </div>
       </div>
     </div>
   );

@@ -37,7 +37,7 @@ function LeftMenu({ onOpen }: LeftMenuProps) {
       <Link to="/profile" className="text-white hover:underline">
         Profile
       </Link>
-      <Link to="#" className="text-white hover:underline">
+      <Link to="/about" className="text-white hover:underline">
         About
       </Link>
     </div>

@@ -28,6 +28,8 @@ import type {
   RoadmapCategory,
   RoadmapResponse,
 } from "../types/dto/roadmap.dto";
+import { useUndoRedo } from "../features/roadmap/hooks/useUndoRedo";
+import { UndoRedoContext } from "../features/roadmap/context/UndoRedoContext";
 
 function EditorRoadmapPage() {
   const { id } = useParams();
@@ -38,6 +40,36 @@ function EditorRoadmapPage() {
   const [roadmapCategories, setRoadmapCategories] = useState<RoadmapCategory[]>(
     []
   );
+
+  // Undo/Redo hook
+  const { undo, redo, canUndo, canRedo, takeSnapshot } = useUndoRedo(
+    nodes,
+    edges,
+    setNodes,
+    setEdges
+  );
+
+  // Keyboard shortcut for Undo/Redo
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "z") {
+        if (e.shiftKey) {
+          e.preventDefault();
+          redo();
+        } else {
+          e.preventDefault();
+          undo();
+        }
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === "y") {
+        e.preventDefault();
+        redo();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [undo, redo]);
 
   const dispatch = useAppDispatch();
   const selectedId = useAppSelector(
@@ -163,49 +195,59 @@ function EditorRoadmapPage() {
   }, [id]);
 
   return (
-    <div className="h-screen w-full flex flex-col">
-      <ToastContainer
-        position="top-right"
-        autoClose={2000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick={false}
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-        transition={Bounce}
-      />
-      {roadmap && (
-        <>
-          <EditorHeader roadmap={roadmap} setRoadmap={setRoadmap} />
-          <Allotment
-            key={selectedId ? "withRight" : "noRight"}
-            defaultSizes={selectedId ? [200, 50] : [200]}
-          >
-            {/* MIDDLE PANE */}
-            <Allotment.Pane className="h-full w-full relative">
-              <RoadmapCanvas
-                roadmapId={id || ""}
-                nodes={nodes}
-                edges={edges}
-                setNodes={setNodes}
-                setEdges={setEdges}
-              />
-              <EditorToolbar />
-            </Allotment.Pane>
+    <UndoRedoContext.Provider value={{ undo, redo, canUndo, canRedo, takeSnapshot }}>
+      <div className="h-screen w-full flex flex-col bg-gray-100">
+        <ToastContainer
+          position="top-right"
+          autoClose={2000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick={false}
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="light"
+          transition={Bounce}
+        />
+        {roadmap && (
+          <>
+            <EditorHeader roadmap={roadmap} setRoadmap={setRoadmap} />
+            <div className="flex-1 overflow-hidden">
+              <Allotment
+                key={selectedId ? "withRight" : "noRight"}
+                defaultSizes={selectedId ? [200, 70] : [200]}
+              >
+                {/* MIDDLE PANE - Canvas */}
+                <Allotment.Pane className="h-full w-full relative">
+                  <div className="h-full w-full bg-white rounded-tl-2xl shadow-inner overflow-hidden">
+                    <RoadmapCanvas
+                      roadmapId={id || ""}
+                      nodes={nodes}
+                      edges={edges}
+                      setNodes={setNodes}
+                      setEdges={setEdges}
+                    />
+                    <EditorToolbar />
+                  </div>
+                </Allotment.Pane>
 
-            {/* RIGHT PANEL */}
-            {selectedId && (
-              <Allotment.Pane>
-                <RightPanel />
-              </Allotment.Pane>
-            )}
-          </Allotment>
-        </>
-      )}
-    </div>
+                {/* RIGHT PANEL */}
+                {selectedId && (
+                  <Allotment.Pane 
+                    minSize={280}
+                    maxSize={400}
+                    className="bg-white border-l border-gray-200 shadow-lg"
+                  >
+                    <RightPanel />
+                  </Allotment.Pane>
+                )}
+              </Allotment>
+            </div>
+          </>
+        )}
+      </div>
+    </UndoRedoContext.Provider>
   );
 }
 

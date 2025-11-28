@@ -17,7 +17,7 @@ import {
 
 import "@xyflow/react/dist/style.css";
 import "allotment/dist/style.css";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useContext } from "react";
 import {
   ContentNodeTypes,
   CustomeNodeTypes,
@@ -39,6 +39,7 @@ import {
   convertToNodeRequest,
 } from "./utils/convert-data";
 import ResourceNode from "./components/nodes/ResourceNode";
+import { UndoRedoContext } from "./context/UndoRedoContext";
 
 function RoadmapEditor({
   roadmapId,
@@ -54,6 +55,8 @@ function RoadmapEditor({
   setEdges: (edges: Edge[]) => void;
 }) {
   const reactFlow = useReactFlow();
+  const undoRedoContext = useContext(UndoRedoContext);
+  const takeSnapshot = undoRedoContext?.takeSnapshot;
 
   const dispatch = useAppDispatch();
 
@@ -70,6 +73,14 @@ function RoadmapEditor({
   // // thêm trình xử lý sự kiện
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
+      // Take snapshot before changes for undo/redo
+      const hasSignificantChange = changes.some(
+        (c) => c.type === "remove" || c.type === "add" || c.type === "position"
+      );
+      if (hasSignificantChange && takeSnapshot) {
+        takeSnapshot();
+      }
+
       const updated = applyNodeChanges(changes, nodes);
       const nodeChanges = convertNodeChangesToNodes(changes, nodes);
       if (updated.length < nodes.length) {
@@ -98,11 +109,19 @@ function RoadmapEditor({
       }
       setNodes(updated);
     },
-    [nodes]
+    [nodes, takeSnapshot]
   );
 
   const onEdgesChange = useCallback(
     (changes: EdgeChange[]) => {
+      // Take snapshot before changes for undo/redo
+      const hasSignificantChange = changes.some(
+        (c) => c.type === "remove" || c.type === "add"
+      );
+      if (hasSignificantChange && takeSnapshot) {
+        takeSnapshot();
+      }
+
       const updated = applyEdgeChanges(changes, edges);
       const edgeChanges = convertEdgeChangesToEdges(changes, edges);
       if (updated.length < edges.length) {
@@ -130,11 +149,16 @@ function RoadmapEditor({
 
       setEdges(updated);
     },
-    [edges]
+    [edges, takeSnapshot]
   );
 
   const onConnect = useCallback(
     (params: Connection) => {
+      // Take snapshot before adding edge
+      if (takeSnapshot) {
+        takeSnapshot();
+      }
+
       const edgeId =
         typeof crypto !== "undefined" && crypto.randomUUID
           ? crypto.randomUUID()
@@ -159,7 +183,7 @@ function RoadmapEditor({
 
       socket.emit("update_edge_roadmap", requestData);
     },
-    [edges, setEdges]
+    [edges, setEdges, takeSnapshot]
   );
 
   // định nghĩa các loại custom node, edge
@@ -185,6 +209,12 @@ function RoadmapEditor({
     const nodeType = event.dataTransfer.getData("application/reactflow");
     console.log("Node type:", nodeType);
     if (!nodeType) return;
+
+    // Take snapshot before adding node
+    if (takeSnapshot) {
+      takeSnapshot();
+    }
+
     const position = { x: event.clientX - 250, y: event.clientY - 40 };
 
     const baseData: NodeData = {
