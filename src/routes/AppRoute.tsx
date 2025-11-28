@@ -3,6 +3,7 @@ import { USER_ROLES } from "../constants/app-config";
 import Account from "../features/auth/account";
 import Login from "../features/auth/login/Login";
 import AboutUs from "../pages/AboutUs";
+import Billing from "../pages/Billing";
 import Dashboard from "../pages/Dashboard";
 import EditorRoadmapPage from "../pages/EditorRoadmapPage";
 import Forbidden from "../pages/errors/Forbidden";
@@ -21,6 +22,16 @@ function AppRoute() {
         <Route path="/" element={<Layout />}>
           <Route index element={<HomePage />}></Route>
           <Route path="/about" element={<AboutUs />} />
+          <Route
+            path="/billing"
+            element={
+              <ProtectedRoute
+                requiredRoles={[USER_ROLES.STUDENT, USER_ROLES.TEACHER]}
+              >
+                <Billing />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/auth" element={<Login />} />
           <Route
             path="/dashboard"
