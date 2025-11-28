@@ -96,6 +96,25 @@ function ViewRoadmapPage() {
       const res = await RoadmapService.getTracking(id || "");
       if (res.result?.nodeTrackingStatus) {
         setNodeTracking(res.result?.nodeTrackingStatus);
+        
+        // Update nodes with new tracking status
+        setNodes((prevNodes) =>
+          prevNodes.map((node) => {
+            const tracking = res.result?.nodeTrackingStatus.find(
+              (t) => t.nodeId === node.id
+            );
+            if (tracking) {
+              return {
+                ...node,
+                data: {
+                  ...node.data,
+                  trackingStatus: tracking.trackingStatus,
+                },
+              };
+            }
+            return node;
+          })
+        );
       }
     } catch (err) {
       console.error(err);

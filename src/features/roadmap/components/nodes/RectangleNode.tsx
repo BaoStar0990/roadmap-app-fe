@@ -7,6 +7,8 @@ import {
   type NodeProps,
 } from "@xyflow/react";
 import { useState } from "react";
+import { FaCheck } from "react-icons/fa6";
+import { NodeTrackingEnum } from "../../../../types/dto/roadmap.dto";
 
 export const RectangleNode = (props: NodeProps<Node>) => {
   const { id, data, selected } = props;
@@ -18,6 +20,7 @@ export const RectangleNode = (props: NodeProps<Node>) => {
 
   const measured = node?.measured;
   const style = node?.style;
+  const isDone = data?.trackingStatus === NodeTrackingEnum.DONE;
 
   return (
     <div
@@ -74,6 +77,13 @@ export const RectangleNode = (props: NodeProps<Node>) => {
       >
         {data?.label as string}
       </div>
+
+      {/* Tick icon for completed nodes */}
+      {isDone && (
+        <div className="absolute -top-2 -right-2 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center shadow-md border-2 border-white z-10">
+          <FaCheck className="w-2.5 h-2.5 text-white" />
+        </div>
+      )}
 
       <Handle
         id="right-in"
