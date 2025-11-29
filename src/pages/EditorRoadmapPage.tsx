@@ -38,6 +38,7 @@ function EditorRoadmapPage() {
   const [nodes, setNodes] = useNodesState<Node>([]);
   const [edges, setEdges] = useEdgesState<Edge>([]);
   const [roadmap, setRoadmap] = useState<RoadmapResponse>();
+  const [isLoading, setIsLoading] = useState(true);
   const [roadmapCategories, setRoadmapCategories] = useState<RoadmapCategory[]>(
     []
   );
@@ -169,6 +170,7 @@ function EditorRoadmapPage() {
       toast.error("URR is invalid");
       return;
     }
+    setIsLoading(true);
     // fetch data
     RoadmapService.getRoadmapById(id)
       .then((res) => {
@@ -187,6 +189,9 @@ function EditorRoadmapPage() {
           return;
         }
         toast.error("Error loading data");
+      })
+      .finally(() => {
+        setIsLoading(false);
       });
 
     // fetch category
@@ -219,7 +224,14 @@ function EditorRoadmapPage() {
           theme="light"
           transition={Bounce}
         />
-        {roadmap && (
+        {isLoading ? (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+              <p className="text-gray-500">Loading roadmap...</p>
+            </div>
+          </div>
+        ) : roadmap ? (
           <>
             <EditorHeader roadmap={roadmap} setRoadmap={setRoadmap} />
             <div className="flex-1 overflow-hidden">
@@ -254,6 +266,12 @@ function EditorRoadmapPage() {
               </Allotment>
             </div>
           </>
+        ) : (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+              <p className="text-gray-500">Roadmap not found</p>
+            </div>
+          </div>
         )}
       </div>
     </UndoRedoContext.Provider>
