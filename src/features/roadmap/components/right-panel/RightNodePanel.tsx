@@ -255,7 +255,7 @@ function RightNodePanel(props: RightNodePanelProps) {
     <div className="h-full">
       {type === CustomeNodeTypes.RECTANGLE_TOPIC ? (
         <>
-          <div className="h-full w-full p-5 flex flex-col">
+          <div className="h-full w-full p-5 pb-0 flex flex-col overflow-y-auto">
             <div className="mb-4">
               <h2 className="text-lg font-semibold text-gray-800 mb-1">Node Properties</h2>
               <p className="text-sm text-gray-500">Edit the properties of the selected node</p>
@@ -416,7 +416,7 @@ function RightNodePanel(props: RightNodePanelProps) {
             
             <NodeProperties {...props} />
             
-            <div className="mt-4 pt-4 border-t border-gray-200">
+            <div className="mt-4 pt-4 pb-6 border-t border-gray-200">
               <button
                 onClick={() => setOpenContent(true)}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-500 to-blue-500 text-white text-sm font-medium rounded-xl hover:from-purple-600 hover:to-blue-600 transition-all duration-200 shadow-sm"
