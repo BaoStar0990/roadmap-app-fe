@@ -69,6 +69,9 @@ function EditorHeader({
             roadmapId={roadmap.id}
             setOpen={setOpenAcess}
             scope={roadmap.scope}
+            onScopeChange={(newScope) => {
+              setRoadmap({ ...roadmap, scope: newScope });
+            }}
           />
         </div>
       )}

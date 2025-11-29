@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TbDimensions, TbArrowsMaximize, TbLink, TbLinkOff } from "react-icons/tb";
 
 interface DimensionProps {
@@ -40,6 +40,18 @@ function Dimension({
   const [h, setH] = useState<number>(round(measured?.height, 1));
   const [lockAspectRatio, setLockAspectRatio] = useState(false);
   const [aspectRatio, setAspectRatio] = useState(1);
+  
+  // Use refs to track the latest values for callbacks
+  const wRef = useRef(w);
+  const hRef = useRef(h);
+  
+  useEffect(() => {
+    wRef.current = w;
+  }, [w]);
+  
+  useEffect(() => {
+    hRef.current = h;
+  }, [h]);
 
   useEffect(() => {
     const active = document.activeElement as HTMLElement | null;
@@ -64,25 +76,31 @@ function Dimension({
     if (onPositionChange) onPositionChange({ x, y });
   };
   const handleWBlur = () => {
-    if (onMeasuredChange) onMeasuredChange({ w, h });
+    // Use refs to get the latest values
+    if (onMeasuredChange) onMeasuredChange({ w: wRef.current, h: hRef.current });
   };
   const handleHBlur = () => {
-    if (onMeasuredChange) onMeasuredChange({ w, h });
+    // Use refs to get the latest values
+    if (onMeasuredChange) onMeasuredChange({ w: wRef.current, h: hRef.current });
   };
 
   const handleWidthChange = (newWidth: number) => {
     setW(newWidth);
+    wRef.current = newWidth;
     if (lockAspectRatio) {
       const newHeight = Math.round(newWidth / aspectRatio);
       setH(newHeight);
+      hRef.current = newHeight;
     }
   };
 
   const handleHeightChange = (newHeight: number) => {
     setH(newHeight);
+    hRef.current = newHeight;
     if (lockAspectRatio) {
       const newWidth = Math.round(newHeight * aspectRatio);
       setW(newWidth);
+      wRef.current = newWidth;
     }
   };
 

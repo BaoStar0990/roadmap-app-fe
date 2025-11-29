@@ -44,6 +44,11 @@ function ViewRoadmapPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [showContent, setShowContent] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [focusStartTime, setFocusStartTime] = useState<number | null>(null);
+  const [focusElapsed, setFocusElapsed] = useState(0);
+  const [showFocusSummary, setShowFocusSummary] = useState(false);
+  const [finalFocusTime, setFinalFocusTime] = useState(0);
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -81,6 +86,37 @@ function ViewRoadmapPage() {
       },
     },
   ];
+
+  // Focus timer effect
+  useEffect(() => {
+    if (isFullscreen) {
+      setFocusStartTime(Date.now());
+      setFocusElapsed(0);
+    } else {
+      setFocusStartTime(null);
+    }
+  }, [isFullscreen]);
+
+  useEffect(() => {
+    if (!isFullscreen || !focusStartTime) return;
+    
+    const interval = setInterval(() => {
+      setFocusElapsed(Math.floor((Date.now() - focusStartTime) / 1000));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isFullscreen, focusStartTime]);
+
+  const formatFocusTime = (seconds: number) => {
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    if (hrs > 0) {
+      return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
   const fetchOwnerInfo = async (roadmap: RoadmapResponse) => {
     try {
       const res = await userService.getEmailsOfUser(undefined, roadmap.ownerId);
@@ -184,6 +220,11 @@ Hãy bắt đầu từ các topic cơ bản và tiến dần đến các topic n
       })
       .catch((err) => {
         console.log(err);
+        // Check for 403 Forbidden error
+        if (err?.response?.status === 403) {
+          navigate("/forbidden");
+          return;
+        }
         setIsLoading(false);
       });
     // get node tracking
@@ -280,45 +321,113 @@ Hãy bắt đầu từ các topic cơ bản và tiến dần đến các topic n
       
       {/* Header Section */}
       <div className={`bg-white shadow-sm border-b border-gray-100 transition-all duration-700 relative z-60 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
-        <div className="max-w-4xl mx-auto px-6 py-8">
-          <div className="flex flex-col gap-4">
-            {/* Author */}
-            <div className={`flex items-center gap-2 text-sm text-gray-500 transition-all duration-500 delay-100 ${showContent ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}`}>
-              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-purple-400 to-blue-400 flex items-center justify-center text-white font-medium text-xs">
-                {ownerInfo?.name?.charAt(0)?.toUpperCase() || "U"}
+        <div className="max-w-4xl mx-auto px-6 py-6">
+          <div className="flex flex-col gap-3">
+            {/* Top Row: Author + Progress */}
+            <div className={`flex items-center justify-between transition-all duration-500 delay-100 ${showContent ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}`}>
+              {/* Author */}
+              <div className="flex items-center gap-2 text-sm text-gray-500">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-r from-purple-400 to-blue-400 flex items-center justify-center text-white font-medium text-xs">
+                  {ownerInfo?.name?.charAt(0)?.toUpperCase() || "U"}
+                </div>
+                <span>Created by <span className="font-medium text-gray-700">{ownerInfo?.name}</span></span>
               </div>
-              <span>Created by <span className="font-medium text-gray-700">{ownerInfo?.name}</span></span>
+              
+              {/* Progress Stats */}
+              <div className="flex flex-row items-center gap-2 text-sm">
+                <div className="bg-green-100 text-green-700 font-semibold rounded-lg px-3 py-1">
+                  {Math.round(
+                    ((nodeTracking
+                      ? nodeTracking.filter((n) => n.trackingStatus === "DONE")
+                          .length
+                      : 0) /
+                      (nodeTracking ? nodeTracking.length : 1)) *
+                      10000
+                  ) / 100}% DONE
+                </div>
+                <LuDot className="text-gray-300 hidden sm:block" />
+                <div className="text-gray-600 hidden sm:block">
+                  <span className="font-semibold text-green-600">
+                    {nodeTracking?.filter((n) => n.trackingStatus === "DONE").length}
+                  </span>{" "}
+                  Completed
+                </div>
+                <LuDot className="text-gray-300 hidden md:block" />
+                <div className="text-gray-600 hidden md:block">
+                  <span className="font-semibold text-yellow-600">
+                    {nodeTracking?.filter((n) => n.trackingStatus === "IN_PROGRESS").length}
+                  </span>{" "}
+                  In progress
+                </div>
+                <LuDot className="text-gray-300 hidden md:block" />
+                <div className="text-gray-600 hidden md:block">
+                  <span className="font-semibold text-gray-500">
+                    {nodeTracking?.filter((n) => n.trackingStatus === "SKIP").length}
+                  </span>{" "}
+                  Skip
+                </div>
+                <LuDot className="text-gray-300 hidden lg:block" />
+                <div className="text-gray-600 hidden lg:block">
+                  <span className="font-semibold">{nodeTracking?.length}</span> Total
+                </div>
+              </div>
             </div>
             
             {/* Title */}
-            <h1 className={`text-3xl md:text-4xl font-bold text-gray-900 leading-tight transition-all duration-500 delay-200 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+            <h1 className={`text-2xl md:text-3xl font-bold text-gray-900 leading-tight transition-all duration-500 delay-200 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
               {roadmap?.name}
             </h1>
             
             {/* Description */}
-            <p className={`text-gray-500 text-base leading-relaxed max-w-2xl transition-all duration-500 delay-300 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-              {roadmap?.description}
-            </p>
+            {roadmap?.description && (
+              <div className={`transition-all duration-500 delay-300 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+                <p className={`text-gray-500 text-sm leading-relaxed max-w-3xl transition-all duration-300 ${!isDescriptionExpanded ? 'line-clamp-2' : ''}`}>
+                  {roadmap?.description}
+                </p>
+                {roadmap?.description.length > 150 && (
+                  <button
+                    onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
+                    className="text-purple-500 hover:text-purple-600 text-xs font-medium mt-1 transition-colors duration-200 flex items-center gap-1"
+                  >
+                    {isDescriptionExpanded ? (
+                      <>
+                        <span>Thu gọn</span>
+                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                        </svg>
+                      </>
+                    ) : (
+                      <>
+                        <span>Xem thêm</span>
+                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            )}
             
             {/* Action Buttons */}
-            <div className={`flex flex-row justify-between items-center mt-2 transition-all duration-500 delay-400 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-              <div className="flex flex-row gap-3">
+            <div className={`flex flex-row justify-between items-center mt-1 transition-all duration-500 delay-400 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+              <div className="flex flex-row gap-2">
                 <button
                   onClick={() => navigate("/dashboard")}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-gray-100 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-200 transition-all duration-200 border border-gray-200"
+                  className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-200 transition-all duration-200 border border-gray-200"
                 >
                   <IoMdArrowBack className="w-4 h-4" />
                   Back
                 </button>
                 <button
-                  className="flex items-center gap-2 px-5 py-2.5 bg-amber-400 text-amber-900 text-sm font-medium rounded-xl hover:bg-amber-500 transition-all duration-200 shadow-sm hover:shadow-md"
+                  className="flex items-center gap-2 px-4 py-2 bg-amber-400 text-amber-900 text-sm font-medium rounded-xl hover:bg-amber-500 transition-all duration-200 shadow-sm hover:shadow-md"
                 >
                   <IoShareSocialOutline className="w-4 h-4" />
                   Share
                 </button>
                 <button
                   onClick={handleSummarize}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-500 to-blue-500 text-white text-sm font-medium rounded-xl hover:from-purple-600 hover:to-blue-600 transition-all duration-200 shadow-md hover:shadow-lg"
+                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-blue-500 text-white text-sm font-medium rounded-xl hover:from-purple-600 hover:to-blue-600 transition-all duration-200 shadow-md hover:shadow-lg"
                 >
                   <IoSparkles className="w-4 h-4" />
                   Summarize
@@ -328,61 +437,15 @@ Hãy bắt đầu từ các topic cơ bản và tiến dần đến các topic n
                 <div className="relative z-50">
                   <button
                     onClick={() => setOpenAction(true)}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-white text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-50 transition-all duration-200 border border-gray-200"
+                    className="flex items-center gap-2 px-3 py-2 bg-white text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-50 transition-all duration-200 border border-gray-200"
                   >
                     <BsThreeDotsVertical className="w-4 h-4" />
-                    Action
+                    Actions
                   </button>
                   <ActionDropdown isOpen={openAction} items={dropdownItems} />
                 </div>
               )}
             </div>
-          </div>
-        </div>
-      </div>
-      
-      {/* Progress Section */}
-      <div className={`max-w-4xl mx-auto px-6 py-6 transition-all duration-700 delay-500 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
-          <div className="flex flex-row justify-between items-center">
-            <div className="flex flex-row items-center flex-wrap gap-x-1 gap-y-2 text-sm">
-              <div className="bg-green-100 text-green-700 font-semibold rounded-lg px-3 py-1">
-                {Math.round(
-                  ((nodeTracking
-                    ? nodeTracking.filter((n) => n.trackingStatus === "DONE")
-                        .length
-                    : 0) /
-                    (nodeTracking ? nodeTracking.length : 1)) *
-                    10000
-                ) / 100}% DONE
-              </div>
-              <LuDot className="text-gray-300" />
-              <div className="text-gray-600">
-                <span className="font-semibold text-green-600">
-                  {nodeTracking?.filter((n) => n.trackingStatus === "DONE").length}
-                </span>{" "}
-                Completed
-              </div>
-              <LuDot className="text-gray-300" />
-              <div className="text-gray-600">
-                <span className="font-semibold text-yellow-600">
-                  {nodeTracking?.filter((n) => n.trackingStatus === "IN_PROGRESS").length}
-                </span>{" "}
-                In progress
-              </div>
-              <LuDot className="text-gray-300" />
-              <div className="text-gray-600">
-                <span className="font-semibold text-gray-500">
-                  {nodeTracking?.filter((n) => n.trackingStatus === "SKIP").length}
-                </span>{" "}
-                Skip
-              </div>
-              <LuDot className="text-gray-300" />
-              <div className="text-gray-600">
-                <span className="font-semibold">{nodeTracking?.length}</span> Total
-              </div>
-            </div>
-            <p className="text-gray-400 font-medium text-sm hidden md:block">Track progress</p>
           </div>
         </div>
       </div>
@@ -405,6 +468,14 @@ Hãy bắt đầu từ các topic cơ bản và tiến dần đến các topic n
                 </div>
               </div>
               <div className="flex items-center gap-3">
+                {/* Focus Timer */}
+                <div className="flex items-center gap-2 bg-gradient-to-r from-purple-100 to-blue-100 rounded-xl px-4 py-2 border border-purple-200">
+                  <div className="w-2 h-2 rounded-full bg-purple-500 animate-pulse"></div>
+                  <span className="text-purple-700 text-sm font-mono font-semibold">
+                    {formatFocusTime(focusElapsed)}
+                  </span>
+                  <span className="text-purple-500 text-xs hidden sm:inline">focused</span>
+                </div>
                 {/* Progress indicator */}
                 <div className="hidden md:flex items-center gap-2 bg-gray-100 rounded-xl px-4 py-2">
                   <div className="w-2 h-2 rounded-full bg-green-500"></div>
@@ -416,7 +487,10 @@ Hãy bắt đầu từ các topic cơ bản và tiến dần đến các topic n
                   </span>
                 </div>
                 <button
-                  onClick={() => setIsFullscreen(false)}
+                  onClick={() => {
+                    setFinalFocusTime(focusElapsed);
+                    setShowFocusSummary(true);
+                  }}
                   className="flex items-center gap-2 px-4 py-2.5 bg-gray-100 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-200 transition-all duration-200 border border-gray-200"
                 >
                   <MdFullscreenExit className="w-5 h-5" />
@@ -444,9 +518,84 @@ Hãy bắt đầu từ các topic cơ bản và tiến dần đến các topic n
         </div>
       </div>
 
+      {/* Focus Summary Modal */}
+      {showFocusSummary && (
+        <div className="fixed inset-0 bg-black/50 z-[200] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-purple-500 to-blue-500 px-6 py-8 text-center">
+              <div className="w-16 h-16 mx-auto mb-4 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
+                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h2 className="text-white font-bold text-xl mb-1">Tạm dừng phiên tập trung</h2>
+              <p className="text-white/80 text-sm">Bạn muốn tiếp tục hay kết thúc?</p>
+            </div>
+            
+            {/* Content */}
+            <div className="px-6 py-6">
+              <div className="text-center mb-6">
+                <p className="text-gray-500 text-sm mb-2">Thời gian đã tập trung</p>
+                <p className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600">
+                  {formatFocusTime(finalFocusTime)}
+                </p>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-3 mb-6">
+                <div className="bg-green-50 rounded-xl p-3 text-center border border-green-100">
+                  <p className="text-2xl font-bold text-green-600">
+                    {nodeTracking?.filter((n) => n.trackingStatus === "DONE").length || 0}
+                  </p>
+                  <p className="text-xs text-green-600">Đã hoàn thành</p>
+                </div>
+                <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
+                  <p className="text-2xl font-bold text-blue-600">
+                    {Math.round(
+                      ((nodeTracking?.filter((n) => n.trackingStatus === "DONE").length || 0) /
+                        (nodeTracking?.length || 1)) * 100
+                    )}%
+                  </p>
+                  <p className="text-xs text-blue-600">Tiến độ</p>
+                </div>
+              </div>
+
+              {finalFocusTime >= 1500 && (
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-center">
+                  <span className="text-lg">🎉</span>
+                  <p className="text-amber-700 text-sm font-medium">Xuất sắc! Bạn đã tập trung hơn 25 phút!</p>
+                </div>
+              )}
+            </div>
+            
+            {/* Footer - Two buttons */}
+            <div className="px-6 pb-6 flex flex-col gap-3">
+              <button
+                onClick={() => {
+                  setShowFocusSummary(false);
+                  // Continue focus mode - don't close fullscreen
+                }}
+                className="w-full py-3 bg-gradient-to-r from-purple-500 to-blue-500 text-white font-medium rounded-xl hover:from-purple-600 hover:to-blue-600 transition-all duration-200 shadow-lg shadow-purple-500/30"
+              >
+                Tiếp tục tập trung
+              </button>
+              <button
+                onClick={() => {
+                  setShowFocusSummary(false);
+                  setIsFullscreen(false);
+                }}
+                className="w-full py-3 bg-gray-100 text-gray-700 font-medium rounded-xl hover:bg-gray-200 transition-all duration-200 border border-gray-200"
+              >
+                Rời đi
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Summary Modal */}
       {showSummary && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/50 z-[200] flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-purple-500 to-blue-500">

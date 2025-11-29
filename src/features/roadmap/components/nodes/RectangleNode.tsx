@@ -19,8 +19,12 @@ export const RectangleNode = (props: NodeProps<Node>) => {
   const [isHover, setIsHover] = useState(false);
 
   const measured = node?.measured;
+  // Get style from node in store to ensure reactivity
   const style = node?.style;
   const isDone = data?.trackingStatus === NodeTrackingEnum.DONE;
+  
+  // Extract fontSize with fallback - ensure it's reactive
+  const fontSize = style?.fontSize || 14;
 
   return (
     <div
@@ -72,7 +76,7 @@ export const RectangleNode = (props: NodeProps<Node>) => {
       />
       {/* text */}
       <div
-        style={{ fontSize: style?.fontSize || 14 }}
+        style={{ fontSize: Number(fontSize) }}
         className="w-full h-full flex items-center justify-center font-bold"
       >
         {data?.label as string}

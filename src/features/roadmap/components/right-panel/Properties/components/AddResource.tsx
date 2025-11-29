@@ -55,7 +55,7 @@ export default function AddResourceModal({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (!open) return;
+      if (!open || isUploading) return;
       if (e.key === "Escape") {
         e.preventDefault();
         onClose();
@@ -72,7 +72,7 @@ export default function AddResourceModal({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, title, file]);
+  }, [open, title, file, isUploading]);
 
   const handleChooseFile = () => {
     fileInputRef.current?.click();
@@ -125,11 +125,11 @@ export default function AddResourceModal({
       return;
     }
     onSubmit({ file, title: title.trim() });
-    onClose();
+    // Don't call onClose() here - let parent handle closing after upload completes
   };
 
   const handleOverlayClick = (e: React.MouseEvent) => {
-    if (e.target === overlayRef.current) onClose();
+    if (e.target === overlayRef.current && !isUploading) onClose();
   };
 
   if (!open) return null;

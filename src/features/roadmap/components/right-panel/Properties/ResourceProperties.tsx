@@ -137,13 +137,22 @@ function ResourceProperties({
           title: resource.title,
           url: response.result?.url,
         } as Resource;
-        updateNode(id, (node) => ({
-          ...node,
-          data: {
-            ...node.data,
-            resources: [...(data.resources || []), newResource],
-          },
-        }));
+        
+        console.log("Adding new resource:", newResource);
+        
+        updateNode(id, (node) => {
+          const currentResources = (node.data?.resources || []) as Resource[];
+          console.log("Current resources:", currentResources);
+          const updatedResources = [...currentResources, newResource];
+          console.log("Updated resources:", updatedResources);
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              resources: updatedResources,
+            },
+          };
+        });
         
         // Small delay before closing to show 100%
         setTimeout(() => {

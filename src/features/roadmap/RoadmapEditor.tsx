@@ -103,6 +103,7 @@ function RoadmapEditor({
             content: nodeReq.content,
             style: nodeReq.style,
             nodeType: nodeReq.nodeType,
+            resources: nodeReq.resources,
           };
           socket.emit("update_node_roadmap", requestData);
         });
@@ -314,6 +315,21 @@ function RoadmapEditor({
     };
   }, [roadmapId, reactFlow]);
 
+  // Connection line style when dragging to create edge
+  const connectionLineStyle = {
+    stroke: '#6366f1',
+    strokeWidth: 2,
+    strokeDasharray: '5,5',
+  };
+
+  const defaultEdgeOptions = {
+    style: {
+      stroke: '#64748b',
+      strokeWidth: 2,
+    },
+    type: 'smoothstep',
+  };
+
   return (
     <ReactFlow
       nodes={nodes}
@@ -329,9 +345,14 @@ function RoadmapEditor({
       onEdgeClick={handleEdgeClick}
       onPaneClick={handlePaneClick}
       onInit={(instance) => instance}
+      connectionLineStyle={connectionLineStyle}
+      defaultEdgeOptions={defaultEdgeOptions}
+      connectionRadius={30}
+      snapToGrid={true}
+      snapGrid={[15, 15]}
       fitView
     >
-      <Background />
+      <Background gap={15} />
       <Controls />
       <MiniMap zoomable pannable />
     </ReactFlow>

@@ -72,7 +72,7 @@ function RoadmapViewer({
         <MiniMap zoomable pannable />
       </ReactFlow>
       {openContent && (
-        <div className="fixed top-5 left-40 right-40 bottom-5 z-200">
+        <div className="fixed top-5 left-40 right-40 bottom-5 z-[300]">
           <Content
             id={idNode || ""}
             content={content}
@@ -85,7 +85,7 @@ function RoadmapViewer({
       )}
       {openContent && (
         <div
-          className="fixed inset-0 bg-black opacity-49 z-199"
+          className="fixed inset-0 bg-black opacity-49 z-[299]"
           onClick={() => setOpenContent(false)}
         ></div>
       )}

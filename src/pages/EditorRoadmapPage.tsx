@@ -6,7 +6,7 @@ import {
 } from "@xyflow/react";
 import { Allotment } from "allotment";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Bounce, toast, ToastContainer } from "react-toastify";
 import EditorHeader from "../components/Header/EditorHeader";
 import EditorToolbar from "../features/roadmap/components/editor-toolbar/EditorToolbar";
@@ -33,6 +33,7 @@ import { UndoRedoContext } from "../features/roadmap/context/UndoRedoContext";
 
 function EditorRoadmapPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [nodes, setNodes] = useNodesState<Node>([]);
   const [edges, setEdges] = useEdgesState<Edge>([]);
@@ -84,12 +85,14 @@ function EditorRoadmapPage() {
 
     // --- NODE UPDATED ---
     const handleUpdateNode = (res: NodeResponse) => {
+      console.log("Socket received updated_node_roadmap:", res);
       const newNode = convertToTopic(res);
       setNodes((prev) => [...prev.filter((e) => e.id !== newNode.id), newNode]);
     };
 
     // --- EDGE UPDATED ---
     const handleUpdateEdge = (res: EdgeResponse) => {
+      console.log("Socket received updated_edge_roadmap:", res);
       const newEdge = convertToEdge(res);
       setEdges((prev) => [...prev.filter((e) => e.id !== newEdge.id), newEdge]);
     };
@@ -154,8 +157,8 @@ function EditorRoadmapPage() {
 
       socket.off("updated_node_roadmap", handleUpdateNode);
       socket.off("updated_edge_roadmap", handleUpdateEdge);
-      socket.off("deleted_edge_roadmap", handleDeleteEdge);
-      socket.off("deleted_node_roadmap", handleDeleteEdge);
+      socket.off("on_deleted_edge", handleDeleteEdge);
+      socket.off("on_deleted_node", handleDeleteNode);
       socket.off("updated_info_roadmap", handleUpdateInfo);
       socket.off("updated_leave_roadmap", handleLeaveRoadmap);
     };
@@ -178,6 +181,11 @@ function EditorRoadmapPage() {
       })
       .catch((err) => {
         console.log(err);
+        // Check for 403 Forbidden error
+        if (err?.response?.status === 403) {
+          navigate("/forbidden");
+          return;
+        }
         toast.error("Error loading data");
       });
 
@@ -192,6 +200,7 @@ function EditorRoadmapPage() {
       }
     };
     getRoadmapCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   return (

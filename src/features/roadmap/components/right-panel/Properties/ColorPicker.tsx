@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface ColorPickerProps {
   color: string;
@@ -8,6 +8,11 @@ interface ColorPickerProps {
 function ColorPicker({ color, onChange }: ColorPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [inputValue, setInputValue] = useState(color);
+
+  // Sync inputValue when color prop changes from outside (e.g., quick color selection)
+  useEffect(() => {
+    setInputValue(color);
+  }, [color]);
 
   const handleHexInput = (value: string) => {
     setInputValue(value);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RxFontSize } from "react-icons/rx";
 
 const textSizes = [
@@ -18,9 +18,20 @@ function TextSize({
   textSize: number | string;
   onTextSizeChange?: (size: number | string) => void;
 }) {
-  const [size, setSize] = useState(textSize);
+  const [size, setSize] = useState(Number(textSize) || 14);
+  const isInitialMount = useRef(true);
 
+  // Sync with props when textSize changes from outside
   useEffect(() => {
+    setSize(Number(textSize) || 14);
+  }, [textSize]);
+
+  // Only call onTextSizeChange when size changes (not on initial mount)
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
     if (onTextSizeChange) onTextSizeChange(size);
   }, [size]);
 

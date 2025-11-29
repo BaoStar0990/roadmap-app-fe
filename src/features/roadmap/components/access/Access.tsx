@@ -1,6 +1,6 @@
 import { CiLock } from "react-icons/ci";
 import { HiOutlineUserGroup } from "react-icons/hi2";
-import { IoCloseSharp, IoEarthOutline } from "react-icons/io5";
+import { IoCloseSharp, IoEarthOutline, IoCheckmarkCircle } from "react-icons/io5";
 import { MdInsertLink } from "react-icons/md";
 import GroupContent from "./GroupContent";
 import { useState } from "react";
@@ -11,50 +11,68 @@ import {
   AccessStatusRoadmapEnum,
   type AccessStatusRoadmap,
 } from "../../../../types/dto/roadmap.dto";
-import { Bounce, toast, ToastContainer } from "react-toastify";
 
 function Access({
   roadmapId,
   setOpen,
   scope,
+  onScopeChange,
 }: {
   roadmapId: string;
   setOpen: (open: boolean) => void;
   scope: string;
+  onScopeChange?: (newScope: string) => void;
 }) {
   const [accessScope, setAccessScope] = useState<string>(scope);
-  const handleUpdateScope = (scope: AccessStatusRoadmap) => {
-    RoadmapService.updateScopeRoadmap(roadmapId, scope)
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saved' | 'error'>('idle');
+  const [copied, setCopied] = useState(false);
+
+  const handleUpdateScope = (newScope: AccessStatusRoadmap) => {
+    setIsSaving(true);
+    setSaveStatus('idle');
+    RoadmapService.updateScopeRoadmap(roadmapId, newScope)
       .then(() => {
         console.log("Success");
-        toast.success("Update scope successfully");
+        setSaveStatus('saved');
+        if (onScopeChange) {
+          onScopeChange(newScope);
+        }
+        // Auto hide after 2s
+        setTimeout(() => setSaveStatus('idle'), 2000);
       })
       .catch((e) => {
         console.log(e);
-        toast.error(e instanceof Error ? e.message : "Failed to update avatar");
+        setSaveStatus('error');
+        setAccessScope(scope); // Revert
+        setTimeout(() => setSaveStatus('idle'), 3000);
+      })
+      .finally(() => {
+        setIsSaving(false);
       });
   };
 
   return (
     <div className="bg-white rounded-2xl p-6 flex flex-col w-[560px] gap-5 shadow-2xl">
-      <ToastContainer
-        position="top-right"
-        autoClose={2000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick={false}
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-        transition={Bounce}
-      />
-      
       {/* Header */}
       <div className="flex flex-row justify-between items-start">
         <div>
-          <h2 className="text-xl font-semibold text-gray-800">Sharing roadmap</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-semibold text-gray-800">Sharing roadmap</h2>
+            {/* Inline status indicator */}
+            {isSaving && (
+              <span className="text-xs text-gray-400 animate-pulse">Saving...</span>
+            )}
+            {saveStatus === 'saved' && (
+              <span className="flex items-center gap-1 text-xs text-green-600">
+                <IoCheckmarkCircle className="w-4 h-4" />
+                Saved
+              </span>
+            )}
+            {saveStatus === 'error' && (
+              <span className="text-xs text-red-500">Failed to save</span>
+            )}
+          </div>
           <p className="text-gray-500 text-sm mt-1">
             Pick and modify who can access this roadmap
           </p>
@@ -132,7 +150,8 @@ function Access({
             navigator.clipboard
               .writeText(currentUrl)
               .then(() => {
-                toast.success("Link copied to clipboard!");
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
               })
               .catch((err) => {
                 console.error("Failed to copy: ", err);
@@ -141,7 +160,9 @@ function Access({
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
         >
           <MdInsertLink className="w-5 h-5" />
-          <span className="font-medium text-sm text-green-600">Copy link</span>
+          <span className={`font-medium text-sm ${copied ? 'text-green-600' : 'text-gray-600'}`}>
+            {copied ? 'Copied!' : 'Copy link'}
+          </span>
         </button>
         <button
           onClick={() => setOpen(false)}
