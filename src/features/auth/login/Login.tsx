@@ -208,11 +208,11 @@ function Login() {
             >
               {/* login form */}
               <form
-                className="flex-1"
+                className="flex-1 px-6"
                 onSubmit={loginFormControl.handleSubmit(handleOnSubmitLogin)}
               >
                 <motion.div
-                  className="flex flex-col justify-center items-center gap-2"
+                  className="flex flex-col justify-center items-center gap-1"
                   initial={{ opacity: 0, x: -100 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -100 }}
@@ -233,27 +233,27 @@ function Login() {
                   />
 
                   <button
-                    className={`w-full bg-gradient-to-r from-[#00157EFF] to-[#021731ff] 
-        border-solid border-[#157EFF] border-[1.5px] hover:shadow-[0_0_10px_#1557ffff]
-        cursor-pointer hover:from-[#021731ff] hover:to-[#00157EFF] transition-colors
-        duration-400 text-white py-2 rounded-full ${
+                    className={`w-full bg-gradient-to-r from-cyan-500 to-blue-600 
+        border-solid border-cyan-400/30 border-[1.5px] hover:shadow-[0_0_20px_rgba(6,182,212,0.4)]
+        cursor-pointer hover:from-cyan-400 hover:to-blue-500 transition-all
+        duration-300 text-white py-3 rounded-xl font-semibold mt-2 ${
           loading ? "opacity-70 cursor-not-allowed" : ""
         }`}
                     type="submit"
                   >
                     {loading ? "Logging in..." : "Login"}
                   </button>
-                  <p className="text-sm mt-2">
+                  <p className="text-sm mt-4 text-gray-400">
                     Don't have an account?{" "}
                     <span
-                      className="text-[#157EFF] cursor-pointer"
+                      className="text-cyan-400 cursor-pointer hover:text-cyan-300 transition-colors font-medium"
                       onClick={handleSignUpClick}
                     >
                       Sign up
                     </span>
                   </p>
                   <p
-                    className="text-sm text-[#157EFF] cursor-pointer"
+                    className="text-sm text-cyan-400 cursor-pointer hover:text-cyan-300 transition-colors"
                     onClick={() => setOpenForgotPassword(!openForgotPassword)}
                   >
                     Forgot password?
@@ -304,7 +304,7 @@ function Login() {
 
               {/* sign-up form */}
               <motion.form
-                className="flex flex-col justify-center items-center gap-0"
+                className="flex flex-col justify-center items-center gap-0 px-2"
                 initial={{ opacity: 0, x: 100 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 100 }}
@@ -313,8 +313,8 @@ function Login() {
                   handleOnSubmitRegister
                 )}
               >
-                <p className="text-white/90 font-bold text-3xl mb-2">Sign Up</p>
-                <div className="flex flex-row gap-2">
+                <p className="text-white/90 font-bold text-3xl mb-4">Sign Up</p>
+                <div className="flex flex-row gap-3 w-full">
                   <FloatingInput
                     id="firstName"
                     label="First name"
@@ -368,7 +368,7 @@ function Login() {
                     />
                   </div>
                 </div>
-                <div className="flex flex-row gap-2">
+                <div className="flex flex-row gap-3 w-full">
                   <FloatingInput
                     id="password"
                     type="password"
@@ -383,20 +383,20 @@ function Login() {
                   />
                 </div>
                 <button
-                  className={`w-full bg-gradient-to-r from-[#00157EFF] to-[#021731ff] 
-              border-solid border-[#157EFF] border-[1.5px] hover:shadow-[0_0_10px_#1557ffff]
-              cursor-pointer hover:from-[#021731ff] hover:to-[#00157EFF] transition-colors
-              duration-400 text-white py-2 rounded-full mb-2${
+                  className={`w-full bg-gradient-to-r from-cyan-500 to-blue-600 
+              border-solid border-cyan-400/30 border-[1.5px] hover:shadow-[0_0_20px_rgba(6,182,212,0.4)]
+              cursor-pointer hover:from-cyan-400 hover:to-blue-500 transition-all
+              duration-300 text-white py-3 rounded-xl font-semibold mt-1 mb-3 ${
                 loading ? "opacity-70 cursor-not-allowed" : ""
               }`}
                   type="submit"
                 >
                   {"Sign Up"}
                 </button>
-                <p className="text-sm z-100">
+                <p className="text-sm z-100 text-gray-400">
                   Already have an account?{" "}
                   <span
-                    className="text-[#157EFF] cursor-pointer"
+                    className="text-cyan-400 cursor-pointer hover:text-cyan-300 transition-colors font-medium"
                     onClick={handleSignInClick}
                   >
                     Sign in

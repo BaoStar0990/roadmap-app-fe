@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Bounce, toast, ToastContainer } from "react-toastify";
 import * as yup from "yup";
-import Button from "../../../components/Button/Button";
 import FloatingSelect from "../../../components/FloatingSelect/FloatingSelect";
 import StandardInput from "../../../components/StandardInput/StandardInput";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
@@ -105,41 +104,74 @@ function Profile() {
         transition={Bounce}
       />
 
-      <div className="text-3xl font-bold ">Profile</div>
-      <div className="my-4 relative lg:w-[120px] md:w-[100px] w-[60px] ">
-        <div className="w-32 h-32 rounded-full overflow-hidden">
-          <img
-            className="w-full h-full object-cover transition-transform duration-300 hover:scale-110"
-            src={profile?.avatar ?? "/images/avatar.jpg"}
-            alt="logo-icon"
-          />
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-8">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
+          <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
         </div>
-        <div className="absolute right-0 bottom-0">
-          <button
-            onClick={handleEditAvatar}
-            className="cursor-pointer border-3 border-white bg-gray-700 text-white rounded-md md:px-3 px-1 md:py-0.5 px-0 text-sm "
-          >
-            Edit
-          </button>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Profile Settings</h1>
+          <p className="text-sm text-gray-500">Manage your personal information</p>
         </div>
       </div>
+
+      {/* Avatar Section */}
+      <div className="mb-8 p-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100">
+        <div className="flex items-center gap-6">
+          <div className="relative group">
+            <div className="w-28 h-28 rounded-full overflow-hidden ring-4 ring-white shadow-lg">
+              <img
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                src={profile?.avatar ?? "/images/avatar.jpg"}
+                alt="Profile avatar"
+              />
+            </div>
+            <button
+              onClick={handleEditAvatar}
+              className="absolute -bottom-1 -right-1 cursor-pointer bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-full p-2 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 transition-all hover:scale-105"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900">
+              {profile?.firstName} {profile?.lastName}
+            </h3>
+            <p className="text-gray-500 text-sm">{profile?.email}</p>
+            <span className="inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+              {profile?.role === "STUDENT" ? "🎓 Student" : "👨‍🏫 Teacher"}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Form Section */}
       <form
         id="profileForm"
         method="POST"
         onSubmit={handleSubmit(handleSaveProfile)}
+        className="space-y-1"
       >
-        <StandardInput
-          id="firstName"
-          label="First Name"
-          control={control}
-          required
-        />
-        <StandardInput
-          id="lastName"
-          label="Last Name"
-          control={control}
-          required
-        />
+        <div className="grid grid-cols-2 gap-4">
+          <StandardInput
+            id="firstName"
+            label="First Name"
+            control={control}
+            required
+          />
+          <StandardInput
+            id="lastName"
+            label="Last Name"
+            control={control}
+            required
+          />
+        </div>
+        
         <StandardInput
           id="email"
           type="email"
@@ -148,8 +180,8 @@ function Profile() {
           required
           disable
         />
-        <div className="flex flex-row gap-4 justify-between items-start">
-          <div className="flex-1/2">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
             <FloatingSelect
               id="gender"
               label="Gender"
@@ -161,42 +193,23 @@ function Profile() {
               ]}
             />
           </div>
-
-          <div
-            className="w-full flex-1/2 pr-8 bg-transparent border-b-2 
-              border-black relative text-black outline-none py-2 text-base"
-          >
-            <label htmlFor="role" className="absolute text-sm -top-3">
-              Account Type
-            </label>
-            <div id="role" className="">
-              {profile?.role === "STUDENT" ? "Student" : "Teacher"}
-            </div>
-          </div>
         </div>
       </form>
-      <div className="flex flex-row justify-end gap-2 ">
-        {/* btn change password */}
-        <Button
-          text="Change Password"
-          backgroundColor="#FFFFFF"
-          textColor="#000000"
-          border
-          borderColor="#000000"
-          hoverColor="#b5b5b51b"
-          paddingBottom={8}
-          paddingTop={8}
+
+      {/* Action Buttons */}
+      <div className="flex flex-row justify-end gap-3 pt-6 border-t border-gray-100 mt-6">
+        <button
           onClick={() => setOpenChangePassword(!openChangePassword)}
-        />
-        {/* btn save profile */}
-        <Button
+          className="px-5 py-2.5 rounded-xl border-2 border-gray-200 text-gray-700 font-medium text-sm hover:bg-gray-50 hover:border-gray-300 transition-all"
+        >
+          Change Password
+        </button>
+        <button
           onClick={handleSubmit(handleSaveProfile)}
-          text="Save Profile"
-          backgroundColor="#000000"
-          textColor="#FFFFFF"
-          paddingBottom={8}
-          paddingTop={8}
-        />
+          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-blue-600 hover:to-blue-700 transition-all"
+        >
+          Save Changes
+        </button>
       </div>
       <div className="fixed z-200 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
         {openChangePassword && (

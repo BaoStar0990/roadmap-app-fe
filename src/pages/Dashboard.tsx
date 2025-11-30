@@ -2,17 +2,17 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { FaCirclePlus } from "react-icons/fa6";
-import { IoCloseSharp, IoSearch } from "react-icons/io5";
+import { FaCirclePlus, FaUsers, FaRoad, FaBookOpen, FaChartLine } from "react-icons/fa6";
+import { IoCloseSharp, IoSearch, IoSparkles, IoTime, IoFolder } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { Bounce, ToastContainer } from "react-toastify";
 import * as yup from "yup";
-import Button from "../components/Button/Button";
 import FloatingSelect from "../components/FloatingSelect/FloatingSelect";
 import StandardInput from "../components/StandardInput/StandardInput";
 import { userService } from "../features/auth/services/user.service";
 import { RoadmapService } from "../features/roadmap/services/roadmap.service";
 import { RxTrackNext, RxTrackPrevious } from "react-icons/rx";
+import { HiOutlineSparkles } from "react-icons/hi2";
 
 import type {
   CreateRoadmapRequest,
@@ -245,67 +245,113 @@ function Dashboard() {
       <div className="absolute inset-0 bg-[#0F1415] m-3 z-0 h-[564px] rounded-b-[32px] ml-10 mr-10">
         <div className="relative overflow-hidden">
           <div className="absolute -top-1/2 left-1/2 -translate-x-1/2 w-[728px] h-[506px] bg-gradient-to-b from-[#00FFD1] to-[#2400FF] opacity-60 blur-3xl rounded-full" />
-          <div className="relative w-[720px] left-1/2 -translate-x-1/2 z-10 text-white pt-40 text-center flex flex-col items-center">
-            <p className="font-bold text-7xl mb-5">
-              Everything About Website & Beyond
+          <div className="relative w-[720px] left-1/2 -translate-x-1/2 z-10 text-white pt-32 text-center flex flex-col items-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 mb-6 animate-fade-in-down">
+              <HiOutlineSparkles className="w-4 h-4 text-[#00FFD1]" />
+              <span className="text-sm font-medium">AI-Powered Learning Platform</span>
+            </div>
+            <p className="font-bold text-6xl mb-5 leading-tight animate-fade-in-up">
+              Build Your Learning
+              <span className="bg-gradient-to-r from-[#00FFD1] to-[#00A3FF] bg-clip-text text-transparent"> Roadmap</span>
             </p>
-            <p className="text-2xl w-[600px]">
-              Pellentesque vel consequat amet tincidunt sodales. Idetac
-              tristique lectus sed eu consequat egestas dui faucibus.
+            <p className="text-xl w-[600px] text-gray-300 mb-8 animate-fade-in-up animate-delay-100">
+              Create personalized learning paths, track your progress, and achieve your goals with our intelligent roadmap builder.
             </p>
+            
+            {/* Stats Row */}
+            <div className="flex gap-8 mt-4">
+              <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 animate-fade-in-up animate-delay-200 hover-lift">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
+                  <FaRoad className="w-5 h-5 text-white" />
+                </div>
+                <div className="text-left">
+                  <p className="text-2xl font-bold">{yourCustomRoadmap.length}+</p>
+                  <p className="text-xs text-gray-400">My Roadmaps</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 animate-fade-in-up animate-delay-300 hover-lift">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
+                  <FaUsers className="w-5 h-5 text-white" />
+                </div>
+                <div className="text-left">
+                  <p className="text-2xl font-bold">{yourSharedRoadmap.length}+</p>
+                  <p className="text-xs text-gray-400">Shared With Me</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 animate-fade-in-up animate-delay-400 hover-lift">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center">
+                  <FaChartLine className="w-5 h-5 text-white" />
+                </div>
+                <div className="text-left">
+                  <p className="text-2xl font-bold">∞</p>
+                  <p className="text-xs text-gray-400">Possibilities</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="z-10 pt-[500px] m-10 pb-[40px]">
-        <div className="flex flex-col mb-[30px]">
-          <div className="flex flex-row justify-between items-center">
-            <div className="text-white text-2xl font-bold text-center pb-[24px]">
-              Shared With Me
+      <div className="z-10 pt-[520px] m-10 pb-[40px]">
+        {/* Shared With Me Section */}
+        <div className="flex flex-col mb-[40px] animate-fade-in-up animate-delay-200">
+          <div className="flex flex-row justify-between items-center mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
+                <FaUsers className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h2 className="text-white text-2xl font-bold">Shared With Me</h2>
+                <p className="text-gray-500 text-sm">Roadmaps shared by others</p>
+              </div>
             </div>
-            <div
-              className="flex flex-row justify-center items-center text-white 
-                text-sm font-bold text-center border-1 border border-gray-600 rounded-md px-2 py-1"
-            >
-              <input
-                type="text"
-                className="focus:outline-none"
-                onChange={(e) => setSearchShared(e.target.value)}
-                value={searchShared}
-              />
-              <IoSearch className="cursor-pointer hover:scale-120 transform duration-200" />
-            </div>{" "}
+            <div className="flex items-center gap-3">
+              <div className="flex items-center bg-[#1a2425] border border-gray-700 rounded-xl px-4 py-2.5 focus-within:border-[#157EFF] transition-colors">
+                <IoSearch className="text-gray-400 w-5 h-5" />
+                <input
+                  type="text"
+                  placeholder="Search shared roadmaps..."
+                  className="bg-transparent text-white text-sm ml-2 w-48 focus:outline-none placeholder-gray-500"
+                  onChange={(e) => setSearchShared(e.target.value)}
+                  value={searchShared}
+                />
+              </div>
+            </div>
           </div>
 
           {isLoading && yourSharedRoadmap.length === 0 ? (
             <div className="flex justify-center items-center py-20">
-              <div className="animate-spin rounded-full h-10 w-10 border-4 border-gray-300 border-t-[#157EFF]"></div>
+              <div className="flex flex-col items-center gap-3">
+                <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-700 border-t-[#157EFF]"></div>
+                <p className="text-gray-400 text-sm">Loading roadmaps...</p>
+              </div>
             </div>
           ) : yourSharedRoadmap.length !== 0 ? (
             <>
-              <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4 border-[#157EFF] border-solid bg-[#0F1415] rounded-[32px] p-[40px] border-t-[1.5px]">
+              <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-5 bg-gradient-to-b from-[#0F1415] to-[#151d1e] rounded-[24px] p-8 border border-gray-800/50 shadow-xl">
                 {yourSharedRoadmap.map((roadmap) => (
                   <RoadmapItem
                     roadmap={roadmap}
                     key={roadmap.id}
                     owner={emails[roadmap.id] ?? undefined}
+                    variant="shared"
                   />
                 ))}
               </div>
 
               {/* shared pagination */}
-              <div className="mt-4 flex items-center justify-between gap-4">
-                <div className="text-sm text-gray-300">
+              <div className="mt-6 flex items-center justify-between gap-4 bg-[#1a2425] rounded-xl p-4 border border-gray-800/50">
+                <div className="text-sm text-gray-400">
                   {sharedTotalElements !== null ? (
                     <span>
-                      Hiển thị trang <strong>{sharedPage}</strong> /{" "}
-                      <strong>{sharedTotalPages}</strong> — tổng{" "}
-                      <strong>{sharedTotalElements}</strong> roadmap
+                      Page <span className="text-white font-medium">{sharedPage}</span> of{" "}
+                      <span className="text-white font-medium">{sharedTotalPages}</span> — Total{" "}
+                      <span className="text-[#00FFD1] font-medium">{sharedTotalElements}</span> roadmaps
                     </span>
                   ) : (
                     <span>
-                      Trang <strong>{sharedPage}</strong> /{" "}
-                      <strong>{sharedTotalPages}</strong>
+                      Page <span className="text-white font-medium">{sharedPage}</span> of{" "}
+                      <span className="text-white font-medium">{sharedTotalPages}</span>
                     </span>
                   )}
                 </div>
@@ -314,9 +360,9 @@ function Dashboard() {
                   <button
                     onClick={goSharedPrev}
                     disabled={sharedPage === 1 || isLoading}
-                    className="px-4 py-2 rounded-xl border border-gray-600 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700 hover:border-gray-600 transition-colors"
                   >
-                    <RxTrackPrevious />
+                    <RxTrackPrevious className="w-4 h-4" />
                   </button>
 
                   <div className="flex items-center gap-1">
@@ -330,10 +376,10 @@ function Dashboard() {
                           key={p}
                           onClick={() => setSharedPage(p)}
                           disabled={isLoading}
-                          className={`w-9 h-9 rounded-full text-sm flex items-center justify-center ${
+                          className={`w-10 h-10 rounded-xl text-sm font-medium flex items-center justify-center transition-all ${
                             p === sharedPage
-                              ? "bg-[#157EFF] text-white"
-                              : "bg-transparent border border-gray-700"
+                              ? "bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg shadow-purple-500/30"
+                              : "bg-gray-800 border border-gray-700 hover:bg-gray-700"
                           }`}
                         >
                           {p}
@@ -344,91 +390,100 @@ function Dashboard() {
                   <button
                     onClick={goSharedNext}
                     disabled={sharedPage === sharedTotalPages || isLoading}
-                    className="px-4 py-2 rounded-xl border border-gray-600 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700 hover:border-gray-600 transition-colors"
                   >
-                    <RxTrackNext />
+                    <RxTrackNext className="w-4 h-4" />
                   </button>
                 </div>
               </div>
             </>
           ) : (
-            <div className="py-8 text-center text-gray-400">
-              Không có roadmap được chia sẻ.
+            <div className="py-16 text-center bg-gradient-to-b from-[#0F1415] to-[#151d1e] rounded-[24px] border border-gray-800/50">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gray-800/50 flex items-center justify-center">
+                <FaUsers className="w-8 h-8 text-gray-600" />
+              </div>
+              <p className="text-gray-400 text-lg font-medium">No shared roadmaps yet</p>
+              <p className="text-gray-500 text-sm mt-1">When others share roadmaps with you, they'll appear here</p>
             </div>
           )}
         </div>
 
-        <div className="flex flex-col">
-          <div className="flex justify-between items-center pb-[24px]">
-            <div className="flex flex-row gap-4 justify-center items-center">
-              <div className="text-white text-2xl font-bold text-center">
-                My Roadmaps
+        {/* My Roadmaps Section */}
+        <div className="flex flex-col animate-fade-in-up animate-delay-300">
+          <div className="flex justify-between items-center mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
+                <FaBookOpen className="w-5 h-5 text-white" />
               </div>
-              <div
-                className="flex flex-row justify-center items-center text-white 
-                text-sm font-bold text-center border-1 border border-gray-600 rounded-md px-2 py-1"
-              >
-                <input
-                  type="text"
-                  className="focus:outline-none"
-                  onChange={(e) => setSearchMy(e.target.value)}
-                />
-                <IoSearch className="cursor-pointer hover:scale-120 transform duration-200" />
+              <div>
+                <h2 className="text-white text-2xl font-bold">My Roadmaps</h2>
+                <p className="text-gray-500 text-sm">Your personal learning paths</p>
               </div>
             </div>
-
-            <Button
-              text="Create"
-              icon={<FaCirclePlus />}
-              backgroundColor="#157EFF"
-              textColor="#FFFFFF"
-              paddingBottom={8}
-              paddingTop={8}
-              hoverColor="#157effda"
-              onClick={() => setShowCreateForm(true)}
-            />
+            <div className="flex items-center gap-3">
+              <div className="flex items-center bg-[#1a2425] border border-gray-700 rounded-xl px-4 py-2.5 focus-within:border-[#157EFF] transition-colors">
+                <IoSearch className="text-gray-400 w-5 h-5" />
+                <input
+                  type="text"
+                  placeholder="Search my roadmaps..."
+                  className="bg-transparent text-white text-sm ml-2 w-48 focus:outline-none placeholder-gray-500"
+                  onChange={(e) => setSearchMy(e.target.value)}
+                />
+              </div>
+              <button
+                onClick={() => setShowCreateForm(true)}
+                className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover-scale"
+              >
+                <FaCirclePlus className="w-4 h-4" />
+                Create New
+              </button>
+            </div>
           </div>
 
           {isLoading && yourCustomRoadmap.length === 0 ? (
             <div className="flex justify-center items-center py-20">
-              <div className="animate-spin rounded-full h-10 w-10 border-4 border-gray-300 border-t-[#157EFF]"></div>
+              <div className="flex flex-col items-center gap-3">
+                <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-700 border-t-[#157EFF]"></div>
+                <p className="text-gray-400 text-sm">Loading roadmaps...</p>
+              </div>
             </div>
           ) : yourCustomRoadmap.length !== 0 ? (
             <>
-              <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4 border-[#157EFF] border-solid bg-[#0F1415] rounded-[32px] border-t-[1.5px] p-[40px]">
+              <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-5 bg-gradient-to-b from-[#0F1415] to-[#151d1e] rounded-[24px] p-8 border border-gray-800/50 shadow-xl">
                 {yourCustomRoadmap.map((roadmap) => (
                   <RoadmapItem
                     roadmap={roadmap}
                     key={roadmap.id}
                     owner={emails[roadmap.id] ?? undefined}
+                    variant="owned"
                   />
                 ))}
               </div>
 
               {/* my roadmaps pagination */}
-              <div className="mt-4 flex items-center justify-between gap-4">
-                <div className="text-sm text-gray-300">
+              <div className="mt-6 flex items-center justify-between gap-4 bg-[#1a2425] rounded-xl p-4 border border-gray-800/50">
+                <div className="text-sm text-gray-400">
                   {myTotalElements !== null ? (
                     <span>
-                      Hiển thị trang <strong>{myPage}</strong> /{" "}
-                      <strong>{myTotalPages}</strong> — tổng{" "}
-                      <strong>{myTotalElements}</strong> roadmap
+                      Page <span className="text-white font-medium">{myPage}</span> of{" "}
+                      <span className="text-white font-medium">{myTotalPages}</span> — Total{" "}
+                      <span className="text-[#00FFD1] font-medium">{myTotalElements}</span> roadmaps
                     </span>
                   ) : (
                     <span>
-                      Trang <strong>{myPage}</strong> /{" "}
-                      <strong>{myTotalPages}</strong>
+                      Page <span className="text-white font-medium">{myPage}</span> of{" "}
+                      <span className="text-white font-medium">{myTotalPages}</span>
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2  text-white">
+                <div className="flex items-center gap-2 text-white">
                   <button
                     onClick={goMyPrev}
                     disabled={myPage === 1 || isLoading}
-                    className="px-4 py-2 rounded-xl border border-gray-600 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700 hover:border-gray-600 transition-colors"
                   >
-                    <RxTrackPrevious />
+                    <RxTrackPrevious className="w-4 h-4" />
                   </button>
 
                   <div className="flex items-center gap-1">
@@ -442,10 +497,10 @@ function Dashboard() {
                           key={p}
                           onClick={() => setMyPage(p)}
                           disabled={isLoading}
-                          className={`w-9 h-9 rounded-full text-sm flex items-center justify-center ${
+                          className={`w-10 h-10 rounded-xl text-sm font-medium flex items-center justify-center transition-all ${
                             p === myPage
-                              ? "bg-[#157EFF] text-white"
-                              : "bg-transparent border border-gray-700"
+                              ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-500/30"
+                              : "bg-gray-800 border border-gray-700 hover:bg-gray-700"
                           }`}
                         >
                           {p}
@@ -456,16 +511,27 @@ function Dashboard() {
                   <button
                     onClick={goMyNext}
                     disabled={myPage === myTotalPages || isLoading}
-                    className="px-4 py-2 rounded-xl border border-gray-600 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700 hover:border-gray-600 transition-colors"
                   >
-                    <RxTrackNext />
+                    <RxTrackNext className="w-4 h-4" />
                   </button>
                 </div>
               </div>
             </>
           ) : (
-            <div className="py-8 text-center text-gray-400">
-              Bạn chưa có roadmap nào.
+            <div className="py-16 text-center bg-gradient-to-b from-[#0F1415] to-[#151d1e] rounded-[24px] border border-gray-800/50">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gray-800/50 flex items-center justify-center">
+                <FaRoad className="w-8 h-8 text-gray-600" />
+              </div>
+              <p className="text-gray-400 text-lg font-medium">No roadmaps yet</p>
+              <p className="text-gray-500 text-sm mt-1 mb-4">Create your first roadmap to start learning</p>
+              <button
+                onClick={() => setShowCreateForm(true)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all"
+              >
+                <FaCirclePlus className="w-4 h-4" />
+                Create Your First Roadmap
+              </button>
             </div>
           )}
         </div>
@@ -477,35 +543,74 @@ function Dashboard() {
 function RoadmapItem({
   roadmap,
   owner,
+  variant = "owned",
 }: {
   roadmap: RoadmapResponse;
   owner?: UserEmailResponse | null;
+  variant?: "owned" | "shared";
 }) {
   const navigate = useNavigate();
   const handleClickRoadmap = (id: string) => () => navigate(`/roadmap/${id}`);
 
+  const gradientColors = variant === "owned" 
+    ? "from-blue-500/10 to-transparent" 
+    : "from-purple-500/10 to-transparent";
+  
+  const accentColor = variant === "owned" ? "text-blue-400" : "text-purple-400";
+  const borderHover = variant === "owned" ? "hover:border-blue-500/50" : "hover:border-purple-500/50";
+
   return (
     <div
-      className="bg-[#212A2B] p-[24px] rounded-[24px] shadow-inner cursor-pointer"
-      style={{
-        boxShadow:
-          "inset 0 2px 6px rgba(255,255,255,0.1), inset 0 -2px 6px rgba(0,0,0,0.5)",
-      }}
+      className={`group relative bg-[#1a2425] p-6 rounded-2xl cursor-pointer border border-gray-800/50 ${borderHover} transition-all duration-300 hover:shadow-xl hover:shadow-black/20 hover:-translate-y-1`}
       onClick={handleClickRoadmap(roadmap.id)}
     >
-      <div className="text-white font-[26px] font-bold pb-2">
-        {roadmap.name}
-      </div>
-      <div className="flex gap-3">
-        <div className="flex gap-1 items-center">
-          <img
-            src={owner?.avatar ?? "/images/avatar.jpg"}
-            className="rounded-full w-[20px] h-[20px]"
-          />
-          <div className="text-[#6C8184]">{owner?.name ?? "Unknown"}</div>
+      {/* Gradient overlay */}
+      <div className={`absolute inset-0 bg-gradient-to-br ${gradientColors} rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity`}></div>
+      
+      <div className="relative">
+        {/* Category Badge */}
+        <div className="flex items-center justify-between mb-3">
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gray-800/80 ${accentColor}`}>
+            <IoFolder className="w-3 h-3" />
+            {roadmap.category.name}
+          </span>
+          {variant === "shared" && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-purple-500/20 text-purple-400">
+              Shared
+            </span>
+          )}
         </div>
-        <div className="text-[#6C8184]">{roadmap.category.name}</div>
-        <div className="text-[#6C8184]">15 modules</div>
+        
+        {/* Title */}
+        <h3 className="text-white text-lg font-bold mb-3 line-clamp-2 group-hover:text-[#00FFD1] transition-colors">
+          {roadmap.name}
+        </h3>
+        
+        {/* Description placeholder */}
+        {roadmap.description && (
+          <p className="text-gray-500 text-sm mb-4 line-clamp-2">
+            {roadmap.description}
+          </p>
+        )}
+        
+        {/* Footer */}
+        <div className="flex items-center justify-between pt-4 border-t border-gray-800/50">
+          <div className="flex items-center gap-2">
+            <img
+              src={owner?.avatar ?? "/images/avatar.jpg"}
+              className="rounded-full w-7 h-7 border-2 border-gray-700"
+              alt={owner?.name ?? "Owner"}
+            />
+            <div>
+              <p className="text-gray-300 text-sm font-medium">{owner?.name ?? "Unknown"}</p>
+              <p className="text-gray-500 text-xs">{variant === "owned" ? "Owner" : "Shared by"}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 text-gray-500 text-xs">
+            <IoTime className="w-3.5 h-3.5" />
+            <span>Updated recently</span>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -551,34 +656,43 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
   }, []);
 
   return (
-    <div className="bg-white rounded-lg p-5 flex flex-col justify-between w-[552px] h-full gap-2 shrink">
-      <div className="flex flex-row justify-between items-center">
-        <div>
-          <p className="text-2xl">Create roadmap</p>
-          <p className="text-[#979797] text-xs">
-            Provide roadmap information to get started
-          </p>
+    <div className="bg-white rounded-2xl shadow-2xl w-[520px] overflow-hidden animate-scale-in">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-5 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
+            <FaRoad className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <h2 className="text-white text-xl font-bold">Create New Roadmap</h2>
+            <p className="text-white/80 text-sm">Start your learning journey</p>
+          </div>
         </div>
-        <IoCloseSharp
-          className="p-2 w-[40px] h-[40px] rounded-lg cursor-pointer hover:bg-gray-200"
+        <button
           onClick={() => setOpen(false)}
-        />
+          className="w-9 h-9 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+        >
+          <IoCloseSharp className="w-5 h-5 text-white" />
+        </button>
       </div>
 
-      <div className="flex flex-col justify-center items-center">
+      {/* Form Content */}
+      <div className="p-6 space-y-5">
         <StandardInput id="name" label="Name" control={control} required />
-        <div className="flex flex-col gap-1 w-full mb-7">
-          <label htmlFor="description" className="text-sm font-medium">
-            Description
+        
+        <div className="flex flex-col gap-2">
+          <label htmlFor="description" className="text-sm font-semibold text-gray-700">
+            Description <span className="text-gray-400 font-normal">(optional)</span>
           </label>
           <textarea
             id="description"
             {...register("description")}
-            rows={4}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500"
-            placeholder="Enter roadmap description..."
+            rows={3}
+            className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
+            placeholder="Describe your roadmap goals and objectives..."
           />
         </div>
+        
         <FloatingSelect
           id="roadmapCategoryId"
           label="Category"
@@ -589,25 +703,38 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
             value: category.id,
           }))}
         />
+
+        {/* Tips Section */}
+        <div className="bg-blue-50 rounded-xl p-4 border border-blue-100">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
+              <IoSparkles className="w-4 h-4 text-blue-600" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-blue-900">Pro tip</p>
+              <p className="text-xs text-blue-700 mt-0.5">
+                Choose a descriptive name and category to make your roadmap easier to find and share with others.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="flex flex-row justify-between items-start">
-        <Button
-          text="Cancel"
-          border={true}
-          textColor="#585858ff"
-          rounded={8}
+      {/* Footer */}
+      <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-3">
+        <button
           onClick={() => setOpen(false)}
-        />
-        <Button
-          text="Save"
-          textColor="#FFFFFF"
-          backgroundColor="#05ba02ff"
-          paddingTop={5}
-          paddingBottom={5}
-          rounded={8}
+          className="px-5 py-2.5 rounded-xl text-gray-600 hover:bg-gray-200 transition-colors font-medium"
+        >
+          Cancel
+        </button>
+        <button
           onClick={handleSubmit(handleCreateRoadmap)}
-        />
+          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold hover:from-blue-600 hover:to-blue-700 transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 flex items-center gap-2 hover-scale"
+        >
+          <FaCirclePlus className="w-4 h-4" />
+          Create Roadmap
+        </button>
       </div>
     </div>
   );

@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { RxFontSize } from "react-icons/rx";
 
 const textSizes = [
-  { name: "S", value: 12 },
-  { name: "M", value: 14 },
-  { name: "L", value: 18 },
-  { name: "XL", value: 24 },
-  { name: "XXL", value: 30 },
+  { name: "XS", value: 10, desc: "Extra Small" },
+  { name: "S", value: 12, desc: "Small" },
+  { name: "M", value: 14, desc: "Medium" },
+  { name: "L", value: 18, desc: "Large" },
+  { name: "XL", value: 24, desc: "Extra Large" },
+  { name: "2XL", value: 30, desc: "2X Large" },
+  { name: "3XL", value: 36, desc: "3X Large" },
 ];
 
 function TextSize({
@@ -15,41 +18,56 @@ function TextSize({
   textSize: number | string;
   onTextSizeChange?: (size: number | string) => void;
 }) {
-  const [size, setSize] = useState(textSize);
+  const [size, setSize] = useState(Number(textSize) || 14);
+  const isInitialMount = useRef(true);
 
+  // Sync with props when textSize changes from outside
   useEffect(() => {
+    setSize(Number(textSize) || 14);
+  }, [textSize]);
+
+  // Only call onTextSizeChange when size changes (not on initial mount)
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
     if (onTextSizeChange) onTextSizeChange(size);
   }, [size]);
 
   return (
-    <div>
-      <div className="flex flex-row items-center gap-2 justify-between">
-        <div className="font-thin text-sm text-gray-600 text-[14px]">
-          TEXT SIZE
+    <div className="bg-gray-50 rounded-xl p-3">
+      <div className="flex flex-row items-center gap-2 justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <RxFontSize className="w-4 h-4 text-gray-500" />
+          <span className="font-medium text-sm text-gray-700">Text Size</span>
         </div>
-        <input
-          className=""
-          type="number"
-          value={size}
-          onChange={(e) => {
-            setSize(Number(e.target.value));
-          }}
-        />
+        <div className="flex items-center gap-1">
+          <input
+            type="number"
+            value={size}
+            onChange={(e) => {
+              setSize(Number(e.target.value));
+            }}
+            className="w-16 px-2 py-1 text-sm border border-gray-300 rounded-lg text-center focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+          />
+          <span className="text-xs text-gray-500">px</span>
+        </div>
       </div>
-      <div className="flex flex-row gap-2 mt-1">
+      <div className="grid grid-cols-7 gap-1.5">
         {textSizes.map((ts) => (
-          <div
+          <button
             key={ts.name}
             onClick={() => setSize(ts.value)}
-            className={`size-7 rounded-sm cursor-pointer text-center 
-                box-border ${
-                  size === ts.value
-                    ? "border-black border bg-gray-100"
-                    : "bg-gray-200"
-                }`}
+            title={`${ts.desc} (${ts.value}px)`}
+            className={`py-1.5 rounded-lg cursor-pointer text-xs font-medium transition-all ${
+              size === ts.value
+                ? "bg-blue-500 text-white shadow-sm"
+                : "bg-white text-gray-600 hover:bg-gray-100 border border-gray-200"
+            }`}
           >
             {ts.name}
-          </div>
+          </button>
         ))}
       </div>
     </div>

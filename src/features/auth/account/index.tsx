@@ -80,26 +80,34 @@ function Account() {
   }, [content]);
 
   return (
-    <div className="flex flex-row bg-white gap-8 h-screen lg:px-90 md:px-40 sm:px-5 flex-wrap py-8">
-      {/* Sidebar */}
-      <div className="flex min-w-[200px] flex-col items-start border-r border-gray-200">
-        {menuItems.map((item) => (
-          <MenuItem
-            key={item.key}
-            isClicked={content === item.key}
-            onClick={() => handleChangeContent(item.key)}
-            icon={item.icon}
-            label={item.label}
-          />
-        ))}
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      <div className="flex flex-row gap-0 lg:px-40 md:px-20 sm:px-5 py-8">
+        {/* Sidebar */}
+        <div className="flex min-w-[240px] flex-col items-start bg-white rounded-2xl shadow-sm border border-gray-200/50 p-4 h-fit sticky top-8">
+          <div className="w-full mb-4 pb-4 border-b border-gray-100">
+            <h2 className="text-lg font-bold text-gray-800">Account Settings</h2>
+            <p className="text-xs text-gray-500 mt-1">Manage your profile</p>
+          </div>
+          {menuItems.map((item) => (
+            <MenuItem
+              key={item.key}
+              isClicked={content === item.key}
+              onClick={() => handleChangeContent(item.key)}
+              icon={item.icon}
+              label={item.label}
+            />
+          ))}
+        </div>
 
-      {/* Content */}
-      <div className="flex-1">
-        {content === AccountSections.PROFILE && <Profile />}
-        {content === AccountSections.ROADMAPS && <Roadmaps />}
-        {content === AccountSections.ACTIVITY && <Activity />}
-        {content === AccountSections.LOGOUT && <div>Log out</div>}
+        {/* Content */}
+        <div className="flex-1 ml-8">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200/50 p-8">
+            {content === AccountSections.PROFILE && <Profile />}
+            {content === AccountSections.ROADMAPS && <Roadmaps />}
+            {content === AccountSections.ACTIVITY && <Activity />}
+            {content === AccountSections.LOGOUT && <div>Log out</div>}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,14 +1,15 @@
-import { useReactFlow, type Node } from "@xyflow/react";
-import socket from "../../../socket/socket";
-import { convertToNodeRequest } from "../utils/convert-data";
-import { useAppSelector } from "../../../store/hooks";
+import { useReactFlow, type Node } from '@xyflow/react';
+import socket from '../../../socket/socket';
+import { convertToNodeRequest } from '../utils/convert-data';
+import { useAppSelector } from '../../../store/hooks';
 
 export function useUpdateNode() {
   const reactFlow = useReactFlow();
   const roadmapId = useAppSelector((state) => state.roadmap.editor.roadmapId);
-  const nodes = reactFlow.getNodes();
 
   const updateNode = (id: string, updater: (node: Node) => Node) => {
+    // Get fresh nodes at call time to avoid stale closure
+    const nodes = reactFlow.getNodes();
     let updatedNode: Node | null = null;
 
     const newNodes = nodes.map((n) => {
@@ -32,9 +33,10 @@ export function useUpdateNode() {
         style: nodeReq.style,
         nodeType: nodeReq.nodeType,
         resources: nodeReq.resources,
+        trackingStatus: nodeReq.trackingStatus,
       };
-      console.log(requestData);
-      socket.emit("update_node_roadmap", requestData);
+      console.log('Socket emit update_node_roadmap:', requestData);
+      socket.emit('update_node_roadmap', requestData);
     }
   };
 

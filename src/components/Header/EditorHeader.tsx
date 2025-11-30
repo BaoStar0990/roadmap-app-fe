@@ -1,7 +1,6 @@
 import { FaRegEdit } from "react-icons/fa";
 import { IoCloseSharp, IoEarthOutline, IoEyeOutline } from "react-icons/io5";
 import { PiDotsThreeBold } from "react-icons/pi";
-import Button from "../Button/Button";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { useEffect, useState, type ReactElement } from "react";
 import Access from "../../features/roadmap/components/access/Access";
@@ -11,7 +10,6 @@ import type {
   RoadmapResponse,
 } from "../../types/dto/roadmap.dto";
 import { yupResolver } from "@hookform/resolvers/yup";
-import StandardInput from "../StandardInput/StandardInput";
 import FloatingSelect from "../FloatingSelect/FloatingSelect";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -20,6 +18,7 @@ import socket from "../../socket/socket";
 import { useNavigate } from "react-router-dom";
 import { CiLock } from "react-icons/ci";
 import { HiOutlineUserGroup } from "react-icons/hi2";
+import { toast } from "react-toastify";
 
 type Scope = {
   label: string;
@@ -57,57 +56,61 @@ function EditorHeader({
   }, [scope, setScope, roadmap]);
 
   return (
-    <div className="pt-2 pb-2 pl-3 pr-3  border-b-1 border-[#676767] flex flex-row justify-between flex-wrap">
+    <div className="py-3 px-4 bg-white border-b border-gray-200 flex flex-row justify-between items-center flex-wrap shadow-sm">
       {openAcess && (
         <div
-          className="fixed inset-0 bg-black opacity-49 z-199"
+          className="fixed inset-0 bg-black/50 z-[199]"
           onClick={() => setOpenAcess(false)}
         ></div>
       )}
       {openAcess && (
-        <div className="fixed z-200 inset-0 flex items-center justify-center  ">
+        <div className="fixed z-[200] inset-0 flex items-center justify-center">
           <Access
             roadmapId={roadmap.id}
             setOpen={setOpenAcess}
             scope={roadmap.scope}
+            onScopeChange={(newScope) => {
+              setRoadmap({ ...roadmap, scope: newScope });
+            }}
           />
         </div>
       )}
-      <div className="">
-        <div className="flex flex-row gap-1 items-center">
-          <div className="font-bold text-[18px]">{roadmap.name}</div>
-          <FaRegEdit
-            className="cursor-pointer"
+      <div className="flex flex-col gap-0.5">
+        <div className="flex flex-row gap-2 items-center">
+          <h1 className="font-bold text-lg text-gray-800">{roadmap.name}</h1>
+          <button 
+            className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
             onClick={() => setOpenEditorInfor(!openEditorInfor)}
-          />
-          <PiDotsThreeBold className="cursor-pointer" />
+          >
+            <FaRegEdit className="w-4 h-4 text-gray-500" />
+          </button>
+          <button className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+            <PiDotsThreeBold className="w-4 h-4 text-gray-500" />
+          </button>
         </div>
-        <div className="line-clamp-1">
-          {roadmap.description && roadmap.description.length > 100
-            ? roadmap.description.slice(0, 100) + "..."
-            : roadmap.description}
-        </div>
+        <p className="text-sm text-gray-500 line-clamp-1 max-w-md">
+          {roadmap.description && roadmap.description.length > 80
+            ? roadmap.description.slice(0, 80) + "..."
+            : roadmap.description || "No description"}
+        </p>
       </div>
-      <div className="flex flex-row gap-3 pt-1 pb-1">
-        <div
+      <div className="flex flex-row gap-3 items-center">
+        <button
           onClick={() => setOpenAcess(true)}
-          className="flex flex-row items-center justify-start gap-2 
-                       text-[#979797] p-2  cursor-pointer hover:bg-[#f2f2f2]"
+          className="flex flex-row items-center gap-2 px-3 py-2 rounded-lg
+                     text-gray-600 hover:bg-gray-100 transition-colors border border-gray-200"
         >
           {scope?.icon}
-          {scope?.label}
-          <IoMdArrowDropdown className="w-[14px] h-[14px]" />
-        </div>
-        <Button
-          text="Live View"
-          icon={<IoEyeOutline />}
-          backgroundColor="#157EFF"
-          textColor="#FFFFFF"
-          hoverColor="#157effda"
-          onClick={() => {
-            navigate(`/roadmap/${roadmap.id}`);
-          }}
-        />
+          <span className="text-sm font-medium">{scope?.label}</span>
+          <IoMdArrowDropdown className="w-4 h-4" />
+        </button>
+        <button
+          onClick={() => navigate(`/roadmap/${roadmap.id}`)}
+          className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors shadow-sm"
+        >
+          <IoEyeOutline className="w-4 h-4" />
+          Live View
+        </button>
       </div>
       {openEditorInfor && (
         <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[120]">
@@ -120,7 +123,7 @@ function EditorHeader({
       )}
       {openEditorInfor && (
         <div
-          className="fixed top-0 lef-0 h-full w-full bg-black opacity-49 z-[119]"
+          className="fixed inset-0 bg-black/50 z-[119]"
           onClick={() => setOpenEditorInfor(false)}
         ></div>
       )}
@@ -178,6 +181,10 @@ function EdiorInfoModal({
 
     setRoadmap(updated);
     setOpen(false);
+    toast.success("Cập nhật roadmap thành công!", {
+      position: "top-right",
+      autoClose: 3000,
+    });
   };
 
   useEffect(() => {
@@ -194,61 +201,83 @@ function EdiorInfoModal({
   }, []);
 
   return (
-    <div className="bg-white rounded-lg p-5 flex flex-col justify-between w-[552px] h-full gap-2 shrink">
-      <div className="flex flex-row justify-between items-center">
-        <div>
-          <p className="text-2xl">Update roadmap</p>
-          <p className="text-[#979797] text-xs">
-            Provide roadmap information to get started
-          </p>
+    <div className="bg-white rounded-3xl flex flex-col w-[520px] shadow-2xl overflow-hidden">
+      {/* Header with gradient */}
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-5">
+        <div className="flex flex-row justify-between items-center">
+          <div>
+            <h2 className="text-xl font-bold text-white">Edit Roadmap Info</h2>
+            <p className="text-blue-100 text-sm mt-1">
+              Update your roadmap details
+            </p>
+          </div>
+          <button
+            onClick={() => setOpen(false)}
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors"
+          >
+            <IoCloseSharp className="w-5 h-5 text-white" />
+          </button>
         </div>
-        <IoCloseSharp
-          className="p-2 w-[40px] h-[40px] rounded-lg cursor:pointer hover:bg-gray-200"
-          onClick={() => setOpen(false)}
-        />
       </div>
-      <div className="flex flex-col justify-center items-center">
-        <StandardInput id="name" label="Name" control={control} required />
-        <div className="flex flex-col gap-1 w-full mb-7">
-          <label htmlFor="description" className="text-sm font-medium">
+      
+      {/* Form */}
+      <div className="p-6 flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="name" className="text-sm font-semibold text-gray-700 flex items-center gap-1">
+            Roadmap Name <span className="text-red-500">*</span>
+          </label>
+          <input
+            id="name"
+            {...control.register("name")}
+            className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-sm font-medium focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all bg-gray-50 focus:bg-white"
+            placeholder="Enter roadmap name..."
+          />
+        </div>
+        
+        <div className="flex flex-col gap-2">
+          <label htmlFor="description" className="text-sm font-semibold text-gray-700">
             Description
           </label>
           <textarea
             id="description"
             {...control.register("description")}
             rows={4}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500"
-            placeholder="Enter roadmap description..."
+            className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none bg-gray-50 focus:bg-white"
+            placeholder="Describe what this roadmap is about..."
           />
         </div>
-        <FloatingSelect
-          id="roadmapCategoryId"
-          label="Category"
-          theme="light"
-          control={control}
-          options={roadmapCategories.map((category) => ({
-            label: category.name,
-            value: category.id,
-          }))}
-        />
+        
+        <div className="flex flex-col gap-2">
+          <label className="text-sm font-semibold text-gray-700 flex items-center gap-1">
+            Category <span className="text-red-500">*</span>
+          </label>
+          <FloatingSelect
+            id="roadmapCategoryId"
+            label=""
+            theme="light"
+            control={control}
+            options={roadmapCategories.map((category) => ({
+              label: category.name,
+              value: category.id,
+            }))}
+          />
+        </div>
       </div>
-      <div className="flex flex-row justify-between items-start">
-        <Button
-          text="Cancel"
-          border={true}
-          textColor="#585858ff"
-          rounded={8}
+      
+      {/* Footer */}
+      <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-row justify-end gap-3">
+        <button
           onClick={() => setOpen(false)}
-        />
-        <Button
-          text="Save"
-          textColor="#FFFFFF"
-          backgroundColor="#05ba02ff"
-          paddingTop={5}
-          paddingBottom={5}
-          rounded={8}
+          className="px-6 py-2.5 rounded-xl border-2 border-gray-200 text-gray-600 font-semibold text-sm hover:bg-gray-100 hover:border-gray-300 transition-all"
+        >
+          Cancel
+        </button>
+        <button
           onClick={handleSubmit(handleUpdateInforRoadmap)}
-        />
+          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-sm hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg shadow-blue-500/25"
+        >
+          Save Changes
+        </button>
       </div>
     </div>
   );

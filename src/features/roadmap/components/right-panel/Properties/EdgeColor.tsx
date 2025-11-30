@@ -1,8 +1,14 @@
+import { useState } from "react";
+
 const colors = [
     { name: "Blue", color: "#60a5fa" },
     { name: "Red", color: "#f87171" },
     { name: "Green", color: "#4ade80" },
     { name: "Amber", color: "#fbbf24" },
+    { name: "Purple", color: "#a78bfa" },
+    { name: "Pink", color: "#f472b6" },
+    { name: "Gray", color: "#9ca3af" },
+    { name: "Cyan", color: "#22d3d8" },
 ];
 
 type EdgeColorHelper = {
@@ -11,26 +17,31 @@ type EdgeColorHelper = {
 
 
 export default function EdgeColor(func: EdgeColorHelper) {
+    const [selectedColor, setSelectedColor] = useState<string>("");
 
     const onChange = (color: string) => {
-        func.changeColor(color)
+        setSelectedColor(color);
+        func.changeColor(color);
     }
 
     return (
-        <div className="flex flex-row gap-2 mt-1">
+        <div className="flex flex-wrap gap-2">
             {colors.map((c) => (
                 <div
                     key={c.color}
-                    onClick={() => {
-                        onChange(c.color);
-                    }}
-                    style={{
-                        backgroundColor: c.color,
-                        borderWidth: "2px",
-                        borderStyle: "solid",
-                    }}
-                    className={`size-7 rounded-sm cursor-pointer box-border `}
-                ></div>
+                    onClick={() => onChange(c.color)}
+                    style={{ backgroundColor: c.color }}
+                    className={`
+                        w-8 h-8 rounded-lg cursor-pointer 
+                        transition-all duration-200 
+                        hover:scale-110 hover:shadow-lg
+                        ${selectedColor === c.color 
+                            ? 'ring-2 ring-offset-2 ring-indigo-500 scale-110' 
+                            : 'hover:ring-2 hover:ring-offset-1 hover:ring-gray-300'
+                        }
+                    `}
+                    title={c.name}
+                />
             ))}
         </div>
     );
