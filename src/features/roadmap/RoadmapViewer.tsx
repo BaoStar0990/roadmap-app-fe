@@ -18,16 +18,26 @@ import { GroupNode } from "./components/nodes/LabeledGroupNode";
 import RoundedRectangleNode from "./components/nodes/RectangleNode";
 import ResourceNode from "./components/nodes/ResourceNode";
 
-function RoadmapViewer({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
+function RoadmapViewer({
+  nodes,
+  edges,
+  onTrackingChange,
+}: {
+  nodes: Node[];
+  edges: Edge[];
+  onTrackingChange?: () => void;
+}) {
   const [openContent, setOpenContent] = useState(false);
   const [content, setContent] = useState<string>();
   const [idNode, setIdNode] = useState<string>();
+  const [nodeTitle, setNodeTitle] = useState<string>();
 
   const handleNodeClick = (_event: React.MouseEvent, node: Node) => {
     if (node.data?.type === "TOPIC_NODE") {
       setOpenContent(true);
       setContent(node.data?.content as string);
       setIdNode(node.id);
+      setNodeTitle(node.data?.label as string);
     }
   };
 
@@ -57,22 +67,25 @@ function RoadmapViewer({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
         preventScrolling={false} // Cho phép cuộn trang web
         nodesDraggable={false}
         nodesConnectable={false}
+        elementsSelectable={false}
       >
         <MiniMap zoomable pannable />
       </ReactFlow>
       {openContent && (
-        <div className="fixed top-5 left-40 right-40 bottom-5 z-200">
+        <div className="fixed top-5 left-40 right-40 bottom-5 z-[300]">
           <Content
             id={idNode || ""}
             content={content}
             setOpenContent={setOpenContent}
             type="view"
+            onTrackingChange={onTrackingChange}
+            nodeTitle={nodeTitle}
           />
         </div>
       )}
       {openContent && (
         <div
-          className="fixed inset-0 bg-black opacity-49 z-199"
+          className="fixed inset-0 bg-black opacity-49 z-[299]"
           onClick={() => setOpenContent(false)}
         ></div>
       )}

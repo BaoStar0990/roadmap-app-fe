@@ -1,25 +1,51 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface ColorPickerProps {
   color: string;
   onChange: (color: string) => void;
 }
+
 function ColorPicker({ color, onChange }: ColorPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [inputValue, setInputValue] = useState(color);
+
+  // Sync inputValue when color prop changes from outside (e.g., quick color selection)
+  useEffect(() => {
+    setInputValue(color);
+  }, [color]);
+
+  const handleHexInput = (value: string) => {
+    setInputValue(value);
+    if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+      onChange(value);
+    }
+  };
+
   return (
-    <div className="border-1 border-gray-400 rounded-sm flex items-center gap-2 hover:bg-gray-200">
-      <input
-        ref={inputRef}
-        type="color"
-        value={color}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-8 h-6 p-0 rounded-sm"
-      />
-      <img
-        src="/images/eyedropper.png"
-        alt="Eyedropper"
-        className="w-5 h-5 cursor-pointer"
+    <div className="flex items-center gap-2">
+      <div
+        className="relative w-8 h-8 rounded-lg cursor-pointer border-2 border-gray-200 overflow-hidden hover:border-gray-400 transition-colors shadow-sm"
+        style={{ backgroundColor: color }}
         onClick={() => inputRef.current?.click()}
+      >
+        <input
+          ref={inputRef}
+          type="color"
+          value={color}
+          onChange={(e) => {
+            onChange(e.target.value);
+            setInputValue(e.target.value);
+          }}
+          className="absolute inset-0 opacity-0 cursor-pointer"
+        />
+      </div>
+      <input
+        type="text"
+        value={inputValue}
+        onChange={(e) => handleHexInput(e.target.value)}
+        onBlur={() => setInputValue(color)}
+        placeholder="#000000"
+        className="w-20 px-2 py-1 text-xs font-mono border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none uppercase"
       />
     </div>
   );

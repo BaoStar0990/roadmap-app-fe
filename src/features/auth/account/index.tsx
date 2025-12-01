@@ -6,6 +6,7 @@ import { MdOutlineMap } from "react-icons/md";
 import { useNavigate, useParams } from "react-router-dom";
 import Activity from "./Activity";
 import MenuItem from "./components/MenuItem";
+import ConfirmDialog from "./components/ConfirmDialog";
 import Profile from "./Profile";
 import Roadmaps from "./Roadmaps";
 import { useAppDispatch } from "../../../store/hooks";
@@ -50,18 +51,21 @@ function Account() {
 
   const { session } = useParams<{ session: AccountSections }>();
 
-  // State quản lý content đang active
   const [content, setContent] = useState<AccountSections>(
     session || AccountSections.PROFILE
   );
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const handleLogout = async () => {
     await dispatch(logout());
     navigate("/auth");
   };
 
-  // Xử lý khi click vào menu
   const handleChangeContent = (section: AccountSections) => {
+    if (section === AccountSections.LOGOUT) {
+      setShowLogoutConfirm(true);
+      return;
+    }
     setContent(section);
     navigate(`/account/${section}`);
   };
@@ -73,34 +77,47 @@ function Account() {
     }
   }, [session]);
 
-  useEffect(() => {
-    if (content === AccountSections.LOGOUT) {
-      handleLogout();
-    }
-  }, [content]);
-
   return (
-    <div className="flex flex-row bg-white gap-8 h-screen lg:px-90 md:px-40 sm:px-5 flex-wrap py-8">
-      {/* Sidebar */}
-      <div className="flex min-w-[200px] flex-col items-start border-r border-gray-200">
-        {menuItems.map((item) => (
-          <MenuItem
-            key={item.key}
-            isClicked={content === item.key}
-            onClick={() => handleChangeContent(item.key)}
-            icon={item.icon}
-            label={item.label}
-          />
-        ))}
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      <div className="flex flex-row gap-0 lg:px-40 md:px-20 sm:px-5 py-8">
+        {/* Sidebar */}
+        <div className="flex min-w-[240px] flex-col items-start bg-white rounded-2xl shadow-sm border border-gray-200/50 p-4 h-fit sticky top-8">
+          <div className="w-full mb-4 pb-4 border-b border-gray-100">
+            <h2 className="text-lg font-bold text-gray-800">
+              Account Settings
+            </h2>
+            <p className="text-xs text-gray-500 mt-1">Manage your profile</p>
+          </div>
+          {menuItems.map((item) => (
+            <MenuItem
+              key={item.key}
+              isClicked={content === item.key}
+              onClick={() => handleChangeContent(item.key)}
+              icon={item.icon}
+              label={item.label}
+            />
+          ))}
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 ml-8">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200/50 p-8">
+            {content === AccountSections.PROFILE && <Profile />}
+            {content === AccountSections.ROADMAPS && <Roadmaps />}
+            {content === AccountSections.ACTIVITY && <Activity />}
+          </div>
+        </div>
       </div>
 
-      {/* Content */}
-      <div className="flex-1">
-        {content === AccountSections.PROFILE && <Profile />}
-        {content === AccountSections.ROADMAPS && <Roadmaps />}
-        {content === AccountSections.ACTIVITY && <Activity />}
-        {content === AccountSections.LOGOUT && <div>Log out</div>}
-      </div>
+      <ConfirmDialog
+        isOpen={showLogoutConfirm}
+        title="Confirm Logout"
+        message="Are you sure you want to log out?"
+        onConfirm={handleLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+        confirmText="OK"
+        cancelText="Cancel"
+      />
     </div>
   );
 }

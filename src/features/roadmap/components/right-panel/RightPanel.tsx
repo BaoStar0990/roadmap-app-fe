@@ -26,7 +26,7 @@ function RightPanel() {
     console.log("Selected Edge change");
   }, [selectedEdge]);
   return (
-    <div>
+    <div className="h-full overflow-y-auto bg-white">
       {componentType === "NODE" && selectedNode ? (
         <RightNodePanel
           id={selectedNode.id}

@@ -6,7 +6,7 @@ import {
 } from "@xyflow/react";
 import { Allotment } from "allotment";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Bounce, toast, ToastContainer } from "react-toastify";
 import EditorHeader from "../components/Header/EditorHeader";
 import EditorToolbar from "../features/roadmap/components/editor-toolbar/EditorToolbar";
@@ -28,16 +28,50 @@ import type {
   RoadmapCategory,
   RoadmapResponse,
 } from "../types/dto/roadmap.dto";
+import { useUndoRedo } from "../features/roadmap/hooks/useUndoRedo";
+import { UndoRedoContext } from "../features/roadmap/context/UndoRedoContext";
 
 function EditorRoadmapPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [nodes, setNodes] = useNodesState<Node>([]);
   const [edges, setEdges] = useEdgesState<Edge>([]);
   const [roadmap, setRoadmap] = useState<RoadmapResponse>();
+  const [isLoading, setIsLoading] = useState(true);
   const [roadmapCategories, setRoadmapCategories] = useState<RoadmapCategory[]>(
     []
   );
+
+  // Undo/Redo hook
+  const { undo, redo, canUndo, canRedo, takeSnapshot } = useUndoRedo(
+    nodes,
+    edges,
+    setNodes,
+    setEdges
+  );
+
+  // Keyboard shortcut for Undo/Redo
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "z") {
+        if (e.shiftKey) {
+          e.preventDefault();
+          redo();
+        } else {
+          e.preventDefault();
+          undo();
+        }
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === "y") {
+        e.preventDefault();
+        redo();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [undo, redo]);
 
   const dispatch = useAppDispatch();
   const selectedId = useAppSelector(
@@ -52,12 +86,14 @@ function EditorRoadmapPage() {
 
     // --- NODE UPDATED ---
     const handleUpdateNode = (res: NodeResponse) => {
+      console.log("Socket received updated_node_roadmap:", res);
       const newNode = convertToTopic(res);
       setNodes((prev) => [...prev.filter((e) => e.id !== newNode.id), newNode]);
     };
 
     // --- EDGE UPDATED ---
     const handleUpdateEdge = (res: EdgeResponse) => {
+      console.log("Socket received updated_edge_roadmap:", res);
       const newEdge = convertToEdge(res);
       setEdges((prev) => [...prev.filter((e) => e.id !== newEdge.id), newEdge]);
     };
@@ -122,8 +158,8 @@ function EditorRoadmapPage() {
 
       socket.off("updated_node_roadmap", handleUpdateNode);
       socket.off("updated_edge_roadmap", handleUpdateEdge);
-      socket.off("deleted_edge_roadmap", handleDeleteEdge);
-      socket.off("deleted_node_roadmap", handleDeleteEdge);
+      socket.off("on_deleted_edge", handleDeleteEdge);
+      socket.off("on_deleted_node", handleDeleteNode);
       socket.off("updated_info_roadmap", handleUpdateInfo);
       socket.off("updated_leave_roadmap", handleLeaveRoadmap);
     };
@@ -134,6 +170,7 @@ function EditorRoadmapPage() {
       toast.error("URR is invalid");
       return;
     }
+    setIsLoading(true);
     // fetch data
     RoadmapService.getRoadmapById(id)
       .then((res) => {
@@ -146,7 +183,15 @@ function EditorRoadmapPage() {
       })
       .catch((err) => {
         console.log(err);
+        // Check for 403 Forbidden error
+        if (err?.response?.status === 403) {
+          navigate("/forbidden");
+          return;
+        }
         toast.error("Error loading data");
+      })
+      .finally(() => {
+        setIsLoading(false);
       });
 
     // fetch category
@@ -160,52 +205,76 @@ function EditorRoadmapPage() {
       }
     };
     getRoadmapCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   return (
-    <div className="h-screen w-full flex flex-col">
-      <ToastContainer
-        position="top-right"
-        autoClose={2000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick={false}
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-        transition={Bounce}
-      />
-      {roadmap && (
-        <>
-          <EditorHeader roadmap={roadmap} setRoadmap={setRoadmap} />
-          <Allotment
-            key={selectedId ? "withRight" : "noRight"}
-            defaultSizes={selectedId ? [200, 50] : [200]}
-          >
-            {/* MIDDLE PANE */}
-            <Allotment.Pane className="h-full w-full relative">
-              <RoadmapCanvas
-                roadmapId={id || ""}
-                nodes={nodes}
-                edges={edges}
-                setNodes={setNodes}
-                setEdges={setEdges}
-              />
-              <EditorToolbar />
-            </Allotment.Pane>
+    <UndoRedoContext.Provider value={{ undo, redo, canUndo, canRedo, takeSnapshot }}>
+      <div className="h-screen w-full flex flex-col bg-gray-100">
+        <ToastContainer
+          position="top-right"
+          autoClose={2000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick={false}
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="light"
+          transition={Bounce}
+        />
+        {isLoading ? (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+              <p className="text-gray-500">Loading roadmap...</p>
+            </div>
+          </div>
+        ) : roadmap ? (
+          <>
+            <EditorHeader roadmap={roadmap} setRoadmap={setRoadmap} />
+            <div className="flex-1 overflow-hidden">
+              <Allotment
+                key={selectedId ? "withRight" : "noRight"}
+                defaultSizes={selectedId ? [200, 70] : [200]}
+              >
+                {/* MIDDLE PANE - Canvas */}
+                <Allotment.Pane className="h-full w-full relative">
+                  <div className="h-full w-full bg-white rounded-tl-2xl shadow-inner overflow-hidden">
+                    <RoadmapCanvas
+                      roadmapId={id || ""}
+                      nodes={nodes}
+                      edges={edges}
+                      setNodes={setNodes}
+                      setEdges={setEdges}
+                    />
+                    <EditorToolbar />
+                  </div>
+                </Allotment.Pane>
 
-            {/* RIGHT PANEL */}
-            {selectedId && (
-              <Allotment.Pane>
-                <RightPanel />
-              </Allotment.Pane>
-            )}
-          </Allotment>
-        </>
-      )}
-    </div>
+                {/* RIGHT PANEL */}
+                {selectedId && (
+                  <Allotment.Pane 
+                    minSize={280}
+                    maxSize={400}
+                    className="bg-white border-l border-gray-200 shadow-lg"
+                  >
+                    <RightPanel />
+                  </Allotment.Pane>
+                )}
+              </Allotment>
+            </div>
+          </>
+        ) : (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+              <p className="text-gray-500">Roadmap not found</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </UndoRedoContext.Provider>
   );
 }
 

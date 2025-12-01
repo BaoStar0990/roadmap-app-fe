@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { Icons } from "../../../../../assets/icons";
 import AddImage from "../content/AddImage";
 import AddVideo from "./AddVideo";
+import AddYoutube from "./AddYoutube";
 import { PiYoutubeLogo } from "react-icons/pi";
 
 const highlightColors = [
@@ -104,6 +105,7 @@ function Menubar({ editor }: { editor: Editor }) {
   const [openHeading, setOpenHeading] = useState(false);
   const [openList, setOpenList] = useState(false);
   const [addImage, setAddImage] = useState(false);
+  const [addYoutube, setAddYoutube] = useState(false);
 
   let headingIcon = Icons.Editor.Heading;
   if (editorState.isHeading1) headingIcon = Icons.Editor.Heading1;
@@ -119,111 +121,119 @@ function Menubar({ editor }: { editor: Editor }) {
   else if (editorState.isTaskList) listIcon = Icons.Editor.TaskList;
 
   return (
-    <div className="flex flex-wrap gap-2 items-center">
-      <button
-        className="tiptap-button"
-        onClick={() => editor.chain().focus().undo().run()}
-        disabled={!editorState.canUndo}
-      >
-        {Icons.Editor.Undo}
-      </button>
-      <button
-        className="tiptap-button"
-        onClick={() => editor.chain().focus().redo().run()}
-        disabled={!editorState.canRedo}
-      >
-        {Icons.Editor.Redo}
-      </button>
+    <div className="flex flex-wrap gap-1 items-center bg-gray-50 p-2 rounded-xl border border-gray-200">
+      {/* Undo/Redo Group */}
+      <div className="flex items-center gap-0.5 bg-white rounded-lg p-1 shadow-sm">
+        <button
+          className="tiptap-button"
+          onClick={() => editor.chain().focus().undo().run()}
+          disabled={!editorState.canUndo}
+          title="Undo"
+        >
+          {Icons.Editor.Undo}
+        </button>
+        <button
+          className="tiptap-button"
+          onClick={() => editor.chain().focus().redo().run()}
+          disabled={!editorState.canRedo}
+          title="Redo"
+        >
+          {Icons.Editor.Redo}
+        </button>
+      </div>
+      
       <div className="tiptap-separator"></div>
+      
+      {/* Heading Dropdown */}
       <div className="relative inline-block">
         <div
-          className="tiptap-button flex flex-row items-center justify-center"
+          className="tiptap-button flex flex-row items-center justify-center gap-1 bg-white rounded-lg shadow-sm px-3"
           onClick={() => setOpenHeading(!openHeading)}
+          title="Headings"
         >
           <div>{headingIcon}</div>
-          <div className="w-1/4 ">{Icons.Editor.Dropdown}</div>
+          <div className="w-3">{Icons.Editor.Dropdown}</div>
         </div>
         {openHeading && (
           <div
-            className="absolute z-50 shadow-lg bg-stone-50 flex
-           flex-col gap-2 p-2 border-1 border-gray-200 rounded-lg"
+            className="absolute z-50 shadow-xl bg-white flex flex-col gap-1 p-2 border border-gray-200 rounded-xl mt-1 min-w-[140px]"
           >
             {/* heading1 */}
             <div
-              className={`rounded-lg cursor:pointer hover:bg-gray-200
-             text-sm flex items-center p-2 gap-1 ${
-               editorState.isHeading1 ? "text-blue-700" : ""
+              className={`rounded-lg cursor-pointer hover:bg-blue-50 hover:text-blue-600
+             text-sm flex items-center p-2.5 gap-2 transition-colors ${
+               editorState.isHeading1 ? "bg-blue-100 text-blue-600" : "text-gray-700"
              }`}
               onClick={() =>
                 editor.chain().focus().toggleHeading({ level: 1 }).run()
               }
             >
               {Icons.Editor.Heading1}
-              <span>Heading{"\u00A0"}1</span>
+              <span>Heading 1</span>
             </div>
 
             {/* Heading 2 */}
             <div
-              className={`rounded-lg cursor:pointer hover:bg-gray-200
-             text-sm flex items-center p-2 gap-1 ${
-               editorState.isHeading2 ? "text-blue-700" : ""
+              className={`rounded-lg cursor-pointer hover:bg-blue-50 hover:text-blue-600
+             text-sm flex items-center p-2.5 gap-2 transition-colors ${
+               editorState.isHeading2 ? "bg-blue-100 text-blue-600" : "text-gray-700"
              }`}
               onClick={() =>
                 editor.chain().focus().toggleHeading({ level: 2 }).run()
               }
             >
               {Icons.Editor.Heading2}
-              <span>Heading{"\u00A0"}2</span>
+              <span>Heading 2</span>
             </div>
 
             <div
-              className={`rounded-lg cursor:pointer hover:bg-gray-200
-             text-sm flex items-center p-2 gap-1 ${
-               editorState.isHeading3 ? "text-blue-700" : ""
+              className={`rounded-lg cursor-pointer hover:bg-blue-50 hover:text-blue-600
+             text-sm flex items-center p-2.5 gap-2 transition-colors ${
+               editorState.isHeading3 ? "bg-blue-100 text-blue-600" : "text-gray-700"
              }`}
               onClick={() =>
                 editor.chain().focus().toggleHeading({ level: 3 }).run()
               }
             >
               {Icons.Editor.Heading3}
-              <span>Heading{"\u00A0"}3</span>
+              <span>Heading 3</span>
             </div>
 
             <div
-              className={`rounded-lg cursor:pointer hover:bg-gray-200
-             text-sm flex items-center p-2 gap-1 ${
-               editorState.isHeading4 ? "text-blue-700" : ""
+              className={`rounded-lg cursor-pointer hover:bg-blue-50 hover:text-blue-600
+             text-sm flex items-center p-2.5 gap-2 transition-colors ${
+               editorState.isHeading4 ? "bg-blue-100 text-blue-600" : "text-gray-700"
              }`}
               onClick={() =>
                 editor.chain().focus().toggleHeading({ level: 4 }).run()
               }
             >
               {Icons.Editor.Heading4}
-              <span>Heading{"\u00A0"}4</span>
+              <span>Heading 4</span>
             </div>
             <div
-              className={`rounded-lg cursor:pointer hover:bg-gray-200
-             text-sm flex items-center p-2 gap-1 ${
-               editorState.isHeading5 ? "text-blue-700" : ""
+              className={`rounded-lg cursor-pointer hover:bg-blue-50 hover:text-blue-600
+             text-sm flex items-center p-2.5 gap-2 transition-colors ${
+               editorState.isHeading5 ? "bg-blue-100 text-blue-600" : "text-gray-700"
              }`}
               onClick={() =>
                 editor.chain().focus().toggleHeading({ level: 5 }).run()
               }
             >
               {Icons.Editor.Heading5}
-              <span>Heading{"\u00A0"}5</span>
+              <span>Heading 5</span>
             </div>
             <div
-              className={`rounded-lg cursor:pointer hover:bg-gray-200
-             text-sm flex items-center p-2 gap-1 ${
-               editorState.isHeading6 ? "text-blue-700" : ""
+              className={`rounded-lg cursor-pointer hover:bg-blue-50 hover:text-blue-600
+             text-sm flex items-center p-2.5 gap-2 transition-colors ${
+               editorState.isHeading6 ? "bg-blue-100 text-blue-600" : "text-gray-700"
              }`}
               onClick={() =>
                 editor.chain().focus().toggleHeading({ level: 6 }).run()
               }
             >
               {Icons.Editor.Heading6}
-              <span>Heading{"\u00A0"}6</span>
+              <span>Heading 6</span>
             </div>
           </div>
         )}
@@ -238,48 +248,48 @@ function Menubar({ editor }: { editor: Editor }) {
       </div>
 
       {/* list */}
-      <div className=" relative inline-block">
+      <div className="relative inline-block">
         <div
-          className="tiptap-button flex flex-row items-center justify-center"
+          className="tiptap-button flex flex-row items-center justify-center gap-1 bg-white rounded-lg shadow-sm px-3"
           onClick={() => setOpenList(!openList)}
+          title="Lists"
         >
           <div>{listIcon}</div>
-          <div className="w-1/4">{Icons.Editor.Dropdown}</div>
+          <div className="w-3">{Icons.Editor.Dropdown}</div>
         </div>
         {openList && (
           <div
-            className="absolute z-50 shadow-lg bg-stone-50 flex
-           flex-col gap-2 p-2 border-1 border-gray-200 rounded-lg"
+            className="absolute z-50 shadow-xl bg-white flex flex-col gap-1 p-2 border border-gray-200 rounded-xl mt-1 min-w-[140px]"
           >
             <div
-              className={`rounded-lg cursor:pointer hover:bg-gray-200
-             text-sm flex items-center p-2 gap-1 ${
-               editorState.isBulletList ? "text-blue-700" : ""
+              className={`rounded-lg cursor-pointer hover:bg-blue-50 hover:text-blue-600
+             text-sm flex items-center p-2.5 gap-2 transition-colors ${
+               editorState.isBulletList ? "bg-blue-100 text-blue-600" : "text-gray-700"
              }`}
               onClick={() => editor.chain().focus().toggleBulletList().run()}
             >
               {Icons.Editor.BulletList}
-              <span>Bullet{"\u00A0"}List</span>
+              <span>Bullet List</span>
             </div>
             <div
-              className={`rounded-lg cursor:pointer hover:bg-gray-200
-             text-sm flex items-center p-2 gap-1 ${
-               editorState.isOrderedList ? "text-blue-700" : ""
+              className={`rounded-lg cursor-pointer hover:bg-blue-50 hover:text-blue-600
+             text-sm flex items-center p-2.5 gap-2 transition-colors ${
+               editorState.isOrderedList ? "bg-blue-100 text-blue-600" : "text-gray-700"
              }`}
               onClick={() => editor.chain().focus().toggleOrderedList().run()}
             >
               {Icons.Editor.OrderedList}
-              <span>Ordered{"\u00A0"}List</span>
+              <span>Ordered List</span>
             </div>
             <div
-              className={`rounded-lg cursor:pointer hover:bg-gray-200
-             text-sm flex items-center p-2 gap-1 ${
-               editorState.isTaskList ? "text-blue-700" : ""
+              className={`rounded-lg cursor-pointer hover:bg-blue-50 hover:text-blue-600
+             text-sm flex items-center p-2.5 gap-2 transition-colors ${
+               editorState.isTaskList ? "bg-blue-100 text-blue-600" : "text-gray-700"
              }`}
               onClick={() => editor.chain().focus().toggleTaskList().run()}
             >
               {Icons.Editor.TaskList}
-              <span>Task{"\u00A0"}List</span>
+              <span>Task List</span>
             </div>
           </div>
         )}
@@ -293,36 +303,25 @@ function Menubar({ editor }: { editor: Editor }) {
         )}
       </div>
 
-      <button
-        className={`tiptap-button ${
-          editorState.isBlockquote ? "tiptap-is-active" : ""
-        }`}
-        onClick={() => editor.chain().focus().toggleBlockquote().run()}
-      >
-        {Icons.Editor.Blockquote}
-      </button>
-      <button
-        className={`tiptap-button ${
-          editorState.isCodeBlock ? "tiptap-is-active" : ""
-        }`}
-        onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-      >
-        {Icons.Editor.CodeBlock}
-      </button>
       <div className="tiptap-separator"></div>
-      <button
-        className={`tiptap-button ${
-          editorState.isBold ? "tiptap-is-active" : ""
-        }`}
-        onClick={() => editor.chain().focus().toggleBold().run()}
-      >
-        {Icons.Editor.Bold}
-      </button>
-      <button
-        className={`tiptap-button ${
+
+      {/* Text Format Group */}
+      <div className="flex items-center gap-0.5 bg-white rounded-lg p-1 shadow-sm">
+        <button
+          className={`tiptap-button ${
+            editorState.isBold ? "tiptap-is-active" : ""
+          }`}
+          onClick={() => editor.chain().focus().toggleBold().run()}
+          title="Bold"
+        >
+          {Icons.Editor.Bold}
+        </button>
+        <button
+          className={`tiptap-button ${
           editorState.isItalic ? "tiptap-is-active" : ""
         }`}
         onClick={() => editor.chain().focus().toggleItalic().run()}
+        title="Italic"
       >
         {Icons.Editor.Italic}
       </button>
@@ -331,47 +330,43 @@ function Menubar({ editor }: { editor: Editor }) {
           editorState.isStrike ? "tiptap-is-active" : ""
         }`}
         onClick={() => editor.chain().focus().toggleStrike().run()}
+        title="Strikethrough"
       >
         {Icons.Editor.Strike}
-      </button>
-      <button
-        className={`tiptap-button ${
-          editorState.isCode ? "tiptap-is-active" : ""
-        }`}
-        onClick={() => editor.chain().focus().toggleCode().run()}
-      >
-        {Icons.Editor.Code}
       </button>
       <button
         className={`tiptap-button ${
           editorState.isUnderline ? "tiptap-is-active" : ""
         }`}
         onClick={() => editor.chain().focus().toggleUnderline().run()}
+        title="Underline"
       >
         {Icons.Editor.Underline}
       </button>
+      </div>
+
+      {/* Highlight */}
       <div className="relative inline-block">
         <button
-          className={`tiptap-button ${
+          className={`tiptap-button bg-white rounded-lg shadow-sm ${
             editorState.isHighlight ? "tiptap-is-active" : ""
           }`}
           onClick={() => {
             setOpenHighlight(!openHighlight);
-            console.log("highlight");
           }}
+          title="Highlight"
         >
           {Icons.Editor.Highlight}
         </button>
         {openHighlight && (
           <div
-            className="absolute flex items-center left-0 z-50 border-gray-200 
-          border-1 gap-1 bg-stone-50 p-1 pl-2 pr-2 rounded-full shadow-lg"
+            className="absolute flex items-center left-0 z-50 border border-gray-200 
+          gap-1 bg-white p-2 rounded-xl shadow-xl mt-1"
           >
             {highlightColors.map((c) => (
-              <div className="p-1 hover:bg-gray-200 align-center rounded-full flex items-center justify-center">
+              <div key={c.color} className="p-1 hover:bg-gray-100 rounded-full flex items-center justify-center transition-colors">
                 <button
-                  key={c.color}
-                  className="w-6 h-6 rounded-full cursor-pointer border-1"
+                  className="w-7 h-7 rounded-full cursor-pointer border-2 hover:scale-110 transition-transform"
                   style={{ backgroundColor: c.color, borderColor: c.border }}
                   onClick={() => {
                     editor
@@ -381,17 +376,19 @@ function Menubar({ editor }: { editor: Editor }) {
                       .run();
                     setOpenHighlight(false);
                   }}
+                  title={c.label}
                 />
               </div>
             ))}
             <div className="tiptap-separator"></div>
-            <div className="p-1 hover:bg-gray-200 align-center rounded-full flex items-center justify-center">
+            <div className="p-1 hover:bg-gray-100 rounded-full flex items-center justify-center transition-colors">
               <button
-                className="w-6 h-6 rounded-full bg-white hover:bg-gray-200 cursor-pointer"
+                className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 cursor-pointer flex items-center justify-center hover:scale-110 transition-transform"
                 onClick={() => {
                   editor.chain().focus().unsetHighlight().run();
                   setOpenHighlight(false);
                 }}
+                title="Remove highlight"
               >
                 {Icons.Editor.Remove}
               </button>
@@ -407,93 +404,142 @@ function Menubar({ editor }: { editor: Editor }) {
       </div>
 
       <button
-        className={`tiptap-button ${
+        className={`tiptap-button bg-white rounded-lg shadow-sm ${
           editorState.isLink ? "tiptap-is-active" : ""
         }`}
         onClick={setLink}
+        title="Add Link"
       >
         {Icons.Editor.Link}
       </button>
+      
       <div className="tiptap-separator"></div>
-      <button
-        className={`tiptap-button ${
-          editorState.isSuperscript ? "tiptap-is-active" : ""
-        }`}
-        onClick={() => editor.chain().focus().toggleSuperscript().run()}
-      >
-        {Icons.Editor.Superscript}
-      </button>
-      <button
-        className={`tiptap-button ${
-          editorState.isSubscript ? "tiptap-is-active" : ""
-        }`}
-        onClick={() => editor.chain().focus().toggleSubscript().run()}
-      >
-        {Icons.Editor.Subscript}
-      </button>
-      <div className="tiptap-separator"></div>
-      <button
-        className={`tiptap-button ${
-          editorState.isAlignLeft ? "tiptap-is-active" : ""
-        }`}
-        onClick={() => editor.chain().focus().setTextAlign("left").run()}
-      >
-        {Icons.Editor.AlignLeft}
-      </button>
-      <button
-        className={`tiptap-button ${
-          editorState.isAlignCenter ? "tiptap-is-active" : ""
-        }`}
-        onClick={() => editor.chain().focus().setTextAlign("center").run()}
-      >
-        {Icons.Editor.AlignCenter}
-      </button>
-      <button
-        className={`tiptap-button ${
-          editorState.isAlignRight ? "tiptap-is-active" : ""
-        }`}
-        onClick={() => editor.chain().focus().setTextAlign("right").run()}
-      >
-        {Icons.Editor.AlignRight}
-      </button>
-      <button
-        className={`tiptap-button ${
-          editorState.isAlignJustify ? "tiptap-is-active" : ""
-        }`}
-        onClick={() => editor.chain().focus().setTextAlign("justify").run()}
-      >
-        {Icons.Editor.AlignJustify}
-      </button>
-      <div className="tiptap-separator"></div>
-
-      {/* Youtube */}
-      <PiYoutubeLogo
-        className="w-[34px] h-[34px] tiptap-button"
-        onClick={() => {
-          const url = prompt("Enter YouTube URL");
-
-          if (url) {
-            editor.commands.setYoutubeVideo({
-              src: url,
-              width: 540,
-              height: 260,
-            });
-          }
-        }}
-      />
-
-      {/* Add Image */}
-      <div
-        className="tiptap-button w-[34px] h-[34px] flex items-center justify-between "
-        onClick={() => setAddImage(!addImage)}
-      >
-        <div>{Icons.Editor.AddImage}</div>
-        <span className="pr-2"></span>
+      
+      {/* Script & Align Group */}
+      <div className="flex items-center gap-0.5 bg-white rounded-lg p-1 shadow-sm">
+        <button
+          className={`tiptap-button ${
+            editorState.isSuperscript ? "tiptap-is-active" : ""
+          }`}
+          onClick={() => editor.chain().focus().toggleSuperscript().run()}
+          title="Superscript"
+        >
+          {Icons.Editor.Superscript}
+        </button>
+        <button
+          className={`tiptap-button ${
+            editorState.isSubscript ? "tiptap-is-active" : ""
+          }`}
+          onClick={() => editor.chain().focus().toggleSubscript().run()}
+          title="Subscript"
+        >
+          {Icons.Editor.Subscript}
+        </button>
       </div>
-      {addImage && <AddImage editor={editor} onClose={setAddImage} />}
+      
+      <div className="tiptap-separator"></div>
+      
+      {/* Alignment Group */}
+      <div className="flex items-center gap-0.5 bg-white rounded-lg p-1 shadow-sm">
+        <button
+          className={`tiptap-button ${
+            editorState.isAlignLeft ? "tiptap-is-active" : ""
+          }`}
+          onClick={() => editor.chain().focus().setTextAlign("left").run()}
+          title="Align Left"
+        >
+          {Icons.Editor.AlignLeft}
+        </button>
+        <button
+          className={`tiptap-button ${
+            editorState.isAlignCenter ? "tiptap-is-active" : ""
+          }`}
+          onClick={() => editor.chain().focus().setTextAlign("center").run()}
+          title="Align Center"
+        >
+          {Icons.Editor.AlignCenter}
+        </button>
+        <button
+          className={`tiptap-button ${
+            editorState.isAlignRight ? "tiptap-is-active" : ""
+          }`}
+          onClick={() => editor.chain().focus().setTextAlign("right").run()}
+          title="Align Right"
+        >
+          {Icons.Editor.AlignRight}
+        </button>
+        <button
+          className={`tiptap-button ${
+            editorState.isAlignJustify ? "tiptap-is-active" : ""
+          }`}
+          onClick={() => editor.chain().focus().setTextAlign("justify").run()}
+          title="Justify"
+        >
+          {Icons.Editor.AlignJustify}
+        </button>
+      </div>
+      
+      <div className="tiptap-separator"></div>
 
-      {/* Add Video */}
-      <AddVideo editor={editor} />
+      {/* Block Elements Group */}
+      <div className="flex items-center gap-0.5 bg-white rounded-lg p-1 shadow-sm">
+        <button
+          className={`tiptap-button ${
+            editorState.isBlockquote ? "tiptap-is-active" : ""
+          }`}
+          onClick={() => editor.chain().focus().toggleBlockquote().run()}
+          title="Blockquote"
+        >
+          {Icons.Editor.Blockquote}
+        </button>
+        <button
+          className={`tiptap-button ${
+            editorState.isCodeBlock ? "tiptap-is-active" : ""
+          }`}
+          onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+          title="Code Block"
+        >
+          {Icons.Editor.CodeBlock}
+        </button>
+        <button
+          className={`tiptap-button ${
+            editorState.isCode ? "tiptap-is-active" : ""
+          }`}
+          onClick={() => editor.chain().focus().toggleCode().run()}
+          title="Inline Code"
+        >
+          {Icons.Editor.Code}
+        </button>
+      </div>
+      
+      <div className="tiptap-separator"></div>
+
+      {/* Media Group */}
+      <div className="flex items-center gap-0.5 bg-white rounded-lg p-1 shadow-sm">
+        {/* Youtube */}
+        <button
+          className="tiptap-button"
+          onClick={() => setAddYoutube(true)}
+          title="Add YouTube Video"
+        >
+          <PiYoutubeLogo className="w-5 h-5" />
+        </button>
+
+        {/* Add Image */}
+        <button
+          className="tiptap-button"
+          onClick={() => setAddImage(!addImage)}
+          title="Add Image"
+        >
+          {Icons.Editor.AddImage}
+        </button>
+
+        {/* Add Video */}
+        <AddVideo editor={editor} />
+      </div>
+      
+      {addImage && <AddImage editor={editor} onClose={setAddImage} />}
+      {addYoutube && <AddYoutube editor={editor} onClose={() => setAddYoutube(false)} />}
     </div>
   );
 }
