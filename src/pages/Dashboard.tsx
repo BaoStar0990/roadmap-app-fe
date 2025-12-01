@@ -2,10 +2,22 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { AxiosError } from "axios";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { FaCirclePlus, FaUsers, FaRoad, FaBookOpen, FaChartLine } from "react-icons/fa6";
-import { IoCloseSharp, IoSearch, IoSparkles, IoTime, IoFolder } from "react-icons/io5";
+import {
+  FaCirclePlus,
+  FaUsers,
+  FaRoad,
+  FaBookOpen,
+  FaChartLine,
+} from "react-icons/fa6";
+import {
+  IoCloseSharp,
+  IoSearch,
+  IoSparkles,
+  IoTime,
+  IoFolder,
+} from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
-import { Bounce, ToastContainer } from "react-toastify";
+import { Bounce, toast, ToastContainer } from "react-toastify";
 import * as yup from "yup";
 import FloatingSelect from "../components/FloatingSelect/FloatingSelect";
 import StandardInput from "../components/StandardInput/StandardInput";
@@ -20,6 +32,8 @@ import type {
   RoadmapResponse,
 } from "../types/dto/roadmap.dto";
 import type { UserEmailResponse } from "../types/dto/user.dto";
+import { StorageKeys } from "../constants/storage-key";
+import { USER_ROLES } from "../constants/app-config";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -54,6 +68,17 @@ function Dashboard() {
     null
   );
   const [searchShared, setSearchShared] = useState<string>("");
+
+  const myInforString = localStorage.getItem(StorageKeys.PROFILE);
+  const myInforData = myInforString ? JSON.parse(myInforString) : null;
+  const myInfor: UserEmailResponse | null = myInforData
+    ? {
+        userId: myInforData.id,
+        email: myInforData.email,
+        name: myInforData.firstName + " " + myInforData.lastName,
+        avatar: myInforData.avatar,
+      }
+    : null;
 
   // read pagination
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -132,9 +157,6 @@ function Dashboard() {
         setMyTotalPages(totalPages ?? 1);
         setMyTotalElements(totalElements ?? null);
 
-        // fetch emails
-        if (data.length > 0) await fetchEmailsForRoadmaps(data);
-
         setIsLoading(false);
       } catch (error) {
         console.error("Error fetching my roadmap:", error);
@@ -147,7 +169,7 @@ function Dashboard() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [myPage, mySize, searchMy]
+    [myPage, searchMy]
   );
 
   // fetch shared roadmaps
@@ -190,7 +212,7 @@ function Dashboard() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sharedPage, sharedSize, searchShared]
+    [sharedPage, searchShared]
   );
 
   // initial load
@@ -203,11 +225,11 @@ function Dashboard() {
   // refetch when page/size changes
   useEffect(() => {
     fetchMyRoadmaps(myPage, mySize);
-  }, [myPage, mySize, fetchMyRoadmaps]);
+  }, [myPage, fetchMyRoadmaps]);
 
   useEffect(() => {
     fetchSharedRoadmaps(sharedPage, sharedSize);
-  }, [sharedPage, sharedSize, fetchSharedRoadmaps]);
+  }, [sharedPage, fetchSharedRoadmaps]);
 
   // page jump
   const goMyPrev = () => setMyPage((p) => Math.max(1, p - 1));
@@ -248,16 +270,22 @@ function Dashboard() {
           <div className="relative w-[720px] left-1/2 -translate-x-1/2 z-10 text-white pt-32 text-center flex flex-col items-center">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 mb-6 animate-fade-in-down">
               <HiOutlineSparkles className="w-4 h-4 text-[#00FFD1]" />
-              <span className="text-sm font-medium">AI-Powered Learning Platform</span>
+              <span className="text-sm font-medium">
+                AI-Powered Learning Platform
+              </span>
             </div>
             <p className="font-bold text-6xl mb-5 leading-tight animate-fade-in-up">
               Build Your Learning
-              <span className="bg-gradient-to-r from-[#00FFD1] to-[#00A3FF] bg-clip-text text-transparent"> Roadmap</span>
+              <span className="bg-gradient-to-r from-[#00FFD1] to-[#00A3FF] bg-clip-text text-transparent">
+                {" "}
+                Roadmap
+              </span>
             </p>
             <p className="text-xl w-[600px] text-gray-300 mb-8 animate-fade-in-up animate-delay-100">
-              Create personalized learning paths, track your progress, and achieve your goals with our intelligent roadmap builder.
+              Create personalized learning paths, track your progress, and
+              achieve your goals with our intelligent roadmap builder.
             </p>
-            
+
             {/* Stats Row */}
             <div className="flex gap-8 mt-4">
               <div className="flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 animate-fade-in-up animate-delay-200 hover-lift">
@@ -265,7 +293,9 @@ function Dashboard() {
                   <FaRoad className="w-5 h-5 text-white" />
                 </div>
                 <div className="text-left">
-                  <p className="text-2xl font-bold">{yourCustomRoadmap.length}+</p>
+                  <p className="text-2xl font-bold">
+                    {yourCustomRoadmap.length}+
+                  </p>
                   <p className="text-xs text-gray-400">My Roadmaps</p>
                 </div>
               </div>
@@ -274,7 +304,9 @@ function Dashboard() {
                   <FaUsers className="w-5 h-5 text-white" />
                 </div>
                 <div className="text-left">
-                  <p className="text-2xl font-bold">{yourSharedRoadmap.length}+</p>
+                  <p className="text-2xl font-bold">
+                    {yourSharedRoadmap.length}+
+                  </p>
                   <p className="text-xs text-gray-400">Shared With Me</p>
                 </div>
               </div>
@@ -301,8 +333,12 @@ function Dashboard() {
                 <FaUsers className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h2 className="text-white text-2xl font-bold">Shared With Me</h2>
-                <p className="text-gray-500 text-sm">Roadmaps shared by others</p>
+                <h2 className="text-white text-2xl font-bold">
+                  Shared With Me
+                </h2>
+                <p className="text-gray-500 text-sm">
+                  Roadmaps shared by others
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -344,14 +380,30 @@ function Dashboard() {
                 <div className="text-sm text-gray-400">
                   {sharedTotalElements !== null ? (
                     <span>
-                      Page <span className="text-white font-medium">{sharedPage}</span> of{" "}
-                      <span className="text-white font-medium">{sharedTotalPages}</span> — Total{" "}
-                      <span className="text-[#00FFD1] font-medium">{sharedTotalElements}</span> roadmaps
+                      Page{" "}
+                      <span className="text-white font-medium">
+                        {sharedPage}
+                      </span>{" "}
+                      of{" "}
+                      <span className="text-white font-medium">
+                        {sharedTotalPages}
+                      </span>{" "}
+                      — Total{" "}
+                      <span className="text-[#00FFD1] font-medium">
+                        {sharedTotalElements}
+                      </span>{" "}
+                      roadmaps
                     </span>
                   ) : (
                     <span>
-                      Page <span className="text-white font-medium">{sharedPage}</span> of{" "}
-                      <span className="text-white font-medium">{sharedTotalPages}</span>
+                      Page{" "}
+                      <span className="text-white font-medium">
+                        {sharedPage}
+                      </span>{" "}
+                      of{" "}
+                      <span className="text-white font-medium">
+                        {sharedTotalPages}
+                      </span>
                     </span>
                   )}
                 </div>
@@ -402,8 +454,12 @@ function Dashboard() {
               <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gray-800/50 flex items-center justify-center">
                 <FaUsers className="w-8 h-8 text-gray-600" />
               </div>
-              <p className="text-gray-400 text-lg font-medium">No shared roadmaps yet</p>
-              <p className="text-gray-500 text-sm mt-1">When others share roadmaps with you, they'll appear here</p>
+              <p className="text-gray-400 text-lg font-medium">
+                No shared roadmaps yet
+              </p>
+              <p className="text-gray-500 text-sm mt-1">
+                When others share roadmaps with you, they'll appear here
+              </p>
             </div>
           )}
         </div>
@@ -417,7 +473,9 @@ function Dashboard() {
               </div>
               <div>
                 <h2 className="text-white text-2xl font-bold">My Roadmaps</h2>
-                <p className="text-gray-500 text-sm">Your personal learning paths</p>
+                <p className="text-gray-500 text-sm">
+                  Your personal learning paths
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -430,13 +488,16 @@ function Dashboard() {
                   onChange={(e) => setSearchMy(e.target.value)}
                 />
               </div>
-              <button
-                onClick={() => setShowCreateForm(true)}
-                className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover-scale"
-              >
-                <FaCirclePlus className="w-4 h-4" />
-                Create New
-              </button>
+              {JSON.parse(localStorage.getItem(StorageKeys.PROFILE) || "")
+                .role === USER_ROLES.TEACHER && (
+                <button
+                  onClick={() => setShowCreateForm(true)}
+                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover-scale"
+                >
+                  <FaCirclePlus className="w-4 h-4" />
+                  Create New
+                </button>
+              )}
             </div>
           </div>
 
@@ -454,7 +515,7 @@ function Dashboard() {
                   <RoadmapItem
                     roadmap={roadmap}
                     key={roadmap.id}
-                    owner={emails[roadmap.id] ?? undefined}
+                    owner={myInfor ?? undefined}
                     variant="owned"
                   />
                 ))}
@@ -465,14 +526,26 @@ function Dashboard() {
                 <div className="text-sm text-gray-400">
                   {myTotalElements !== null ? (
                     <span>
-                      Page <span className="text-white font-medium">{myPage}</span> of{" "}
-                      <span className="text-white font-medium">{myTotalPages}</span> — Total{" "}
-                      <span className="text-[#00FFD1] font-medium">{myTotalElements}</span> roadmaps
+                      Page{" "}
+                      <span className="text-white font-medium">{myPage}</span>{" "}
+                      of{" "}
+                      <span className="text-white font-medium">
+                        {myTotalPages}
+                      </span>{" "}
+                      — Total{" "}
+                      <span className="text-[#00FFD1] font-medium">
+                        {myTotalElements}
+                      </span>{" "}
+                      roadmaps
                     </span>
                   ) : (
                     <span>
-                      Page <span className="text-white font-medium">{myPage}</span> of{" "}
-                      <span className="text-white font-medium">{myTotalPages}</span>
+                      Page{" "}
+                      <span className="text-white font-medium">{myPage}</span>{" "}
+                      of{" "}
+                      <span className="text-white font-medium">
+                        {myTotalPages}
+                      </span>
                     </span>
                   )}
                 </div>
@@ -523,8 +596,12 @@ function Dashboard() {
               <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gray-800/50 flex items-center justify-center">
                 <FaRoad className="w-8 h-8 text-gray-600" />
               </div>
-              <p className="text-gray-400 text-lg font-medium">No roadmaps yet</p>
-              <p className="text-gray-500 text-sm mt-1 mb-4">Create your first roadmap to start learning</p>
+              <p className="text-gray-400 text-lg font-medium">
+                No roadmaps yet
+              </p>
+              <p className="text-gray-500 text-sm mt-1 mb-4">
+                Create your first roadmap to start learning
+              </p>
               <button
                 onClick={() => setShowCreateForm(true)}
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all"
@@ -552,12 +629,16 @@ function RoadmapItem({
   const navigate = useNavigate();
   const handleClickRoadmap = (id: string) => () => navigate(`/roadmap/${id}`);
 
-  const gradientColors = variant === "owned" 
-    ? "from-blue-500/10 to-transparent" 
-    : "from-purple-500/10 to-transparent";
-  
+  const gradientColors =
+    variant === "owned"
+      ? "from-blue-500/10 to-transparent"
+      : "from-purple-500/10 to-transparent";
+
   const accentColor = variant === "owned" ? "text-blue-400" : "text-purple-400";
-  const borderHover = variant === "owned" ? "hover:border-blue-500/50" : "hover:border-purple-500/50";
+  const borderHover =
+    variant === "owned"
+      ? "hover:border-blue-500/50"
+      : "hover:border-purple-500/50";
 
   return (
     <div
@@ -565,12 +646,16 @@ function RoadmapItem({
       onClick={handleClickRoadmap(roadmap.id)}
     >
       {/* Gradient overlay */}
-      <div className={`absolute inset-0 bg-gradient-to-br ${gradientColors} rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity`}></div>
-      
+      <div
+        className={`absolute inset-0 bg-gradient-to-br ${gradientColors} rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity`}
+      ></div>
+
       <div className="relative">
         {/* Category Badge */}
         <div className="flex items-center justify-between mb-3">
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gray-800/80 ${accentColor}`}>
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gray-800/80 ${accentColor}`}
+          >
             <IoFolder className="w-3 h-3" />
             {roadmap.category.name}
           </span>
@@ -580,19 +665,19 @@ function RoadmapItem({
             </span>
           )}
         </div>
-        
+
         {/* Title */}
         <h3 className="text-white text-lg font-bold mb-3 line-clamp-2 group-hover:text-[#00FFD1] transition-colors">
           {roadmap.name}
         </h3>
-        
+
         {/* Description placeholder */}
         {roadmap.description && (
           <p className="text-gray-500 text-sm mb-4 line-clamp-2">
             {roadmap.description}
           </p>
         )}
-        
+
         {/* Footer */}
         <div className="flex items-center justify-between pt-4 border-t border-gray-800/50">
           <div className="flex items-center gap-2">
@@ -602,8 +687,12 @@ function RoadmapItem({
               alt={owner?.name ?? "Owner"}
             />
             <div>
-              <p className="text-gray-300 text-sm font-medium">{owner?.name ?? "Unknown"}</p>
-              <p className="text-gray-500 text-xs">{variant === "owned" ? "Owner" : "Shared by"}</p>
+              <p className="text-gray-300 text-sm font-medium">
+                {owner?.name ?? owner?.name}
+              </p>
+              <p className="text-gray-500 text-xs">
+                {variant === "owned" ? "Owner" : "Shared by"}
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 text-gray-500 text-xs">
@@ -629,17 +718,28 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
       if (id) navigate(`/roadmap/edt/${id}`);
     } catch (error) {
       console.error("Error creating roadmap:", error);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const axiosError = error as AxiosError | any;
+      if (axiosError?.data?.code === 1002) {
+        toast.error(
+          "Please enter a roadmap description (minimum 3 characters, maximum 100 characters). Please enter a roadmap name (minimum 3 characters, maximum 100 characters)."
+        );
+      }
     }
   };
 
   const schema = yup.object().shape({
-    name: yup.string().required("Name is required"),
-    description: yup.string().nullable().default(null),
+    name: yup.string().min(3).max(100).required("Name is required"),
+    description: yup
+      .string()
+      .min(3)
+      .max(100)
+      .required("Description is required"),
     roadmapCategoryId: yup.string().required("Category is required"),
   });
 
-  const { control, handleSubmit, register } = useForm<CreateRoadmapRequest>({
-    defaultValues: { name: "", description: null, roadmapCategoryId: "" },
+  const { control, handleSubmit, formState } = useForm<CreateRoadmapRequest>({
+    defaultValues: { name: "", description: "", roadmapCategoryId: "" },
     resolver: yupResolver(schema),
   });
 
@@ -679,20 +779,42 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
       {/* Form Content */}
       <div className="p-6 space-y-5">
         <StandardInput id="name" label="Name" control={control} required />
-        
+
         <div className="flex flex-col gap-2">
-          <label htmlFor="description" className="text-sm font-semibold text-gray-700">
-            Description <span className="text-gray-400 font-normal">(optional)</span>
+          <label
+            htmlFor="description"
+            className="text-sm font-semibold text-gray-700"
+          >
+            Description{" "}
+            <span className="text-gray-400 font-normal">(optional)</span>
           </label>
           <textarea
             id="description"
-            {...register("description")}
-            rows={3}
-            className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all resize-none"
-            placeholder="Describe your roadmap goals and objectives..."
+            {...control.register("description")}
+            rows={4}
+            className={`  ${
+              formState.errors.description
+                ? "border-red-500 focus:border-red-500"
+                : "border-blue-200 focus:border-blue-500"
+            }
+              outline-none
+              focus:opacity-100 border-1
+              focus:shadow-sm
+              w-full rounded-xl focus:border-2  px-4 opacity-80 
+              py-3 text-sm  transition-all 
+              resize-none bg-gray-50 focus:bg-white`}
+            placeholder="Describe what this roadmap is about..."
           />
+          {formState.errors.description && (
+            <div className="flex items-center gap-1.5 mt-2">
+              <div className="w-1 h-1 rounded-full bg-red-500"></div>
+              <p className="text-red-500 text-xs font-medium">
+                {formState.errors.description.message}
+              </p>
+            </div>
+          )}
         </div>
-        
+
         <FloatingSelect
           id="roadmapCategoryId"
           label="Category"
@@ -713,7 +835,8 @@ function CreateRoadmapForm({ setOpen }: { setOpen: (open: boolean) => void }) {
             <div>
               <p className="text-sm font-medium text-blue-900">Pro tip</p>
               <p className="text-xs text-blue-700 mt-0.5">
-                Choose a descriptive name and category to make your roadmap easier to find and share with others.
+                Choose a descriptive name and category to make your roadmap
+                easier to find and share with others.
               </p>
             </div>
           </div>
