@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import { CiLock } from "react-icons/ci";
 import { HiOutlineUserGroup } from "react-icons/hi2";
 import { toast } from "react-toastify";
+import StandardInput from "../StandardInput/StandardInput";
 
 type Scope = {
   label: string;
@@ -78,7 +79,7 @@ function EditorHeader({
       <div className="flex flex-col gap-0.5">
         <div className="flex flex-row gap-2 items-center">
           <h1 className="font-bold text-lg text-gray-800">{roadmap.name}</h1>
-          <button 
+          <button
             className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
             onClick={() => setOpenEditorInfor(!openEditorInfor)}
           >
@@ -145,11 +146,15 @@ function EdiorInfoModal({
   );
 
   const schema = yup.object().shape({
-    name: yup.string().required("Name is required"),
-    description: yup.string().nullable().default(null),
+    name: yup.string().min(3).max(100).required("Name is required"),
+    description: yup
+      .string()
+      .min(3)
+      .max(100)
+      .required("Description is required"),
     roadmapCategoryId: yup.string().required("Category is required"),
   });
-  const { control, handleSubmit } = useForm<CreateRoadmapRequest>({
+  const { control, handleSubmit, formState } = useForm<CreateRoadmapRequest>({
     defaultValues: {
       name: roadmap.name,
       description: roadmap.description,
@@ -219,34 +224,47 @@ function EdiorInfoModal({
           </button>
         </div>
       </div>
-      
+
       {/* Form */}
       <div className="p-6 flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <label htmlFor="name" className="text-sm font-semibold text-gray-700 flex items-center gap-1">
-            Roadmap Name <span className="text-red-500">*</span>
-          </label>
-          <input
-            id="name"
-            {...control.register("name")}
-            className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-sm font-medium focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all bg-gray-50 focus:bg-white"
-            placeholder="Enter roadmap name..."
-          />
+          <StandardInput id="name" label="Name" control={control} required />
         </div>
-        
+
         <div className="flex flex-col gap-2">
-          <label htmlFor="description" className="text-sm font-semibold text-gray-700">
-            Description
+          <label
+            htmlFor="description"
+            className="text-sm font-semibold text-gray-700"
+          >
+            Description <span className="text-red-500">*</span>
           </label>
           <textarea
             id="description"
             {...control.register("description")}
             rows={4}
-            className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none bg-gray-50 focus:bg-white"
+            className={`  ${
+              formState.errors.description
+                ? "border-red-500 focus:border-red-500"
+                : "border-blue-200 focus:border-blue-500"
+            }
+              outline-none
+              focus:opacity-100 border-1
+              focus:shadow-sm
+              w-full rounded-xl focus:border-2  px-4 opacity-80 
+              py-3 text-sm  transition-all 
+              resize-none bg-gray-50 focus:bg-white`}
             placeholder="Describe what this roadmap is about..."
           />
+          {formState.errors.description && (
+            <div className="flex items-center gap-1.5 mt-2">
+              <div className="w-1 h-1 rounded-full bg-red-500"></div>
+              <p className="text-red-500 text-xs font-medium">
+                {formState.errors.description.message}
+              </p>
+            </div>
+          )}
         </div>
-        
+
         <div className="flex flex-col gap-2">
           <label className="text-sm font-semibold text-gray-700 flex items-center gap-1">
             Category <span className="text-red-500">*</span>
@@ -263,7 +281,7 @@ function EdiorInfoModal({
           />
         </div>
       </div>
-      
+
       {/* Footer */}
       <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-row justify-end gap-3">
         <button

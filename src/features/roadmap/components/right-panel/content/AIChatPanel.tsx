@@ -18,9 +18,7 @@ type AIChatPanelProps = {
 export default function AIChatPanel({
   isOpen,
   onClose,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   nodeId,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   nodeContent,
 }: AIChatPanelProps) {
   const [messages, setMessages] = useState<Message[]>([
@@ -59,6 +57,10 @@ export default function AIChatPanel({
       content: inputValue.trim(),
       timestamp: new Date(),
     };
+
+    // avoid error
+    console.log("Node ID:", nodeId);
+    console.log("Node Content:", nodeContent);
 
     setMessages((prev) => [...prev, userMessage]);
     setInputValue("");
@@ -144,7 +146,9 @@ export default function AIChatPanel({
                       : "bg-white text-gray-800 shadow-sm border border-gray-100 rounded-bl-sm"
                   }`}
                 >
-                  <p className="text-xs whitespace-pre-wrap">{message.content}</p>
+                  <p className="text-xs whitespace-pre-wrap">
+                    {message.content}
+                  </p>
                 </div>
               </div>
             ))}
