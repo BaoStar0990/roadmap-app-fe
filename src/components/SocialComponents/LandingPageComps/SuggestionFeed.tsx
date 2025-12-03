@@ -5,7 +5,8 @@ import { Box, Button, Typography, Paper, Dialog, DialogContent, Avatar, DialogTi
 import chibi from "../../../assets/images/chibi.jpg"
 import type { FeedResponse } from "../../../types/dto/feed.dto"
 import { feedService } from "../../../features/social-network/apis/feed.service"
-import { X } from "lucide-react"
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import { timeAgo } from "../../../utils/FeedUtils"
 
 const SuggestionPeople = () => {
 
@@ -21,7 +22,7 @@ const SuggestionPeople = () => {
 
             try {
                 const res = await feedService.getSuggestionFeeds()
-                console.log(res)
+                // console.log(res)
 
                 if (res.data)
                     setFeeds(res.data)
@@ -44,7 +45,7 @@ const SuggestionPeople = () => {
             >More feeds for you</Typography>
 
             <Box className="flex flex-col gap-6">
-                {feeds.map((feed) => (
+                {feeds.slice(0, 3).map((feed) => (
                     <Paper
                         key={feed.id}
                         className="bg-gray-900 border border-gray-700 rounded-lg p-4 flex items-center justify-between hover:border-gray-600 transition-colors"
@@ -55,7 +56,7 @@ const SuggestionPeople = () => {
                     >
                         <Box className="flex items-center gap-4">
                             <img
-                                src={chibi}
+                                src={feed.creator?.avatar && feed.creator?.avatar?.length > 0 ? feed.creator?.avatar : chibi}
                                 // alt={feed.name}
                                 className="w-14 h-14 rounded-full object-cover"
                             />
@@ -68,11 +69,11 @@ const SuggestionPeople = () => {
                                     <Typography
                                         className="text-white font-semibold"
                                         variant="caption"
-                                    >5 months ago</Typography>
+                                    >{timeAgo(feed.createdDate)}</Typography>
                                     <Typography
                                         className="text-white font-semibold"
                                         variant="caption"
-                                    >999 comments</Typography>
+                                    >{feed.totalComments} comments</Typography>
                                 </Box>
                             </Box>
 
@@ -85,7 +86,7 @@ const SuggestionPeople = () => {
                     variant="outlined"
                     className="text-white border-gray-700 hover:border-gray-600 hover:bg-gray-800 text-base py-2"
                     onClick={() => {
-                        if(feeds.length > 0)
+                        if (feeds.length > 0)
                             setIsMoreFeedsShowed(true)
                     }}
                     sx={{
@@ -99,11 +100,22 @@ const SuggestionPeople = () => {
                 </Button>
             </Box>
 
-            <Dialog open={isMoreFeedsShowed} onClose={() => setIsMoreFeedsShowed(false)} fullWidth maxWidth="sm">
+            <Dialog open={isMoreFeedsShowed} onClose={() => setIsMoreFeedsShowed(false)} fullWidth maxWidth="sm"
+                PaperProps={{
+                    sx: {
+                        bgcolor: "var(--background-primary)",
+                        color: "white",
+                        paddingBottom: "1rem",
+                        paddingRight: "0.5rem",
+                        borderRadius: "1rem"
+                    },
+                }}
+
+            >
                 <DialogTitle className="flex justify-between items-center">
                     Feed List
-                    <IconButton onClick={() => setIsMoreFeedsShowed(false)}>
-                        <X />
+                    <IconButton size="small" className="text-slate-400 hover:text-white" onClick={() => setIsMoreFeedsShowed(false)}>
+                        <CloseRoundedIcon sx={{ color: 'var(--text-primary)' }}/>
                     </IconButton>
                 </DialogTitle>
 
@@ -112,15 +124,15 @@ const SuggestionPeople = () => {
                         {feeds.map((feed) => (
                             <div
                                 key={feed.id}
-                                className="flex items-center justify-between p-3 border rounded-xl bg-gray-50"
+                                className="flex items-center justify-between p-3 rounded-xl bg-(--border-color)"
                             >
                                 <div className="flex items-center gap-3">
-                                    <Avatar src={chibi} alt={'avatar'} />
+                                    <Avatar src={feed.creator?.avatar && feed.creator?.avatar?.length > 0 ? feed.creator?.avatar : chibi} alt={'avatar'} />
                                     <span className="font-medium">{feed.title}</span>
                                 </div>
 
                                 <Button variant="contained" size="small">
-                                    Add
+                                    View
                                 </Button>
                             </div>
                         ))}

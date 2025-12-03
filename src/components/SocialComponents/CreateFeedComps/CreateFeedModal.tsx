@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type ChangeEvent } from "react"
+import React, { useEffect, useState, type ChangeEvent } from "react"
 import {
   Dialog,
   TextField,
@@ -17,12 +17,14 @@ import {
 } from "@mui/material"
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import PublicIcon from "@mui/icons-material/Public"
+import LockOutlineIcon from '@mui/icons-material/LockOutline';
 import { feedService } from "../../../features/social-network/apis/feed.service"
 import type { FeedResponse } from "../../../types/dto/feed.dto";
 import { useApi } from "../../../context/providers/useApi";
 import type { RoadmapResponse } from "../../../types/dto/roadmap.dto";
 import { CustomDialogContent } from "../ReuseComps/custom/CustomDialogContent";
 import { useAppSelector } from "../../../store/hooks";
+import type { SvgIconComponent } from "@mui/icons-material";
 
 interface CreateFeedModalProps {
   open: boolean
@@ -32,6 +34,16 @@ interface CreateFeedModalProps {
   userName?: string
   userAvatar?: string
 }
+
+interface FeedScope{
+  scope: string,
+  icon: SvgIconComponent
+}
+
+const feedScope: FeedScope[] = [
+  {scope: "PUBLIC", icon: PublicIcon},
+  {scope: "PRIVATE", icon: LockOutlineIcon},
+]
 
 export default function CreateFeedModal({
   open,
@@ -44,6 +56,8 @@ export default function CreateFeedModal({
   const userInfo = context?.userInfo;
 
   const userRoadmaps = useAppSelector((state) => state.userRoadmap)
+
+  const [scope, setScope] = useState<FeedScope | undefined>(feedScope[0])
 
 
   const [newFeed, setNewFeed] = useState(feed || {
@@ -66,6 +80,10 @@ export default function CreateFeedModal({
       ...newFeed,
       [key!]: target.value,
     });
+
+    if(key == "scope"){
+      setScope(feedScope.find(fs => fs.scope == target.value))
+    }
   }
 
   const handleSave = async () => {
@@ -188,13 +206,15 @@ export default function CreateFeedModal({
                 minWidth: "140px",
               }}
             >
-              <PublicIcon className="text-slate-300" fontSize="small" />
+              
+              {scope && <scope.icon className="text-slate-300" fontSize="small" />}
               <Select
                 value={newFeed.scope}
                 id="scope"
                 onChange={(e) => setNewFeedProps(e, "scope")}
                 className="text-white"
                 variant="standard"
+                disableUnderline
                 sx={{
                   "& .MuiSelect-select": {
                     padding: 0,
@@ -225,8 +245,9 @@ export default function CreateFeedModal({
                   },
                 }}
               >
-                <MenuItem value="PUBLIC">PUBLIC</MenuItem>
-                <MenuItem value="PRIVATE">PRIVATE</MenuItem>
+                {feedScope.map(fs => 
+                  <MenuItem value={fs.scope}>{fs.scope}</MenuItem>
+                )}
               </Select>
             </Box>
 
@@ -343,7 +364,7 @@ export default function CreateFeedModal({
                 },
               }}
             >
-              Save
+              Create
             </Button>
 
           </Box>

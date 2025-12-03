@@ -7,8 +7,7 @@ import chibi from "../../../assets/images/chibi.jpg"
 import { Link } from "react-router-dom"
 import type { UserResponse } from "../../../types/dto/user.dto"
 import { feedService } from "../../../features/social-network/apis/feed.service"
-
-import { X } from 'lucide-react';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 
 const SuggestionPeople = () => {
 
@@ -24,7 +23,7 @@ const SuggestionPeople = () => {
 
             try {
                 const res = await feedService.getSuggestionUsers()
-                console.log(res)
+                // console.log(res)
 
                 if (res.data)
                     setUsers(res.data)
@@ -94,7 +93,7 @@ const SuggestionPeople = () => {
                     variant="outlined"
                     className="text-white border-gray-700 hover:border-gray-600 hover:bg-gray-800 text-base py-2"
                     onClick={() => {
-                        if(users.length > 0)
+                        if (users.length > 0)
                             setIsMoreUsersShowed(true)
                     }}
                     sx={{
@@ -108,11 +107,21 @@ const SuggestionPeople = () => {
                 </Button>
             </Box>
 
-            <Dialog open={isMoreUsersShowed} onClose={() => setIsMoreUsersShowed(false)} fullWidth maxWidth="sm">
+            <Dialog open={isMoreUsersShowed} onClose={() => setIsMoreUsersShowed(false)} fullWidth maxWidth="sm"
+                PaperProps={{
+                    sx: {
+                        bgcolor: "var(--background-primary)",
+                        color: "white",
+                        paddingBottom: "1rem",
+                        paddingRight: "0.5rem",
+                        borderRadius: "1rem"
+                    },
+                }}
+            >
                 <DialogTitle className="flex justify-between items-center">
                     User List
-                    <IconButton onClick={() => setIsMoreUsersShowed(false)}>
-                        <X />
+                    <IconButton size="small" className="text-slate-400 hover:text-white" onClick={() => setIsMoreUsersShowed(false)}>
+                        <CloseRoundedIcon sx={{ color: 'var(--text-primary)' }}/>
                     </IconButton>
                 </DialogTitle>
 
@@ -121,7 +130,7 @@ const SuggestionPeople = () => {
                         {users.map((user) => (
                             <div
                                 key={user.id}
-                                className="flex items-center justify-between p-3 border rounded-xl bg-gray-50"
+                                className="flex items-center justify-between p-3 rounded-xl bg-(--border-color)"
                             >
                                 <div className="flex items-center gap-3">
                                     <Avatar src={user.avatar || chibi} alt={'avatar'} />
