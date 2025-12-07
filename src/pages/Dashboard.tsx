@@ -34,6 +34,7 @@ import type {
   RoadmapResponse,
 } from "../types/dto/roadmap.dto";
 import type { UserEmailResponse } from "../types/dto/user.dto";
+import type { AIGeneratedRoadmapResponse } from "../types/dto/ai.dto";
 import { StorageKeys } from "../constants/storage-key";
 import { USER_ROLES } from "../constants/app-config";
 
@@ -520,13 +521,22 @@ function Dashboard() {
               </div>
               {JSON.parse(localStorage.getItem(StorageKeys.PROFILE) || "")
                 .role === USER_ROLES.TEACHER && (
-                <button
-                  onClick={() => setShowCreateForm(true)}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover-scale"
-                >
-                  <FaCirclePlus className="w-4 h-4" />
-                  Create New
-                </button>
+                <>
+                  <button
+                    onClick={() => setShowAIGenerateModal(true)}
+                    className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-pink-500 text-white rounded-xl font-semibold text-sm hover:from-purple-700 hover:to-pink-600 transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 hover-scale"
+                  >
+                    <HiOutlineSparkles className="w-4 h-4" />
+                    AI Generate
+                  </button>
+                  <button
+                    onClick={() => setShowCreateForm(true)}
+                    className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover-scale"
+                  >
+                    <FaCirclePlus className="w-4 h-4" />
+                    Create New
+                  </button>
+                </>
               )}
             </div>
           </div>
