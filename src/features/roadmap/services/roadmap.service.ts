@@ -1,7 +1,7 @@
 import type {
   ApiResponse,
   PageResponse,
-} from "../../../types/dto/api-response.dto";
+} from '../../../types/dto/api-response.dto';
 import type {
   AccessStatusRoadmap,
   CreateRoadmapRequest,
@@ -12,8 +12,8 @@ import type {
   RoadmapCategory,
   RoadmapResponse,
   RoadmapTrackingProgressResponse,
-} from "../../../types/dto/roadmap.dto";
-import axiosInstance from "./axios-instance";
+} from '../../../types/dto/roadmap.dto';
+import axiosInstance from './axios-instance';
 
 export const RoadmapService = {
   getMyRoadmap: ({
@@ -25,7 +25,7 @@ export const RoadmapService = {
     page: number;
     search?: string;
   }): Promise<ApiResponse<PageResponse<RoadmapResponse[]>>> => {
-    const url = "/api/roadmap/my-roadmap";
+    const url = '/api/roadmap/my-roadmap';
     const params = { size, page, search };
     return axiosInstance.get(url, { params });
   },
@@ -40,7 +40,7 @@ export const RoadmapService = {
     scope?: AccessStatusRoadmap;
     search?: string;
   }): Promise<ApiResponse<PageResponse<RoadmapResponse[]>>> => {
-    const url = "/api/roadmap/accessible";
+    const url = '/api/roadmap/accessible';
     const params = { size, page, scope, search };
     return axiosInstance.get(url, { params });
   },
@@ -51,20 +51,20 @@ export const RoadmapService = {
   createRoadmap: (
     roadmap: CreateRoadmapRequest
   ): Promise<ApiResponse<RoadmapResponse>> => {
-    const url = "/api/roadmap";
+    const url = '/api/roadmap';
     return axiosInstance.post(url, roadmap);
   },
   getRoadmapCategories: (): Promise<ApiResponse<RoadmapCategory[]>> => {
-    const url = "/api/roadmap-category";
+    const url = '/api/roadmap-category';
     return axiosInstance.get(url);
   },
   uploadFile: (file: File): Promise<ApiResponse<FileResponse>> => {
-    const url = "/api/file/media/upload";
+    const url = '/api/file/media/upload';
     const formData = new FormData();
-    formData.set("file", file);
+    formData.set('file', file);
     return axiosInstance.post(url, formData, {
       headers: {
-        "Content-Type": "multipart/form-data",
+        'Content-Type': 'multipart/form-data',
       },
     });
   },
@@ -94,10 +94,10 @@ export const RoadmapService = {
   ): Promise<ApiResponse<FileResponse>> => {
     const url = `/api/roadmap/resource/upload/file/${roadmapId}`;
     const formData = new FormData();
-    formData.set("file", file);
+    formData.set('file', file);
     return axiosInstance.post(url, formData, {
       headers: {
-        "Content-Type": "multipart/form-data",
+        'Content-Type': 'multipart/form-data',
       },
     });
   },
@@ -127,5 +127,9 @@ export const RoadmapService = {
   ): Promise<ApiResponse<RoadmapAccessPermission>> {
     const url = `/api/roadmap/scope/user/${roadmapId}`;
     return axiosInstance.delete(url, { data: { userId } });
+  },
+  deleteRoadmap(roadmapId: string): Promise<ApiResponse<boolean>> {
+    const url = `/api/roadmap/${roadmapId}`;
+    return axiosInstance.delete(url);
   },
 };

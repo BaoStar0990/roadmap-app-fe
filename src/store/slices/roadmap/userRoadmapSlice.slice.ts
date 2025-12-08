@@ -12,13 +12,12 @@ export const getUserRoadmap = createAsyncThunk(
   "roadmap/getUserRoadmap",
   async () => {
     try {
-      const res: ApiResponse<PageResponse<RoadmapResponse[]>> =
-        await RoadmapService.getMyRoadmap({ size: 10, page: 1 });
-      console.log(res?.result?.data);
+      const res: ApiResponse<PageResponse<RoadmapResponse[]>> = await RoadmapService.getMyRoadmap({ size: 10, page: 1 })
+      // console.log(res?.result?.data)
       if (res.result)
         return Array.isArray(res?.result?.data) ? res.result.data : [];
     } catch (error) {
-      console.log(error);
+      console.error("Error fetching my roadmap:", error);
     }
   }
 );

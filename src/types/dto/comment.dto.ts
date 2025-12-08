@@ -9,5 +9,5 @@ export interface CommentResponse {
   content: string;
   locationIP: string;
   totalReactions: number;
-  user?: UserResponse | null | undefined;
+  creator?: UserResponse | null | undefined;
 }

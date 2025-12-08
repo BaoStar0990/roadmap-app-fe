@@ -19,8 +19,16 @@ import type { Reaction } from "../const/ReactionTypes";
 import FeedDetailCard from "../components/SocialComponents/LandingPageComps/FeedDetailCard";
 import { useAppDispatch } from "../store/hooks";
 import { getUserRoadmap } from '../store/slices/roadmap/userRoadmapSlice.slice'
+import { useNavigate } from "react-router-dom";
+import { setNavigator } from "../helper/NavigateHelper";
 
 export default function SocialPage() {
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setNavigator(navigate);
+  }, [navigate]);
 
   const dispatch = useAppDispatch()
 
@@ -32,9 +40,8 @@ export default function SocialPage() {
   const [detailOpen, setDetailOpen] = useState(false)
   const [selectedFeed, setSelectedFeed] = useState<FeedResponse | null>(null)
 
+  //Handle feed reaction
   const handleLike = async (newReaction: Reaction | null, prevReaction: Reaction | null) => {
-
-    console.log(newReaction)
 
     if (feeds === undefined) return;
     for (const feed of feeds) {
@@ -47,6 +54,8 @@ export default function SocialPage() {
                 feed.id === reaction.feedId ? { ...feed, totalReactions: ++feed.totalReactions } : feed
               )
             );
+            setSelectedFeed(feeds.find((f: FeedResponse) => f.id === newReaction.feedId)!)
+
           }
         }
         else {
@@ -56,6 +65,7 @@ export default function SocialPage() {
               feed.id === newReaction.feedId ? { ...feed, totalReactions: --feed.totalReactions } : feed
             )
           );
+          setSelectedFeed(feeds.find((f: FeedResponse) => f.id === newReaction.feedId)!)
         }
         break;
       }
@@ -80,20 +90,51 @@ export default function SocialPage() {
 
   };
 
+  //Handle friend status
+  const handleFriendRequest = (userId: string, status: boolean) => {
+    if (feeds && feeds.length > 0) {
+      setFeeds(prev =>
+        prev?.map((feed) => {
+
+          if (feed.creator?.uid === userId && feed.creator) {
+            feed.creator.friendRequest = status;
+          }
+
+          return feed
+
+        }));
+    }
+  }
+
+  // Get feeds on landing page
   const getFeeds = async () => {
     try {
       const feeds = await feedService.getFeeds();
-      console.log('Fetched feeds:', feeds);
+      // console.log('Fetched feeds:', feeds);
       setFeeds(feeds.data?.feeds);
     } catch (error) {
       console.error('Error fetching user data:', error);
     }
   }
 
+  //Update user follow status
+  const handleFollow = (uid: string, status: boolean) => {
+    setFeeds(prevList => prevList?.map(feed => {
+      if(feed.creator && feed.creator.uid == uid){
+        feed.creator.isFollowed = status
+      }
+      return feed
+    }))
+  }
+
   useEffect(() => {
 
-    (getFeeds)();
-    dispatch(getUserRoadmap());
+    try {
+      getFeeds();
+      dispatch(getUserRoadmap());
+    } catch (error) {
+      console.log(error)
+    }
 
   }, []);
 
@@ -137,6 +178,8 @@ export default function SocialPage() {
                   setDetailOpen={(isOpen: boolean) => setDetailOpen(isOpen)}
                   openDetail={detailOpen}
                   selectedFeed={selectedFeed}
+                  handleFriendRequest={handleFriendRequest}
+                  handleFollow={handleFollow}
                 />
               ))
               : <Typography variant="h6" sx={{ color: 'var(--text-primary)', textAlign: 'center', marginTop: '20px' }}>
@@ -182,6 +225,7 @@ export default function SocialPage() {
 
         </div>
       </div>
+
       {detailOpen && selectedFeed && (
         <FeedDetailCard
           feed={selectedFeed}
@@ -192,6 +236,7 @@ export default function SocialPage() {
           }}
         />
       )}
+
     </div>
   );
 }
