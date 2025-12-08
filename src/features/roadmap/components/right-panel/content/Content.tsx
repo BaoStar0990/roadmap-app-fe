@@ -18,7 +18,7 @@ import Youtube from "@tiptap/extension-youtube";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { all, createLowlight } from "lowlight";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { IoCloseSharp } from "react-icons/io5";
 import { HiSparkles } from "react-icons/hi2";
 import { useAppSelector } from "../../../../../store/hooks";
@@ -33,6 +33,7 @@ import { Video, type VideoAttrs } from "../../../utils/tiptap-extensions/Video";
 import MenuBar from "../content/MenuBar";
 import StatusDropdown from "./StatusDropdown";
 import AIChatPanel from "./AIChatPanel";
+import { docxToTiptapHtml } from "../../../utils/tiptap-extensions/ConvertDocs";
 
 const lowlight = createLowlight(all);
 
@@ -111,6 +112,7 @@ function Content({
   const [isLoading, setIsLoading] = useState(false);
   const [isAIChatOpen, setIsAIChatOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const editor = useEditor({
     extensions,
@@ -122,6 +124,8 @@ function Content({
     editable: type === "edit" ? true : false,
     onTransaction({ editor }) {
       const html = editor.getHTML();
+      // console.log("Content updated:", html);
+      console.log("Current content:", editor.getJSON());
       updateNode(id, (node) => ({
         ...node,
         data: {
@@ -171,10 +175,49 @@ function Content({
     // get node status
     if (type === "view") getStatusNode();
   }, []);
+
+  const handleImportFileClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelected = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsGenerating(true);
+      const tiptapHtml = await docxToTiptapHtml(file);
+      editor?.commands.setContent(tiptapHtml);
+      console.log("Imported content:", tiptapHtml);
+      updateNode(id, (node) => ({
+        ...node,
+        data: {
+          ...node.data,
+          content: tiptapHtml,
+        },
+      }));
+    } catch (error) {
+      console.error("Error importing file:", error);
+      alert("Failed to import file. Please try again.");
+    } finally {
+      setIsGenerating(false);
+      // Reset input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
   return (
     <div className="w-full h-full bg-white p-8 rounded-2xl shadow-lg flex flex-row gap-4 relative overflow-hidden">
       {/* Main Content Area */}
-      <div className={`flex flex-col gap-2 transition-all duration-300 ${isAIChatOpen ? 'w-1/2' : 'w-full'}`}>
+      <div
+        className={`flex flex-col gap-2 transition-all duration-300 ${
+          isAIChatOpen ? "w-1/2" : "w-full"
+        }`}
+      >
         <div className="flex flex-row justify-between items-start">
           <div className="w-full">
             {type == "view" &&
@@ -230,6 +273,13 @@ function Content({
                     document.
                   </p>
                 </div>
+                <button
+                  onClick={handleImportFileClick}
+                  disabled={isGenerating}
+                  className="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isGenerating ? "Importing..." : "Import file"}
+                </button>
                 <button
                   onClick={async () => {
                     if (!nodeTitle || isGenerating) return;
@@ -290,6 +340,15 @@ function Content({
           <EditorContent editor={editor} className="tiptap-content p-3" />
         </div>
       </div>
+
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".docx,.doc,.txt"
+        onChange={handleFileSelected}
+        className="hidden"
+      />
 
       {/* AI Chat Panel */}
       <AIChatPanel
