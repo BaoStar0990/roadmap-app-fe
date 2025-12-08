@@ -17,6 +17,7 @@ import { useApi } from "../../../context/providers/useApi"
 import type { CommentResponse } from "../../../types/dto/comment.dto"
 import { UserProfileHoverCard } from "../ReuseComps/UserProfileHoverCard"
 import FeedReportDialog from "../ReuseComps/ReportFeedDialog"
+import { AnimatePresence, motion } from "framer-motion"
 
 
 interface FeedCardProps {
@@ -31,18 +32,20 @@ interface FeedCardProps {
   handleFriendRequest: (feedId: string, status: boolean) => void;
   getFeedDetail?: () => void;
   handleFollow?: (uid: string, status: boolean) => void
+  updateFriendStatus: (uid: string, status: boolean) => void
 }
 
-export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenDetail, openDetail, setDetailOpen, selectedFeed, handleFriendRequest, getFeedDetail, handleFollow }
+export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenDetail, openDetail, setDetailOpen, selectedFeed, handleFriendRequest, getFeedDetail, handleFollow, updateFriendStatus }
   : FeedCardProps) {
   const commentRef = useRef(null)
 
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
   const [selectedReaction, setSelectedReaction] = useState<Reaction | null>()
   const [commentOpen, setCommentOpen] = useState(false)
   const [commentText, setCommentText] = useState("")
   const [commentList, setCommentList] = useState<CommentResponse[]>([])
   const [createFeedOpen, setCreateFeedOpen] = useState(false)
+  const [createFeedType, setCreateFeedType] = useState<string>("")
 
   // Open feed deletion dialog
   const [isFeedDeletionOpen, setIsFeedDeletionOpen] = useState<boolean>(false)
@@ -78,6 +81,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
     switch (action) {
       case "Edit":
         setCreateFeedOpen(true)
+        setCreateFeedType("Create")
         break;
       case "Delete":
         setIsFeedDeletionOpen(true)
@@ -341,6 +345,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
               user={feed?.creator}
               feed={feed}
               handleFriendRequest={handleFriendRequest}
+              updateFriendStatus={updateFriendStatus}
               onMouseEnter={handleCardMouseEnter}
               onMouseLeave={handleCardMouseLeave}
             />
@@ -451,9 +456,15 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
         <RoadmapLinkImage url={`https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
 
         {/* CTA Button */}
-        <Link to={`/roadmap/${feed.roadmapId}`}>
-          <button className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition  disabled:bg-gray-400 disabled:cursor-not-allowed"
-            disabled={feed.roadmapId ? false : true}>
+        <Link
+          to={`/roadmap/${feed.roadmapId}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <button
+            className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+            disabled={!feed.roadmapId}
+          >
             Link to roadmap
           </button>
         </Link>
@@ -513,32 +524,49 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
           <span className="text-sm font-medium">Comments</span>
         </button>
 
-        <button className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-green-400 transition py-2 px-4 rounded hover:bg-slate-800/50 flex-1 justify-center">
+        <button className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-green-400 transition py-2 px-4 rounded hover:bg-slate-800/50 flex-1 justify-center"
+          onClick={() => {
+            setCreateFeedOpen(true)
+            setCreateFeedType("Share")
+            onOpenDetail(feed)
+          }}
+        >
           <Share2 size={20} />
           <span className="text-sm font-medium">Share</span>
         </button>
 
-        {showPopup && (
-          <div
-            className="absolute flex flex-row -top-10 left-0"
-            onMouseEnter={() => {
-              if (leaveTimerRef.current) { clearTimeout(leaveTimerRef.current); leaveTimerRef.current = null }
-              setShowPopup(true)
-            }}
-            onMouseLeave={handleMouseLeave}
-          >
-            {reactions.map((reaction) => (
-              <button
-                key={reaction.label}
-                onClick={() => handleReactionClick({ feedId: feed.id, emoji: reaction.emoji, label: reaction.label })}
-                className="w-10 h-10 flex items-center justify-center text-2xl rounded-md transition-all duration-200 hover:scale-125 hover:bg-accent active:scale-110 cursor-pointer"
-                title={reaction.label!}
-              >
-                {reaction.emoji}
-              </button>
-            ))}
-          </div>
-        )}
+        <AnimatePresence>
+          {showPopup && (
+            <motion.div
+              className="absolute flex flex-row -top-10 left-0"
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              onMouseEnter={() => {
+                if (leaveTimerRef.current) { clearTimeout(leaveTimerRef.current); leaveTimerRef.current = null }
+                setShowPopup(true)
+              }}
+              onMouseLeave={handleMouseLeave}
+              style={{ pointerEvents: 'auto' }}
+            >
+              {reactions.map((reaction, index) => (
+                <motion.button
+                  key={reaction.label}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.15, delay: index * 0.03, ease: "easeOut" }}
+                  onClick={() => handleReactionClick({ feedId: feed.id, emoji: reaction.emoji, label: reaction.label })}
+                  className="w-10 h-10 flex items-center justify-center text-2xl rounded-md transition-all duration-200 hover:scale-125 hover:bg-accent active:scale-110 cursor-pointer"
+                  title={reaction.label!}
+                  whileTap={{ scale: 1.1 }}
+                >
+                  {reaction.emoji}
+                </motion.button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {commentOpen && (
@@ -663,7 +691,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
       </div>
 
-      <CreateFeedModal open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} feed={selectedFeed} getFeeds={() => getFeeds?.() ?? (() => { })} />
+      <CreateFeedModal type={createFeedType} open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} feed={selectedFeed} getFeeds={() => getFeeds?.() ?? (() => { })} />
       <FeedReportDialog open={isReportDialogOpen} onOpenChange={setReportDialogOpen} feedId={selectedFeed?.id} />
 
       {/* Delete feed confirm dialog */}

@@ -90,7 +90,7 @@ export default function FeedReportDialog({ open, onOpenChange, feedId }: ReportD
       fullWidth
       PaperProps={{
         sx: {
-          bgcolor: '#1f2937',
+          bgcolor: 'var(--background-primary)',
           borderRadius: 3,
           boxShadow: 24
         }
