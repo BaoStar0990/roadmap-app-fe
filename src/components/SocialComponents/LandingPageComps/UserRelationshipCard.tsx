@@ -28,6 +28,8 @@ export default function UserRelationshipCard({ open, type, onClose }: FollowersM
   const filteredFollowers = followers.filter(
     (follower) =>
       follower.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      follower.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (follower.firstName + ' ' + follower.lastName).toLowerCase().includes(searchQuery.toLowerCase()) ||
       follower.email.toLowerCase().includes(searchQuery.toLowerCase()),
   )
 
@@ -59,6 +61,7 @@ export default function UserRelationshipCard({ open, type, onClose }: FollowersM
           bgcolor: "var(--background-primary)",
           borderRadius: "16px",
           maxHeight: "600px",
+          paddingBottom: "1rem"
         },
       }}
     >

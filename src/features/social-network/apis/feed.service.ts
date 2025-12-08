@@ -2,6 +2,7 @@ import type { ApiResponse } from "../../../types/dto/api-response.dto";
 import type { CommentResponse } from "../../../types/dto/comment.dto";
 import type { FeedResponse } from "../../../types/dto/feed.dto";
 import type { ReactionResponse } from "../../../types/dto/reaction.dto";
+import type ReportDto from "../../../types/dto/report.dto";
 import type { UserResponse } from "../../../types/dto/user.dto";
 import axiosInstance from "./axiosInstance";
 
@@ -15,7 +16,6 @@ interface FollowRequest {
 }
 
 export const feedService = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   getFeeds: (): Promise<ApiResponse<FeedResponse>> => {
     const url = "/feeds";
     return axiosInstance.get(url);
@@ -80,7 +80,7 @@ export const feedService = {
     const url = `/feeds/${feedId}/comment/${commentId}`;
     return axiosInstance.delete(url);
   },
-  editComment: (feedId: string, commentId: string, body: {content: string}): Promise<ApiResponse<string>> => {
+  editComment: (feedId: string, commentId: string, body: { content: string }): Promise<ApiResponse<string>> => {
     const url = `/feeds/${feedId}/comment/${commentId}`;
     return axiosInstance.put(url, body);
   },
@@ -92,8 +92,16 @@ export const feedService = {
     const url = `/feeds/suggestions`;
     return axiosInstance.get(url);
   },
-  reportFeed: (feedId: string, body: {type: string, reason: string}): Promise<ApiResponse<string>> => {
+  reportFeed: (feedId: string, body: ReportDto | null): Promise<ApiResponse<string>> => {
     const url = `/feeds/${feedId}/report`;
     return axiosInstance.post(url, body);
+  },
+  requestFriend: (userId: string): Promise<ApiResponse<UserResponse>> => {
+    const url = `/users/${userId}/request`;
+    return axiosInstance.post(url, { requestType: 'FRIEND' });
+  },
+  unfriendUser: (userId: string): Promise<ApiResponse<UserResponse>> => {
+    const url = `/users/${userId}/unfriend`;
+    return axiosInstance.post(url, {});
   },
 };

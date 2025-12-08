@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_ROADMAP_CONFIG } from "../../../constants/api-config";
+import { redirectToLogin } from "../../../helper/NavigateHelper";
 
 const axiosInstance = axios.create({
   baseURL: API_ROADMAP_CONFIG.BASE_URL,
@@ -48,6 +49,9 @@ axiosInstance.interceptors.response.use(
         return axiosInstance(originalRequest);
       } else if (error.response.data?.code === 2004) {
         window.location.href = "/auth";
+      }
+      else if (error.response.data?.code === 1003) {
+        redirectToLogin();
       }
     }
     return Promise.reject(error);

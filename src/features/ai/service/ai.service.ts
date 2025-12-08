@@ -1,5 +1,8 @@
-import type { QuestionListResponse } from "../../../types/dto/ai.dto";
-import axiosInstance from "./axios-instance";
+import type {
+  AIGeneratedRoadmapResponse,
+  QuestionListResponse,
+} from '../../../types/dto/ai.dto';
+import axiosInstance from './axios-instance';
 
 export const AIService = {
   getAIQuiz: (
@@ -7,8 +10,13 @@ export const AIService = {
     title: string,
     userId: string
   ): Promise<QuestionListResponse> => {
-    const url = "/chat";
+    const url = '/chat';
 
     return axiosInstance.post(url, { roadmapId, title, userId });
+  },
+
+  generateRoadmap: (prompt: string): Promise<AIGeneratedRoadmapResponse> => {
+    const url = '/generate-roadmap';
+    return axiosInstance.post(url, { prompt });
   },
 };

@@ -10,7 +10,7 @@ import Forbidden from "../pages/errors/Forbidden";
 import HomePage from "../pages/HomePage";
 import Layout from "../pages/Layout";
 import MultiChoiceQuizPage from "../pages/MultiChoiceQuizPage";
-import SocialNetwork from "../pages/SocialNetwork";
+import SocialNetwork from "../pages/SocialPage";
 import ViewRoadmapPage from "../pages/ViewRoadmapPage";
 import ProtectedRoute from "./ProtectedRoute";
 import UserProvider from "../context/providers/UserContextProvider";
