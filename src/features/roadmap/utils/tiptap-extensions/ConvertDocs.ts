@@ -31,6 +31,15 @@ export function normalizeHtml(rawHtml: string): string {
   const doc = parser.parseFromString(rawHtml, "text/html");
   const body = doc.body;
 
+  // h1 -> h6
+  for (let i = 1; i <= 6; i++) {
+    body.querySelectorAll(`h${i}`).forEach((node) => {
+      const heading = doc.createElement(`h${i}`);
+      heading.innerHTML = node.innerHTML;
+      node.replaceWith(heading);
+    });
+  }
+
   // b -> strong
   body.querySelectorAll("b").forEach((node) => {
     const strong = doc.createElement("strong");

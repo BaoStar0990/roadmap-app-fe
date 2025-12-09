@@ -230,7 +230,7 @@ function Content({
                   {/* Node Title for View Mode */}
                   {nodeTitle && (
                     <div className="flex items-center gap-2">
-                      <span className="px-4 py-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-lg font-semibold rounded-full shadow-md">
+                      <span className="px-4 py-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-lg font-semibold rounded-lg shadow-md">
                         {nodeTitle}
                       </span>
                     </div>
@@ -262,7 +262,7 @@ function Content({
                 <div>
                   {nodeTitle && (
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="px-3 py-1 bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-sm font-semibold rounded-full">
+                      <span className="px-3 py-1 bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-sm font-semibold rounded-lg">
                         {nodeTitle}
                       </span>
                     </div>
@@ -273,21 +273,24 @@ function Content({
                     document.
                   </p>
                 </div>
-                <button
-                  onClick={handleImportFileClick}
-                  disabled={isGenerating}
-                  className="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isGenerating ? "Importing..." : "Import file"}
-                </button>
-                <button
-                  onClick={async () => {
-                    if (!nodeTitle || isGenerating) return;
-                    setIsGenerating(true);
-                    try {
-                      // TODO: Call AI API to generate content
-                      await new Promise((resolve) => setTimeout(resolve, 2000));
-                      const generatedContent = `
+                <div className="flex gap-3 justify-center items-center">
+                  <button
+                    onClick={handleImportFileClick}
+                    disabled={isGenerating}
+                    className="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-xl hover:bg-blue-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isGenerating ? "Importing..." : "Import file"}
+                  </button>
+                  <button
+                    onClick={async () => {
+                      if (!nodeTitle || isGenerating) return;
+                      setIsGenerating(true);
+                      try {
+                        // TODO: Call AI API to generate content
+                        await new Promise((resolve) =>
+                          setTimeout(resolve, 2000)
+                        );
+                        const generatedContent = `
                         <h2>${nodeTitle}</h2>
                         <p>Đây là nội dung được tạo tự động bởi AI cho chủ đề <strong>${nodeTitle}</strong>.</p>
                         <h3>Giới thiệu</h3>
@@ -301,28 +304,29 @@ function Content({
                         <h3>Tổng kết</h3>
                         <p>Tóm tắt những điểm chính về ${nodeTitle}.</p>
                       `;
-                      editor?.commands.setContent(generatedContent);
-                    } catch (error) {
-                      console.error("Error generating content:", error);
-                    } finally {
-                      setIsGenerating(false);
-                    }
-                  }}
-                  disabled={isGenerating}
-                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm font-medium rounded-xl hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isGenerating ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
-                      Đang tạo...
-                    </>
-                  ) : (
-                    <>
-                      <HiSparkles className="w-4 h-4" />
-                      Auto Gen Content
-                    </>
-                  )}
-                </button>
+                        editor?.commands.setContent(generatedContent);
+                      } catch (error) {
+                        console.error("Error generating content:", error);
+                      } finally {
+                        setIsGenerating(false);
+                      }
+                    }}
+                    disabled={isGenerating}
+                    className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm font-medium rounded-xl hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isGenerating ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                        Đang tạo...
+                      </>
+                    ) : (
+                      <>
+                        <HiSparkles className="w-4 h-4" />
+                        Auto Gen Content
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             )}
           </div>
