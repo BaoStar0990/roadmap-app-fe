@@ -11,7 +11,10 @@ function ProtectedRoute({
 }) {
   const storageUser = localStorage.getItem(StorageKeys.PROFILE);
   // ko có role chuyển login
-  if (!storageUser) return <Navigate to="/auth?section=sign-in" />;
+  if (!storageUser) {
+    localStorage.removeItem(StorageKeys.PROFILE);
+    return <Navigate to="/auth?section=sign-in" />;
+  }
 
   // lấy role
   const user: UserResponse | null = storageUser
