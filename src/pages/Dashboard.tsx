@@ -39,8 +39,6 @@ import { StorageKeys } from "../constants/storage-key";
 import { USER_ROLES } from "../constants/app-config";
 
 function Dashboard() {
-  const navigate = useNavigate();
-
   // data lists
   const [yourCustomRoadmap, setYourCustomRoadmap] = useState<RoadmapResponse[]>(
     []
@@ -55,7 +53,8 @@ function Dashboard() {
 
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showAIGenerateModal, setShowAIGenerateModal] = useState(false);
-  const [aiGeneratedRoadmap, setAiGeneratedRoadmap] = useState<AIGeneratedRoadmapResponse | null>(null);
+  const [aiGeneratedRoadmap, setAiGeneratedRoadmap] =
+    useState<AIGeneratedRoadmapResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   // Pagination state for My Roadmaps
@@ -166,11 +165,6 @@ function Dashboard() {
       } catch (error) {
         console.error("Error fetching my roadmap:", error);
         setIsLoading(false);
-        if (error instanceof AxiosError) {
-          if (error.response?.data?.code === 1003) {
-            navigate("/auth/?section=sign-in");
-          }
-        }
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -209,11 +203,6 @@ function Dashboard() {
       } catch (error) {
         console.error("Error fetching shared roadmap:", error);
         setIsLoading(false);
-        if (error instanceof AxiosError) {
-          if (error.response?.data?.code === 1003) {
-            navigate("/auth/?section=sign-in");
-          }
-        }
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
