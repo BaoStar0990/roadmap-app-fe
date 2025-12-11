@@ -18,7 +18,7 @@ import Youtube from "@tiptap/extension-youtube";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { all, createLowlight } from "lowlight";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { IoCloseSharp } from "react-icons/io5";
 import { HiSparkles } from "react-icons/hi2";
 import { useAppSelector } from "../../../../../store/hooks";
@@ -33,6 +33,7 @@ import { Video, type VideoAttrs } from "../../../utils/tiptap-extensions/Video";
 import MenuBar from "../content/MenuBar";
 import StatusDropdown from "./StatusDropdown";
 import AIChatPanel from "./AIChatPanel";
+import { docxToTiptapHtml } from "../../../utils/tiptap-extensions/ConvertDocs";
 
 const lowlight = createLowlight(all);
 
@@ -111,6 +112,7 @@ function Content({
   const [isLoading, setIsLoading] = useState(false);
   const [isAIChatOpen, setIsAIChatOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const editor = useEditor({
     extensions,
@@ -122,6 +124,8 @@ function Content({
     editable: type === "edit" ? true : false,
     onTransaction({ editor }) {
       const html = editor.getHTML();
+      // console.log("Content updated:", html);
+      console.log("Current content:", editor.getJSON());
       updateNode(id, (node) => ({
         ...node,
         data: {
@@ -171,10 +175,49 @@ function Content({
     // get node status
     if (type === "view") getStatusNode();
   }, []);
+
+  const handleImportFileClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelected = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsGenerating(true);
+      const tiptapHtml = await docxToTiptapHtml(file);
+      editor?.commands.setContent(tiptapHtml);
+      console.log("Imported content:", tiptapHtml);
+      updateNode(id, (node) => ({
+        ...node,
+        data: {
+          ...node.data,
+          content: tiptapHtml,
+        },
+      }));
+    } catch (error) {
+      console.error("Error importing file:", error);
+      alert("Failed to import file. Please try again.");
+    } finally {
+      setIsGenerating(false);
+      // Reset input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
   return (
     <div className="w-full h-full bg-white p-8 rounded-2xl shadow-lg flex flex-row gap-4 relative overflow-hidden">
       {/* Main Content Area */}
-      <div className={`flex flex-col gap-2 transition-all duration-300 ${isAIChatOpen ? 'w-1/2' : 'w-full'}`}>
+      <div
+        className={`flex flex-col gap-2 transition-all duration-300 ${
+          isAIChatOpen ? "w-1/2" : "w-full"
+        }`}
+      >
         <div className="flex flex-row justify-between items-start">
           <div className="w-full">
             {type == "view" &&
@@ -187,7 +230,7 @@ function Content({
                   {/* Node Title for View Mode */}
                   {nodeTitle && (
                     <div className="flex items-center gap-2">
-                      <span className="px-4 py-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-lg font-semibold rounded-full shadow-md">
+                      <span className="px-4 py-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-lg font-semibold rounded-lg shadow-md">
                         {nodeTitle}
                       </span>
                     </div>
@@ -219,7 +262,7 @@ function Content({
                 <div>
                   {nodeTitle && (
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="px-3 py-1 bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-sm font-semibold rounded-full">
+                      <span className="px-3 py-1 bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-sm font-semibold rounded-lg">
                         {nodeTitle}
                       </span>
                     </div>
@@ -230,14 +273,24 @@ function Content({
                     document.
                   </p>
                 </div>
-                <button
-                  onClick={async () => {
-                    if (!nodeTitle || isGenerating) return;
-                    setIsGenerating(true);
-                    try {
-                      // TODO: Call AI API to generate content
-                      await new Promise((resolve) => setTimeout(resolve, 2000));
-                      const generatedContent = `
+                <div className="flex gap-3 justify-center items-center">
+                  <button
+                    onClick={handleImportFileClick}
+                    disabled={isGenerating}
+                    className="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-xl hover:bg-blue-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isGenerating ? "Importing..." : "Import file"}
+                  </button>
+                  <button
+                    onClick={async () => {
+                      if (!nodeTitle || isGenerating) return;
+                      setIsGenerating(true);
+                      try {
+                        // TODO: Call AI API to generate content
+                        await new Promise((resolve) =>
+                          setTimeout(resolve, 2000)
+                        );
+                        const generatedContent = `
                         <h2>${nodeTitle}</h2>
                         <p>Đây là nội dung được tạo tự động bởi AI cho chủ đề <strong>${nodeTitle}</strong>.</p>
                         <h3>Giới thiệu</h3>
@@ -251,28 +304,29 @@ function Content({
                         <h3>Tổng kết</h3>
                         <p>Tóm tắt những điểm chính về ${nodeTitle}.</p>
                       `;
-                      editor?.commands.setContent(generatedContent);
-                    } catch (error) {
-                      console.error("Error generating content:", error);
-                    } finally {
-                      setIsGenerating(false);
-                    }
-                  }}
-                  disabled={isGenerating}
-                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm font-medium rounded-xl hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isGenerating ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
-                      Đang tạo...
-                    </>
-                  ) : (
-                    <>
-                      <HiSparkles className="w-4 h-4" />
-                      Auto Gen Content
-                    </>
-                  )}
-                </button>
+                        editor?.commands.setContent(generatedContent);
+                      } catch (error) {
+                        console.error("Error generating content:", error);
+                      } finally {
+                        setIsGenerating(false);
+                      }
+                    }}
+                    disabled={isGenerating}
+                    className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm font-medium rounded-xl hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isGenerating ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                        Đang tạo...
+                      </>
+                    ) : (
+                      <>
+                        <HiSparkles className="w-4 h-4" />
+                        Auto Gen Content
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -290,6 +344,15 @@ function Content({
           <EditorContent editor={editor} className="tiptap-content p-3" />
         </div>
       </div>
+
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".docx,.doc,.txt"
+        onChange={handleFileSelected}
+        className="hidden"
+      />
 
       {/* AI Chat Panel */}
       <AIChatPanel

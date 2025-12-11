@@ -252,8 +252,8 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
   /**Handle popup reaction list */
 
   const [showPopup, setShowPopup] = useState(false)
-  const hoverTimerRef = useRef<number | null>(null)
-  const leaveTimerRef = useRef<number | null>(null)
+  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const leaveTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   const handleMouseEnter = () => {
     setShowPopup(true)
@@ -295,7 +295,7 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
 
   const [isHovered, setIsHovered] = useState(false)
   const buttonRef = useRef<HTMLAnchorElement | null>(null)
-  const hideTimeoutRef = useRef<number | null>(null)
+  const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   const handleUserNameMouseEnter = () => {
     if (hideTimeoutRef.current) {
