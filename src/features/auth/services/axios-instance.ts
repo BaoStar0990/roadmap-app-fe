@@ -1,6 +1,13 @@
 import axios from "axios";
 import { API_PROFILE_CONFIG } from "../../../constants/api-config";
 import { StorageKeys } from "../../../constants/storage-key";
+import { authenticateService } from "./authenticate.service";
+import {
+  addSubscriber,
+  getIsRefreshing,
+  onRefreshed,
+  setIsRefreshing,
+} from "../../../handlers/token-refresh-handler";
 
 const axiosInstance = axios.create({
   baseURL: API_PROFILE_CONFIG.BASE_URL || "http://localhost:8082/profile",
@@ -32,34 +39,38 @@ axiosInstance.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // nếu đã retry rồi => logout/redirect (tránh infinite loop)
-    if (originalRequest._retry) {
-      // alert("Session has expired. Please log in againjjgg.");
-      localStorage.removeItem(StorageKeys.PROFILE);
-      window.location.href = "/auth";
+    const code = error.response?.data?.code;
+
+    if (code !== 1003 && code !== 2003 && code !== 2004) {
       return Promise.reject(error);
     }
 
-    // đánh dấu đã retry 1 lần
-    originalRequest._retry = true;
-
-    const code = error.response?.data?.code;
-
-    if (code === 1003 || code === 2003 || code === 2004) {
-      // token expired -> try refresh
-      try {
-        // refresh thành công -> retry request gốc
-        return axiosInstance(originalRequest);
-      } catch (refreshErr) {
-        // refresh thất bại -> logout
-        localStorage.removeItem(StorageKeys.PROFILE);
-        window.location.href = "/auth";
-        return Promise.reject(refreshErr);
-      }
+    if (getIsRefreshing()) {
+      return new Promise((resolve) => {
+        addSubscriber(() => {
+          resolve(axiosInstance(originalRequest));
+        });
+      });
     }
 
-    // default -> reject
-    return Promise.reject(error);
+    setIsRefreshing(true);
+
+    // token expired -> try refresh
+    try {
+      await authenticateService.refreshToken();
+      originalRequest.withCredentials = true;
+      // retry các request khác
+      onRefreshed();
+      // retry request gốc
+      return axiosInstance(originalRequest);
+    } catch (refreshErr) {
+      // refresh thất bại -> logout
+      localStorage.removeItem(StorageKeys.PROFILE);
+      window.location.href = "/auth";
+      return Promise.reject(refreshErr);
+    } finally {
+      setIsRefreshing(false);
+    }
   }
 );
 
