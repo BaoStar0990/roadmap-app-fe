@@ -21,6 +21,8 @@ import { Bounce, toast, ToastContainer } from "react-toastify";
 import * as yup from "yup";
 import FloatingSelect from "../components/FloatingSelect/FloatingSelect";
 import StandardInput from "../components/StandardInput/StandardInput";
+import AIGenerateRoadmapModal from "../components/AIGenerateRoadmap/AIGenerateRoadmapModal";
+import AIRoadmapPreview from "../components/AIGenerateRoadmap/AIRoadmapPreview";
 import { userService } from "../features/auth/services/user.service";
 import { RoadmapService } from "../features/roadmap/services/roadmap.service";
 import { RxTrackNext, RxTrackPrevious } from "react-icons/rx";
@@ -32,6 +34,7 @@ import type {
   RoadmapResponse,
 } from "../types/dto/roadmap.dto";
 import type { UserEmailResponse } from "../types/dto/user.dto";
+import type { AIGeneratedRoadmapResponse } from "../types/dto/ai.dto";
 import { StorageKeys } from "../constants/storage-key";
 import { USER_ROLES } from "../constants/app-config";
 
@@ -51,6 +54,8 @@ function Dashboard() {
   >({});
 
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [showAIGenerateModal, setShowAIGenerateModal] = useState(false);
+  const [aiGeneratedRoadmap, setAiGeneratedRoadmap] = useState<AIGeneratedRoadmapResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   // Pagination state for My Roadmaps
@@ -262,6 +267,32 @@ function Dashboard() {
           </div>
           <div className="absolute top-0 left-0 h-full w-full bg-black opacity-49 z-[119]"></div>
         </>
+      )}
+
+      {/* AI Generate Roadmap Modal */}
+      <AIGenerateRoadmapModal
+        isOpen={showAIGenerateModal}
+        onClose={() => setShowAIGenerateModal(false)}
+        onGenerated={(roadmap: AIGeneratedRoadmapResponse) => {
+          console.log("Generated roadmap:", roadmap);
+          setAiGeneratedRoadmap(roadmap);
+        }}
+      />
+
+      {/* AI Roadmap Preview */}
+      {aiGeneratedRoadmap && (
+        <AIRoadmapPreview
+          roadmap={aiGeneratedRoadmap}
+          onClose={() => setAiGeneratedRoadmap(null)}
+          onSave={(roadmap) => {
+            // TODO: Call API to save the roadmap
+            console.log("Saving roadmap:", roadmap);
+            toast.success("Roadmap đã được lưu thành công!");
+            setAiGeneratedRoadmap(null);
+            // After saving, you can navigate to the editor
+            // navigate(`/roadmap/edt/${savedRoadmapId}`);
+          }}
+        />
       )}
 
       <div className="absolute inset-0 bg-[#0F1415] m-3 z-0 h-[564px] rounded-b-[32px] ml-10 mr-10">
@@ -490,13 +521,22 @@ function Dashboard() {
               </div>
               {JSON.parse(localStorage.getItem(StorageKeys.PROFILE) || "")
                 .role === USER_ROLES.TEACHER && (
-                <button
-                  onClick={() => setShowCreateForm(true)}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover-scale"
-                >
-                  <FaCirclePlus className="w-4 h-4" />
-                  Create New
-                </button>
+                <>
+                  <button
+                    onClick={() => setShowAIGenerateModal(true)}
+                    className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-pink-500 text-white rounded-xl font-semibold text-sm hover:from-purple-700 hover:to-pink-600 transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 hover-scale"
+                  >
+                    <HiOutlineSparkles className="w-4 h-4" />
+                    AI Generate
+                  </button>
+                  <button
+                    onClick={() => setShowCreateForm(true)}
+                    className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover-scale"
+                  >
+                    <FaCirclePlus className="w-4 h-4" />
+                    Create New
+                  </button>
+                </>
               )}
             </div>
           </div>

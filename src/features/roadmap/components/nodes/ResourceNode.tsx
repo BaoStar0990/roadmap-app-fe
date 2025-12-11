@@ -64,10 +64,18 @@ export const ResourceNode = (props: NodeProps<Node>) => {
         className={isHover ? "opacity-100" : "opacity-0"}
       />
       <NodeResizer
-        color="#ffffffff"
+        color="#3b82f6"
         isVisible={selected}
         minWidth={100}
         minHeight={30}
+        lineStyle={{ borderWidth: 2 }}
+        handleStyle={{ 
+          width: 8, 
+          height: 8, 
+          borderRadius: 2,
+          backgroundColor: '#3b82f6',
+          border: '2px solid white'
+        }}
       />
 
       <div className="w-full h-full font-bold text-center">

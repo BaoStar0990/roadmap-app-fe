@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { useEffect, useState, type ChangeEvent } from "react"
 import {
@@ -14,11 +14,11 @@ import {
   type SelectChangeEvent,
   InputLabel,
   FormControl,
-} from "@mui/material"
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import PublicIcon from "@mui/icons-material/Public"
-import LockOutlineIcon from '@mui/icons-material/LockOutline';
-import { feedService } from "../../../features/social-network/apis/feed.service"
+} from "@mui/material";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import PublicIcon from "@mui/icons-material/Public";
+import LockOutlineIcon from "@mui/icons-material/LockOutline";
+import { feedService } from "../../../features/social-network/apis/feed.service";
 import type { FeedResponse } from "../../../types/dto/feed.dto";
 import { useApi } from "../../../context/providers/useApi";
 import type { RoadmapResponse } from "../../../types/dto/roadmap.dto";
@@ -53,30 +53,35 @@ export default function CreateFeedModal({
   getFeeds,
   type
 }: CreateFeedModalProps) {
-
   const context = useApi();
   const userInfo = context?.userInfo;
 
-  const userRoadmaps = useAppSelector((state) => state.userRoadmap)
+  const userRoadmaps = useAppSelector((state) => state.userRoadmap);
 
-  const [scope, setScope] = useState<FeedScope | undefined>(feedScope[0])
+  const [scope, setScope] = useState<FeedScope | undefined>(feedScope[0]);
 
+  const [newFeed, setNewFeed] = useState(
+    feed || {
+      title: "",
+      content: "",
+      scope: "PUBLIC",
+      type: "POST",
+      roadmapId: "",
+    }
+  );
 
-  const [newFeed, setNewFeed] = useState(feed || {
-    title: "",
-    content: "",
-    scope: "PUBLIC",
-    type: "POST",
-    roadmapId: "",
-  })
-
-  const [userRoadmap, setUserRoadmap] = useState<RoadmapResponse[] | undefined>([])
+  const [userRoadmap, setUserRoadmap] = useState<RoadmapResponse[] | undefined>(
+    []
+  );
 
   const setNewFeedProps = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent,
     custom?: string
   ) => {
-    const target = e.target as HTMLInputElement | HTMLTextAreaElement | { name?: string; id?: string; value: string };
+    const target = e.target as
+      | HTMLInputElement
+      | HTMLTextAreaElement
+      | { name?: string; id?: string; value: string };
     const key = custom ?? target.id ?? target.name;
     setNewFeed({
       ...newFeed,
@@ -86,10 +91,9 @@ export default function CreateFeedModal({
     if (key == "scope") {
       setScope(feedScope.find(fs => fs.scope == target.value))
     }
-  }
+  };
 
   const handleSave = async () => {
-
     try {
       let res;
       if (type == 'Create') {
@@ -126,12 +130,12 @@ export default function CreateFeedModal({
 
       getFeeds();
     } catch (error) {
-      console.error("Error creating feed:", error)
+      console.error("Error creating feed:", error);
     }
 
     // // Handle save logic here
-    onClose()
-  }
+    onClose();
+  };
 
   useEffect(() => {
 
@@ -155,12 +159,7 @@ export default function CreateFeedModal({
   }, [feed, type]);
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="sm"
-      fullWidth
-    >
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       {/* Header with user info and close button */}
       <Box className="bg-slate-950 border-b border-slate-700 px-6 py-4 flex items-center justify-between">
         <Box className="flex items-center gap-3">
@@ -191,7 +190,9 @@ export default function CreateFeedModal({
               variant="outlined"
               id="title"
               error={newFeed.title.trim() === ""}
-              helperText={newFeed.title.trim() === "" ? "Title is required" : ""}
+              helperText={
+                newFeed.title.trim() === "" ? "Title is required" : ""
+              }
               sx={{
                 flex: 1,
                 "& .MuiOutlinedInput-root": {
@@ -272,7 +273,6 @@ export default function CreateFeedModal({
                 )}
               </Select>
             </Box>
-
           </Box>
 
           {/* Description */}
@@ -287,7 +287,9 @@ export default function CreateFeedModal({
             variant="outlined"
             id="content"
             error={newFeed.content.trim() === ""}
-            helperText={newFeed.content.trim() === "" ? "Description is required" : ""}
+            helperText={
+              newFeed.content.trim() === "" ? "Description is required" : ""
+            }
             sx={{
               "& .MuiOutlinedInput-root": {
                 backgroundColor: "#64748b",
@@ -370,7 +372,9 @@ export default function CreateFeedModal({
             <Button
               variant="contained"
               onClick={handleSave}
-              disabled={newFeed.title.trim() === "" || newFeed.content.trim() === ""}
+              disabled={
+                newFeed.title.trim() === "" || newFeed.content.trim() === ""
+              }
               sx={{
                 backgroundColor: "#0ea5e9",
                 color: "#0f172a",
@@ -390,10 +394,9 @@ export default function CreateFeedModal({
             >
               Create
             </Button>
-
           </Box>
         </Stack>
       </CustomDialogContent>
     </Dialog>
-  )
+  );
 }

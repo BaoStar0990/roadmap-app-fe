@@ -8,6 +8,7 @@ import { IoLockClosedOutline, IoShareSocialOutline, IoSparkles } from "react-ico
 import { LuDot } from "react-icons/lu";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import ActionDropdown from "../components/ActionDropdown/ActionDropdown";
 import RoadmapViewer from "../features/roadmap/RoadmapViewer";
 import { RoadmapService } from "../features/roadmap/services/roadmap.service";
@@ -49,10 +50,30 @@ function ViewRoadmapPage() {
   const [focusElapsed, setFocusElapsed] = useState(0);
   const [showFocusSummary, setShowFocusSummary] = useState(false);
   const [finalFocusTime, setFinalFocusTime] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+
+  // Handle delete roadmap
+  const handleDeleteRoadmap = async () => {
+    if (!id) return;
+
+    setIsDeleting(true);
+    try {
+      await RoadmapService.deleteRoadmap(id);
+      toast.success("Đã xóa roadmap thành công!");
+      setShowDeleteModal(false);
+      navigate("/dashboard");
+    } catch (error) {
+      console.error("Error deleting roadmap:", error);
+      toast.error("Có lỗi xảy ra khi xóa roadmap");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   // ds các action trong dropdown
   const dropdownItems = [
@@ -82,7 +103,7 @@ function ViewRoadmapPage() {
       label: "Delete",
       onClick: () => {
         setOpenAction(false);
-        console.log("Delete clicked");
+        setShowDeleteModal(true);
       },
     },
   ];
@@ -706,6 +727,77 @@ Hãy bắt đầu từ các topic cơ bản và tiến dần đến các topic n
                 className="w-full py-2.5 bg-gradient-to-r from-purple-500 to-blue-500 text-white font-medium rounded-lg hover:from-purple-600 hover:to-blue-600 transition-all duration-200"
               >
                 Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center">
+          {/* Backdrop */}
+          <div 
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => !isDeleting && setShowDeleteModal(false)}
+          />
+          
+          {/* Modal */}
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden animate-scale-in">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-red-500 to-rose-500 px-6 py-5">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <RiDeleteBin6Line className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-white text-xl font-bold">Xóa Roadmap</h2>
+                  <p className="text-white/80 text-sm">Hành động này không thể hoàn tác</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="p-6">
+              <div className="flex items-start gap-4 p-4 bg-red-50 rounded-xl border border-red-100">
+                <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                  <IoCloseSharp className="w-5 h-5 text-red-600" />
+                </div>
+                <div>
+                  <p className="text-gray-800 font-medium mb-1">
+                    Bạn có chắc chắn muốn xóa roadmap này?
+                  </p>
+                  <p className="text-gray-600 text-sm">
+                    Roadmap <span className="font-semibold text-gray-800">"{roadmap?.name}"</span> sẽ bị xóa vĩnh viễn cùng với tất cả nội dung và tiến độ học tập.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-3">
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                disabled={isDeleting}
+                className="px-5 py-2.5 rounded-xl text-gray-600 hover:bg-gray-200 transition-colors font-medium disabled:opacity-50"
+              >
+                Hủy
+              </button>
+              <button
+                onClick={handleDeleteRoadmap}
+                disabled={isDeleting}
+                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-rose-500 text-white font-semibold hover:from-red-600 hover:to-rose-600 transition-all shadow-lg shadow-red-500/25 hover:shadow-red-500/40 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isDeleting ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Đang xóa...</span>
+                  </>
+                ) : (
+                  <>
+                    <RiDeleteBin6Line className="w-4 h-4" />
+                    <span>Xóa Roadmap</span>
+                  </>
+                )}
               </button>
             </div>
           </div>

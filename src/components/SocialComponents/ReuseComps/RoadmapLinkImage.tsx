@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import moto from "../../../assets/images/moto.jpg";
+import moto from "../../../assets/images/mock-roadmap-image.jpg";
 // import axios from "axios";
 
 const RoadmapLinkImage = ({ url }: { url: string }) => {
