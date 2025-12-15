@@ -12,10 +12,11 @@ interface FollowersModalProps {
   open: boolean
   type: string
   onClose: () => void
+  setUserInfo: (key: string, action: string) => void
 }
 
 
-export default function UserRelationshipCard({ open, type, onClose }: FollowersModalProps) {
+export default function UserRelationshipCard({ open, type, onClose, setUserInfo }: FollowersModalProps) {
   const [followers, setFollowers] = useState<UserResponse[]>([])
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -74,6 +75,7 @@ export default function UserRelationshipCard({ open, type, onClose }: FollowersM
   const handleAccept = async (id: string) => {
     try {
       await feedService.acceptFriend(id)
+      setUserInfo('totalFriends', 'INCREASE')
       getUserRelationship()
     } catch (error) {
       console.log(error)
@@ -94,6 +96,7 @@ export default function UserRelationshipCard({ open, type, onClose }: FollowersM
   const handleUnfriend = async (id: string) => {
     try {
       await feedService.unfriendUser(id)
+      setUserInfo('totalFriends', 'DECREASE')
       getUserRelationship()
     } catch (error) {
       console.log(error)
@@ -220,7 +223,7 @@ export default function UserRelationshipCard({ open, type, onClose }: FollowersM
                       className="flex items-center justify-between px-4 py-2 hover:bg-white/5 transition-colors"
                     >
                       <div className="flex items-center gap-3 flex-1">
-                        <Avatar src={chibi} alt={follower.username} sx={{ width: 44, height: 44 }} />
+                        <Avatar src={follower.avatar ?? chibi} alt={follower.username} sx={{ width: 44, height: 44 }} />
                         <div className="flex flex-col min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="text-white text-sm font-medium">{`${follower.firstName} ${follower.lastName}`}</span>
@@ -231,7 +234,9 @@ export default function UserRelationshipCard({ open, type, onClose }: FollowersM
                       </div>
 
                       {/* Unfriend Icon Button */}
-                      <IconButton
+                      {
+                        type === 'Friends' && 
+                        <IconButton
                         onClick={() => handleUnfriend(follower.uid)}
                         size="small"
                         sx={{
@@ -244,6 +249,7 @@ export default function UserRelationshipCard({ open, type, onClose }: FollowersM
                       >
                         <PersonRemove fontSize="small" />
                       </IconButton>
+                      }
                     </div>
                   ))
               :

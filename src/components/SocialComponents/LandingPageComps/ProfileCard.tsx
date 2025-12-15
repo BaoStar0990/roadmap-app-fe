@@ -4,10 +4,12 @@ import { Paper, Box, Typography, Divider } from "@mui/material"
 import chibi from "../../../assets/images/chibi.jpg"
 import { Link } from "react-router-dom"
 import { useApi } from "../../../context/providers/useApi";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import UserRelationshipCard from "./UserRelationshipCard";
 
 import '../ReuseComps/custom/texts/UnderlineHoverText.css'
+import type { UserResponse } from "../../../types/dto/user.dto";
+import { setUser } from "../../../store/slices/auth/userSlice";
 
 interface OpenCard {
   type: string,
@@ -25,6 +27,13 @@ export default function ProfileCard() {
     type: "",
     isCardOpen: false
   })
+
+  //State of user info
+  const [userInfoState, setUserInfo] = useState<UserResponse | undefined>(userInfo)
+
+  useEffect(() => {
+    setUserInfo(userInfo)
+  }, [userInfo])
 
   return (
     <>
@@ -128,7 +137,7 @@ export default function ProfileCard() {
                     fontWeight: 700,
                   }}
                 >
-                  {userInfo?.totalFriends || 0}
+                  {userInfoState?.totalFriends || 0}
                 </Typography>
                 <Typography
                   className="text-gray-400"
@@ -152,7 +161,7 @@ export default function ProfileCard() {
                     fontWeight: 700,
                   }}
                 >
-                  {userInfo?.totalFollowers || 0}
+                  {userInfoState?.totalFollowers || 0}
                 </Typography>
                 <Typography
                   className="text-gray-400"
@@ -169,7 +178,16 @@ export default function ProfileCard() {
             <UserRelationshipCard open={cardOpen.isCardOpen} type={cardOpen.type} onClose={() => setCardOpen({
               type: "",
               isCardOpen: false
-            })} />
+            })}
+              setUserInfo={(key: string, action: string) => {
+                if (action === 'INCREASE') {
+                  setUserInfo({ ...userInfo, [key]: ++userInfo.totalFriends})
+                }
+                else {
+                  setUserInfo({ ...userInfo, [key]: --userInfo.totalFriends})
+                }
+              }}
+            />
           </Paper>
           :
           <div className="bg-gray-900 flex items-center justify-center p-4">
