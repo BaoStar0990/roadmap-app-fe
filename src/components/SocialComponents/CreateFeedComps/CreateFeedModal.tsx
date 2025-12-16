@@ -316,7 +316,7 @@ export default function CreateFeedModal({
           />
 
           {/* Roadmap dropdown */}
-          {type == 'CREATE' &&
+          {type == 'Create' &&
             <FormControl
               className="rounded-xl px-4 py-3 bg-slate-600 border-0 flex items-center gap-2"
               sx={{

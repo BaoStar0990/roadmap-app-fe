@@ -166,7 +166,7 @@ const SuggestionPeople = () => {
                 }}
             >
                 <DialogTitle className="flex justify-between items-center">
-                    User List
+                    Suggestion Users
                     <IconButton size="small" className="text-slate-400 hover:text-white" onClick={() => setIsMoreUsersShowed(false)}>
                         <CloseRoundedIcon sx={{ color: 'var(--text-primary)' }} />
                     </IconButton>
@@ -181,10 +181,12 @@ const SuggestionPeople = () => {
                             >
                                 <div className="flex items-center gap-3">
                                     <Avatar src={user.avatar || chibi} alt={'avatar'} />
-                                    <span className="font-medium">{user.firstName}</span>
+                                    <span className="font-medium">{user.firstName} {user.lastName}</span>
                                 </div>
 
-                                <Button variant="contained" size="small">
+                                <Button variant="contained" size="small"
+                                    className="px-8 py-3 bg-[#3a7ca5] hover:bg-[#2d6186] text-white font-semibold rounded-full transition-colors uppercase text-sm"
+                                >
                                     Add
                                 </Button>
                             </div>

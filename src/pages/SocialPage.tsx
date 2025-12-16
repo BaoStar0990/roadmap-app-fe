@@ -48,10 +48,10 @@ export default function SocialPage() {
       if (feed.id === newReaction?.feedId) {
         if (reaction?.emoji && reaction?.label) {
           await feedService.reactFeed(newReaction.feedId, { type: reaction.label });
-          if ((!prevReaction?.emoji && newReaction.emoji) || prevReaction?.emoji && !newReaction.emoji) {
+          if ((!prevReaction?.emoji && newReaction.emoji) || (prevReaction?.emoji && !newReaction.emoji)) {
             setFeeds(
               feeds.map((feed: FeedResponse) =>
-                feed.id === reaction.feedId ? { ...feed, totalReactions: ++feed.totalReactions } : feed
+                feed.id === reaction.feedId ? feed.reactType ? feed : { ...feed, totalReactions: ++feed.totalReactions } : feed
               )
             );
             setSelectedFeed(feeds.find((f: FeedResponse) => f.id === newReaction.feedId)!)

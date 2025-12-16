@@ -9,7 +9,6 @@ import UserRelationshipCard from "./UserRelationshipCard";
 
 import '../ReuseComps/custom/texts/UnderlineHoverText.css'
 import type { UserResponse } from "../../../types/dto/user.dto";
-import { setUser } from "../../../store/slices/auth/userSlice";
 
 interface OpenCard {
   type: string,
@@ -83,7 +82,7 @@ export default function ProfileCard() {
             <Link to="/account/profile">
               <Typography
                 variant="h3"
-                className="text-center font-bold text-white hover-underline"
+                className="text-center font-bold text-white glow-text"
                 sx={{
                   fontSize: { xs: "16px", sm: "20px" },
                   fontWeight: 700,
@@ -179,12 +178,12 @@ export default function ProfileCard() {
               type: "",
               isCardOpen: false
             })}
-              setUserInfo={(key: string, action: string) => {
+              setUserInfo={(key: string, action: string, total?: number) => {
                 if (action === 'INCREASE') {
-                  setUserInfo({ ...userInfo, [key]: ++userInfo.totalFriends})
+                  setUserInfo({ ...userInfo, [key]: total ?? ++userInfo.totalFriends})
                 }
                 else {
-                  setUserInfo({ ...userInfo, [key]: --userInfo.totalFriends})
+                  setUserInfo({ ...userInfo, [key]: total ?? --userInfo.totalFriends})
                 }
               }}
             />

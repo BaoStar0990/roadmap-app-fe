@@ -130,7 +130,7 @@ const SuggestionPeople = () => {
                     onClick={() => {
                         if (feeds.length > 0)
                             setIsMoreFeedsShowed(true)
-                    }}  
+                    }}
                 >
                     <strong>MORE FEEDS</strong>
                     <div id="container-stars">
@@ -165,7 +165,7 @@ const SuggestionPeople = () => {
                 </DialogTitle>
 
                 <DialogContent>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4">
                         {feeds.map((feed) => (
                             <div
                                 key={feed.id}
@@ -173,12 +173,27 @@ const SuggestionPeople = () => {
                             >
                                 <div className="flex items-center gap-3">
                                     <Avatar src={feed.creator?.avatar && feed.creator?.avatar?.length > 0 ? feed.creator?.avatar : chibi} alt={'avatar'} />
-                                    <span className="font-medium">{feed.title}</span>
+                                    <Box className="flex flex-col gap-2">
+                                        <Typography className="text-white font-semibold truncate">
+                                            {feed.title}
+                                        </Typography>
+                                        <Box className="flex gap-[1rem]">
+                                            <Typography
+                                                className="text-white font-semibold"
+                                                variant="caption"
+                                            >{timeAgo(feed.createdDate)}</Typography>
+                                            <Typography
+                                                className="text-white font-semibold"
+                                                variant="caption"
+                                            >{feed.totalComments} comments</Typography>
+                                            <Typography
+                                                className="text-white font-semibold"
+                                                variant="caption"
+                                            >{feed.totalReactions} reactions</Typography>
+                                        </Box>
+                                    </Box>
                                 </div>
 
-                                <Button variant="contained" size="small">
-                                    View
-                                </Button>
                             </div>
                         ))}
                     </div>

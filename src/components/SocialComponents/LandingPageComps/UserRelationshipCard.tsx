@@ -12,7 +12,7 @@ interface FollowersModalProps {
   open: boolean
   type: string
   onClose: () => void
-  setUserInfo: (key: string, action: string) => void
+  setUserInfo: (key: string, action: string, total?: number) => void
 }
 
 
@@ -46,18 +46,20 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
         let res;
         if (type == "Followers") {
           res = await feedService.getUserFollowers(userInfo.uid)
+          setUserInfo('totalFollowers', 'INCREASE', res.data?.length)
         } else {
           res = await feedService.getUserFriends(userInfo.uid)
+          setUserInfo('totalFriends', 'INCREASE', res.data?.length)
 
           const friendRequests = await feedService.getUserFriendRequests()
           if (friendRequests.data) {
-            console.log(friendRequests.data)
             setFriendRequests(friendRequests.data)
           }
 
         }
-        if (res.data)
+        if (res.data){
           setFollowers(res.data)
+        }
       }
       else {
         setFollowers([])
