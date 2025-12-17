@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Box, Typography, Paper, Dialog, DialogContent, Avatar, DialogTitle, IconButton } from "@mui/material"
+import { Box, Typography, Dialog, DialogContent, Avatar, DialogTitle, IconButton } from "@mui/material"
 import chibi from "../../../assets/images/chibi.jpg"
 import type { FeedResponse } from "../../../types/dto/feed.dto"
 import { feedService } from "../../../features/social-network/apis/feed.service"

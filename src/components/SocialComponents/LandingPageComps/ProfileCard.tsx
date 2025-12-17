@@ -3,7 +3,6 @@
 import { Paper, Box, Typography, Divider } from "@mui/material"
 import chibi from "../../../assets/images/chibi.jpg"
 import { Link } from "react-router-dom"
-import { useApi } from "../../../context/providers/useApi";
 import { useEffect, useState } from "react";
 import UserRelationshipCard from "./UserRelationshipCard";
 
@@ -15,11 +14,12 @@ interface OpenCard {
   isCardOpen: boolean
 }
 
-export default function ProfileCard() {
+interface ProfileCardProps {
+  userInfo?: UserResponse;
+}
 
-  //Get current user
-  const context = useApi();
-  const userInfo = context?.userInfo;
+
+export default function ProfileCard({userInfo}: ProfileCardProps) {
 
   /**Check follower card opened */
   const [cardOpen, setCardOpen] = useState<OpenCard>({
