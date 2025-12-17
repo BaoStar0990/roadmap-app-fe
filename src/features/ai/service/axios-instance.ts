@@ -1,8 +1,9 @@
 import axios from "axios";
 import { StorageKeys } from "../../../constants/storage-key";
+import { API_ROADMAP_AI_CONFIG } from "../../../constants/api-config";
 
 const axiosInstance = axios.create({
-  baseURL: "https://api.memap.id.vn:8280/ai-service",
+  baseURL: API_ROADMAP_AI_CONFIG.BASE_URL,
   withCredentials: true,
   headers: { "Content-Type": "application/json" },
 });
