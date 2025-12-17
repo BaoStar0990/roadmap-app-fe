@@ -55,3 +55,17 @@ export type AIGeneratedRoadmapResponse = {
 export type AIGenerateRoadmapRequest = {
   prompt: string;
 };
+
+export type ChatContentNodeRequest = {
+  roadmapId: string;
+  nodeId: string;
+  userId: string;
+  question: string;
+};
+
+export type ChatContentNodeResponse = {
+  roadmapId: string;
+  nodeId: string;
+  question: string;
+  resultContent: string;
+};

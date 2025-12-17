@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { IoCloseSharp, IoSend } from "react-icons/io5";
+import { AIService } from "../../../../ai/service/ai.service";
+import { useAppSelector } from "../../../../../store/hooks";
+import type { ChatContentNodeRequest } from "../../../../../types/dto/ai.dto";
 
 type Message = {
   id: string;
@@ -33,6 +36,7 @@ export default function AIChatPanel({
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const roadmapId = useAppSelector((state) => state.roadmap.view.roadmapId);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -67,15 +71,25 @@ export default function AIChatPanel({
     setIsLoading(true);
 
     try {
-      // TODO: Integrate with actual AI API
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: `Đây là phản hồi mẫu cho: "${userMessage.content}"`,
+        content: ``,
         timestamp: new Date(),
       };
+      if (roadmapId === null) {
+        aiResponse.content = "Đã xảy ra lỗi vui lòng thử lại!!";
+      } else {
+        // call api get answer
+        const request: ChatContentNodeRequest = {
+          roadmapId,
+          nodeId,
+          userId: "user123445",
+          question: userMessage.content,
+        };
+        const resposne = await AIService.chatContentNode(request);
+        aiResponse.content = resposne.resultContent;
+      }
 
       setMessages((prev) => [...prev, aiResponse]);
     } catch (error) {
