@@ -25,7 +25,7 @@ const SuggestionPeople = () => {
 
             try {
                 const res = await feedService.getSuggestionUsers()
-                // console.log(res)
+                console.log(res)
 
                 if (res.data)
                     setUsers(res.data)
