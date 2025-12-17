@@ -1,7 +1,9 @@
 import axios from "axios";
+import { StorageKeys } from "../../../constants/storage-key";
+import { API_ROADMAP_AI_CONFIG } from "../../../constants/api-config";
 
 const axiosInstance = axios.create({
-  baseURL: "https://api.memap.id.vn:8280/ai-service",
+  baseURL: API_ROADMAP_AI_CONFIG.BASE_URL,
   withCredentials: true,
   headers: { "Content-Type": "application/json" },
 });
@@ -20,34 +22,41 @@ axiosInstance.interceptors.request.use(
 
 // Add a response interceptor
 axiosInstance.interceptors.response.use(
-  function (response) {
-    // Any status code that lie within the range of 2xx cause this function to trigger
-    // Do something with response data
-    return response.data;
-  },
-  function async(error) {
+  (response) => response.data,
+  async (error) => {
     const originalRequest = error.config;
 
     if (!error.response || error.response.status !== 401) {
       return Promise.reject(error);
     }
-    // Avoid infinite loop
+
+    // nếu đã retry rồi => logout/redirect (tránh infinite loop)
     if (originalRequest._retry) {
+      // alert("Session has expired. Please log in againjjgg.");
+      localStorage.removeItem(StorageKeys.PROFILE);
+      window.location.href = "/auth";
       return Promise.reject(error);
     }
 
-    // Đánh dấu request đã retry 1 lần
+    // đánh dấu đã retry 1 lần
     originalRequest._retry = true;
 
-    if (error.response && error.response.status === 401) {
-      console.log("Response: ", error.response.data);
-      if (error.response.data?.code === 2003) {
-        // Retry request gốc với token mới
+    const code = error.response?.data?.code;
+
+    if (code === 1003 || code === 2003 || code === 2004) {
+      // token expired -> try refresh
+      try {
+        // refresh thành công -> retry request gốc
         return axiosInstance(originalRequest);
-      } else if (error.response.data?.code === 2004) {
+      } catch (refreshErr) {
+        // refresh thất bại -> logout
+        localStorage.removeItem(StorageKeys.PROFILE);
         window.location.href = "/auth";
+        return Promise.reject(refreshErr);
       }
     }
+
+    // default -> reject
     return Promise.reject(error);
   }
 );

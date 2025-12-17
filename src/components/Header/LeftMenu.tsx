@@ -34,10 +34,10 @@ function LeftMenu({ onOpen }: LeftMenuProps) {
       <Link to="/social" className="text-white hover:underline">
         Community
       </Link>
-      <Link to="/profile" className="text-white hover:underline">
+      <Link to="/account/profile" className="text-white hover:underline">
         Profile
       </Link>
-      <Link to="#" className="text-white hover:underline">
+      <Link to="/about" className="text-white hover:underline">
         About
       </Link>
     </div>

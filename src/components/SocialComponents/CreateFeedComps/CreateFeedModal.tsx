@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { useEffect, useState, type ChangeEvent } from "react"
 import {
@@ -14,15 +14,17 @@ import {
   type SelectChangeEvent,
   InputLabel,
   FormControl,
-} from "@mui/material"
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import PublicIcon from "@mui/icons-material/Public"
-import { feedService } from "../../../features/social-network/apis/feed.service"
+} from "@mui/material";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import PublicIcon from "@mui/icons-material/Public";
+import LockOutlineIcon from "@mui/icons-material/LockOutline";
+import { feedService } from "../../../features/social-network/apis/feed.service";
 import type { FeedResponse } from "../../../types/dto/feed.dto";
 import { useApi } from "../../../context/providers/useApi";
 import type { RoadmapResponse } from "../../../types/dto/roadmap.dto";
 import { CustomDialogContent } from "../ReuseComps/custom/CustomDialogContent";
 import { useAppSelector } from "../../../store/hooks";
+import type { SvgIconComponent } from "@mui/icons-material";
 
 interface CreateFeedModalProps {
   open: boolean
@@ -31,59 +33,92 @@ interface CreateFeedModalProps {
   feed?: FeedResponse | null
   userName?: string
   userAvatar?: string
+  type: string
 }
+
+interface FeedScope {
+  scope: string,
+  icon: SvgIconComponent
+}
+
+const feedScope: FeedScope[] = [
+  { scope: "PUBLIC", icon: PublicIcon },
+  { scope: "PRIVATE", icon: LockOutlineIcon },
+]
 
 export default function CreateFeedModal({
   open,
   onClose,
   feed,
-  getFeeds
+  getFeeds,
+  type
 }: CreateFeedModalProps) {
-
   const context = useApi();
   const userInfo = context?.userInfo;
 
-  const userRoadmaps = useAppSelector((state) => state.userRoadmap)
+  const userRoadmaps = useAppSelector((state) => state.userRoadmap);
 
+  const [scope, setScope] = useState<FeedScope | undefined>(feedScope[0]);
 
-  const [newFeed, setNewFeed] = useState(feed || {
-    title: "",
-    content: "",
-    scope: "PUBLIC",
-    type: "POST",
-    roadmapId: "",
-  })
+  const [newFeed, setNewFeed] = useState(
+    feed || {
+      title: "",
+      content: "",
+      scope: "PUBLIC",
+      type: "POST",
+      roadmapId: "",
+    }
+  );
 
-  const [userRoadmap, setUserRoadmap] = useState<RoadmapResponse[] | undefined>([])
+  const [userRoadmap, setUserRoadmap] = useState<RoadmapResponse[] | undefined>(
+    []
+  );
 
   const setNewFeedProps = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent,
     custom?: string
   ) => {
-    const target = e.target as HTMLInputElement | HTMLTextAreaElement | { name?: string; id?: string; value: string };
+    const target = e.target as
+      | HTMLInputElement
+      | HTMLTextAreaElement
+      | { name?: string; id?: string; value: string };
     const key = custom ?? target.id ?? target.name;
     setNewFeed({
       ...newFeed,
       [key!]: target.value,
     });
-  }
+
+    if (key == "scope") {
+      setScope(feedScope.find(fs => fs.scope == target.value))
+    }
+  };
 
   const handleSave = async () => {
-
     try {
       let res;
-      if (feed) {
-        res = await feedService.updateFeed(feed.id, {
-          title: newFeed.title,
-          content: newFeed.content,
-          scope: newFeed.scope,
-          roadmapId: newFeed.roadmapId,
-        });
+      if (type == 'Create') {
+        if (feed) {
+          res = await feedService.updateFeed(feed.id, {
+            title: newFeed.title,
+            content: newFeed.content,
+            scope: newFeed.scope,
+            roadmapId: newFeed.roadmapId,
+          });
+        }
+        else {
+          res = await feedService.createFeed(newFeed);
+        }
+        console.log("Feed created successfully:", res);
       }
-      else {
-        res = await feedService.createFeed(newFeed);
+      else if (type == 'Share') {
+        if (feed) {
+          res = await feedService.shareFeed(feed.id, {
+            title: newFeed.title,
+            content: newFeed.content,
+            scope: newFeed.scope,
+          });
+        }
       }
-      console.log("Feed created successfully:", res);
 
       setNewFeed({
         title: "",
@@ -95,32 +130,36 @@ export default function CreateFeedModal({
 
       getFeeds();
     } catch (error) {
-      console.error("Error creating feed:", error)
+      console.error("Error creating feed:", error);
     }
 
     // // Handle save logic here
-    onClose()
-  }
+    onClose();
+  };
 
   useEffect(() => {
-  
+
     setUserRoadmap(userRoadmaps)
 
   }, [userRoadmaps])
 
   useEffect(() => {
-    if (feed) {
+    if (feed && type == 'Create') {
       setNewFeed(feed);
     }
-  }, [feed]);
+    else {
+      setNewFeed({
+        title: "",
+        content: "",
+        scope: "PUBLIC",
+        type: "POST",
+        roadmapId: "",
+      })
+    }
+  }, [feed, type]);
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="sm"
-      fullWidth
-    >
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       {/* Header with user info and close button */}
       <Box className="bg-slate-950 border-b border-slate-700 px-6 py-4 flex items-center justify-between">
         <Box className="flex items-center gap-3">
@@ -131,7 +170,7 @@ export default function CreateFeedModal({
           />
           <h2 className="text-white font-semibold text-lg">{`${userInfo?.firstName} ${userInfo?.lastName}`}</h2>
         </Box>
-        <h1 className="text-white font-bold text-xl absolute left-1/2 transform -translate-x-1/2">Create Feed</h1>
+        <h1 className="text-white font-bold text-xl absolute left-1/2 transform -translate-x-1/2">{type} Feed</h1>
         <IconButton onClick={onClose} size="small" className="text-slate-400 hover:text-white">
           <CloseRoundedIcon sx={{ color: 'var(--text-primary)' }} />
         </IconButton>
@@ -151,7 +190,9 @@ export default function CreateFeedModal({
               variant="outlined"
               id="title"
               error={newFeed.title.trim() === ""}
-              helperText={newFeed.title.trim() === "" ? "Title is required" : ""}
+              helperText={
+                newFeed.title.trim() === "" ? "Title is required" : ""
+              }
               sx={{
                 flex: 1,
                 "& .MuiOutlinedInput-root": {
@@ -188,13 +229,15 @@ export default function CreateFeedModal({
                 minWidth: "140px",
               }}
             >
-              <PublicIcon className="text-slate-300" fontSize="small" />
+
+              {scope && <scope.icon className="text-slate-300" fontSize="small" />}
               <Select
                 value={newFeed.scope}
                 id="scope"
                 onChange={(e) => setNewFeedProps(e, "scope")}
                 className="text-white"
                 variant="standard"
+                disableUnderline
                 sx={{
                   "& .MuiSelect-select": {
                     padding: 0,
@@ -225,11 +268,11 @@ export default function CreateFeedModal({
                   },
                 }}
               >
-                <MenuItem value="PUBLIC">PUBLIC</MenuItem>
-                <MenuItem value="PRIVATE">PRIVATE</MenuItem>
+                {feedScope.map(fs =>
+                  <MenuItem value={fs.scope}>{fs.scope}</MenuItem>
+                )}
               </Select>
             </Box>
-
           </Box>
 
           {/* Description */}
@@ -244,7 +287,9 @@ export default function CreateFeedModal({
             variant="outlined"
             id="content"
             error={newFeed.content.trim() === ""}
-            helperText={newFeed.content.trim() === "" ? "Description is required" : ""}
+            helperText={
+              newFeed.content.trim() === "" ? "Description is required" : ""
+            }
             sx={{
               "& .MuiOutlinedInput-root": {
                 backgroundColor: "#64748b",
@@ -271,61 +316,65 @@ export default function CreateFeedModal({
           />
 
           {/* Roadmap dropdown */}
-          <FormControl
-            className="rounded-xl px-4 py-3 bg-slate-600 border-0 flex items-center gap-2"
-            sx={{
-              minWidth: "140px",
-            }}
-          >
-            {!newFeed.roadmapId && (
-              <InputLabel id="roadmap-label" sx={{ color: "#94a3b8" }}>
-                Select a roadmap
-              </InputLabel>
-            )}
-            <Select
-              fullWidth
-              value={newFeed.roadmapId}
-              onChange={(e) => setNewFeedProps(e, "roadmapId")}
-              id="roadmap"
-              labelId="roadmap-label"
+          {type == 'Create' &&
+            <FormControl
+              className="rounded-xl px-4 py-3 bg-slate-600 border-0 flex items-center gap-2"
               sx={{
-                "&.Mui-focused .MuiSvgIcon-root": {
-                  color: "white",
-                }
+                minWidth: "140px",
               }}
+            >
+              {!newFeed.roadmapId && (
+                <InputLabel id="roadmap-label" sx={{ color: "#94a3b8" }}>
+                  Select a roadmap
+                </InputLabel>
+              )}
+              <Select
+                fullWidth
+                value={newFeed.roadmapId}
+                onChange={(e) => setNewFeedProps(e, "roadmapId")}
+                id="roadmap"
+                labelId="roadmap-label"
+                sx={{
+                  "&.Mui-focused .MuiSvgIcon-root": {
+                    color: "white",
+                  }
+                }}
 
-              MenuProps={{
-                PaperProps: {
-                  sx: {
-                    backgroundColor: "#1e293b",
-                    color: "#e2e8f0",
-                    borderRadius: "12px",
-                    mt: 1,
-                    "& .MuiMenuItem-root": {
-                      fontSize: "15px",
-                      paddingY: 1,
-                      borderRadius: "8px",
-                      "&:hover": {
-                        backgroundColor: "#334155",
+                MenuProps={{
+                  PaperProps: {
+                    sx: {
+                      backgroundColor: "#1e293b",
+                      color: "#e2e8f0",
+                      borderRadius: "12px",
+                      mt: 1,
+                      "& .MuiMenuItem-root": {
+                        fontSize: "15px",
+                        paddingY: 1,
+                        borderRadius: "8px",
+                        "&:hover": {
+                          backgroundColor: "#334155",
+                        },
                       },
                     },
                   },
-                },
-              }}
-            >
-              <MenuItem value="">Select a roadmap</MenuItem>
-              {userRoadmap &&
-                userRoadmap.map((r) => <MenuItem key={r.id} value={r.id}>{r.name}</MenuItem>)
-              }
-            </Select>
-          </FormControl>
+                }}
+              >
+                <MenuItem value="">Select a roadmap</MenuItem>
+                {userRoadmap &&
+                  userRoadmap.map((r) => <MenuItem key={r.id} value={r.id}>{r.name}</MenuItem>)
+                }
+              </Select>
+            </FormControl>
+          }
 
           {/* Save button */}
           <Box className="flex justify-end pt-4">
             <Button
               variant="contained"
               onClick={handleSave}
-              disabled={newFeed.title.trim() === "" || newFeed.content.trim() === ""}
+              disabled={
+                newFeed.title.trim() === "" || newFeed.content.trim() === ""
+              }
               sx={{
                 backgroundColor: "#0ea5e9",
                 color: "#0f172a",
@@ -343,12 +392,11 @@ export default function CreateFeedModal({
                 },
               }}
             >
-              Save
+              Create
             </Button>
-
           </Box>
         </Stack>
       </CustomDialogContent>
     </Dialog>
-  )
+  );
 }

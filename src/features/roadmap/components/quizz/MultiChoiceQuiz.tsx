@@ -79,7 +79,7 @@ const MultiChoiceQuiz: React.FC<QuizQuestionProps> = ({
   const scorePercent = Math.round((score / totalQuestions) * 100);
 
   return (
-    <div className="min-h-screen bg-white p-6 sm:p-8 md:p-12 font-sans max-w-4xl mx-auto">
+    <div className="min-h-screen bg-white p-6 sm:p-8 md:p-12 font-sans max-w-4xl mx-auto z-1000">
       {/* 1. Header/Progress Bar */}
       <div className="mb-8">
         <div className="flex items-center justify-between text-gray-600 mb-2 text-sm">

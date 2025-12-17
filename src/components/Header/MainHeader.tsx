@@ -6,17 +6,17 @@ import { IoMdExit } from "react-icons/io";
 import { MdOutlineMap } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { logout } from "../../store/slices/auth/userSlice";
 import ActionDropdown from "../ActionDropdown/ActionDropdown";
 import LeftMenu from "./LeftMenu";
 import Navbar from "./Navbar";
-import { logout } from "../../store/slices/auth/userSlice";
+
 function MainHeader() {
   const [openAccount, setOpenAccount] = useState(false);
   const [openLeftMenu, setOpenLeftMenu] = useState(false);
-
   const profile = useAppSelector((state) => state.auth.user.profile);
-  const dispatch = useAppDispatch();
 
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   // ds các action trong dropdown
   const actionAccountItems = [

@@ -1,31 +1,40 @@
 import { useEffect, useState } from "react";
-import moto from "../../../assets/images/moto.jpg";
+import moto from "../../../assets/images/mock-roadmap-image.jpg";
+// import axios from "axios";
 
 const RoadmapLinkImage = ({ url }: { url: string }) => {
-    const [imageUrl, setImageUrl] = useState("mockurl");
+    const [imageUrl, setImageUrl] = useState<string | null>('null');
 
     useEffect(() => {
-        // setImageUrl(`https://api.microlink.io/?url=${encodeURIComponent(url)}&screenshot=true&meta=false&embed=screenshot.url&force=true`);
-        setImageUrl(url);    
-    }, [url]);
+        setImageUrl(url ?? '')
+    }, [])
 
     // useEffect(() => {
     //     const fetchScreenshot = async () => {
     //         try {
+
     //             const response = await axios.get(
-    //                 `https://shot.screenshotapi.net/v3/screenshot`,
+    //                 "https://shot.screenshotapi.net/screenshot",
     //                 {
     //                     params: {
-    //                         token: "N5PFJ1Z-4ZHM6ZT-P78VKW2-T38900H",
+    //                         token: "MQP7HMY-6DK45BQ-HKKJYKB-6G6ZEZJ", // Your API key
     //                         url: url,
     //                         file_type: "png",
-    //                         proxy: "http://xo:llksoigsgrewvc@157.230.191.197:3128"
+    //                         wait_for_event: "load",
+    //                         // Optional headers/cookies:
+    //                         headers: JSON.stringify({
+    //                             // Cookie: `token=${''}`, // if the target site requires a token
+    //                         }),
     //                     },
+    //                     responseType: "blob", // important for images
     //                 }
     //             );
-
-    //             setImageUrl(response.data.screenshot);
                 
+    //             console.log(response)
+
+    //             // Convert blob to URL
+    //             const blobUrl = URL.createObjectURL(response.data);
+    //             setImageUrl(blobUrl);
     //         } catch (error) {
     //             console.error("Failed to fetch screenshot", error);
     //         }

@@ -18,18 +18,20 @@ const FeedDetailCard = ({ feed, onClose, isDetailOpen, handleLike }: { feed?: Fe
 
     useEffect(() => {
 
-        (async () => {
-            try {
-                if (feed?.id) {
-                    const res = await feedService.getFeedDetail(feed.id);
-                    setComments(res.data?.comments ?? []);
-                }
-            } catch (error) {
-                console.error('Error fetching feed detail:', error);
-            }
-        })()
+        getFeedDetail()
 
     }, [])
+
+    const getFeedDetail = async () => {
+        try {
+            if (feed?.id) {
+                const res = await feedService.getFeedDetail(feed.id);
+                setComments(res.data?.comments ?? []);
+            }
+        } catch (error) {
+            console.error('Error fetching feed detail:', error);
+        }
+    }
 
     // const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, commentId: string) => {
     //     setAnchorEl(event.currentTarget)
@@ -77,7 +79,7 @@ const FeedDetailCard = ({ feed, onClose, isDetailOpen, handleLike }: { feed?: Fe
                     padding: 0
                 }}
             >
-                <div className="">{feed ? <FeedCard feed={feed} comments={comments} handleLike={handleLike} onOpenDetail={() => { }} openDetail={isDetailOpen} setDetailOpen={() => { }} selectedFeed={undefined} /> : "Feed Card"}</div>
+                <div className="">{feed ? <FeedCard feed={feed} comments={comments} handleLike={handleLike} onOpenDetail={() => { }} openDetail={isDetailOpen} setDetailOpen={() => { }} selectedFeed={undefined} handleFriendRequest={() => { }} getFeedDetail={getFeedDetail} updateFriendStatus={() => {}}/> : "Feed Card"}</div>
             </CustomDialogContent>
         </Dialog>
     )

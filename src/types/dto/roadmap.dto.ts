@@ -16,7 +16,7 @@ export type RoadmapResponse = {
 
 export type CreateRoadmapRequest = {
   name: string;
-  description: string | null;
+  description: string;
   roadmapCategoryId: string;
 };
 

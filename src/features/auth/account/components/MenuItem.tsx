@@ -13,16 +13,19 @@ function MenuItem({
 }) {
   return (
     <div
-      className={`w-full flex flex-row items-center justify-start gap-2
-                         px-5 py-2 cursor-pointer 
-                          ${
-                            isClicked
-                              ? "bg-[#f2f2ef] border-r-2 border-black"
-                              : "hover:bg-[#f7f7f7] hover:border-r-2 hover:border-[#dbdbd9]"
-                          }`}
+      className={`w-full flex flex-row items-center justify-start gap-3
+                  px-4 py-3 cursor-pointer rounded-xl mb-1 transition-all duration-200
+                  ${
+                    isClicked
+                      ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25"
+                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                  }`}
       onClick={() => onClick()}
     >
-      {icon} {label}
+      <span className={`text-lg ${isClicked ? "text-white" : "text-gray-500"}`}>
+        {icon}
+      </span>
+      <span className="font-medium text-sm">{label}</span>
     </div>
   );
 }

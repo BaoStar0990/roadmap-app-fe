@@ -54,7 +54,7 @@ export default function OptionMenu({getFeeds}: {getFeeds: () => void}) {
         })}
       </Box>
 
-      <CreateFeedModal open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} getFeeds={() => getFeeds()}/>
+      <CreateFeedModal open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} getFeeds={() => getFeeds()} type="Create"/>
     </>
   )
 }

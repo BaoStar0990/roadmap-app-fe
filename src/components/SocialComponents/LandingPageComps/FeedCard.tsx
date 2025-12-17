@@ -17,18 +17,35 @@ import { useApi } from "../../../context/providers/useApi"
 import type { CommentResponse } from "../../../types/dto/comment.dto"
 import { UserProfileHoverCard } from "../ReuseComps/UserProfileHoverCard"
 import FeedReportDialog from "../ReuseComps/ReportFeedDialog"
+import { AnimatePresence, motion } from "framer-motion"
 
 
-export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenDetail, openDetail, setDetailOpen, selectedFeed }
-  : { feed: FeedResponse; comments?: CommentResponse[]; handleLike: (reaction: Reaction) => void; getFeeds?: () => void; onOpenDetail: (feed?: FeedResponse) => void, openDetail: boolean, setDetailOpen: (isOpen: boolean) => void, selectedFeed: FeedResponse | null | undefined }) {
+interface FeedCardProps {
+  feed: FeedResponse;
+  comments?: CommentResponse[];
+  handleLike: (reaction: Reaction) => void;
+  getFeeds?: () => void;
+  onOpenDetail: (feed?: FeedResponse) => void;
+  openDetail: boolean;
+  setDetailOpen: (isOpen: boolean) => void;
+  selectedFeed: FeedResponse | null | undefined;
+  handleFriendRequest: (feedId: string, status: boolean) => void;
+  getFeedDetail?: () => void;
+  handleFollow?: (uid: string, status: boolean) => void
+  updateFriendStatus: (uid: string, status: boolean) => void
+}
+
+export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenDetail, openDetail, setDetailOpen, selectedFeed, handleFriendRequest, getFeedDetail, handleFollow, updateFriendStatus }
+  : FeedCardProps) {
   const commentRef = useRef(null)
 
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
   const [selectedReaction, setSelectedReaction] = useState<Reaction | null>()
   const [commentOpen, setCommentOpen] = useState(false)
   const [commentText, setCommentText] = useState("")
   const [commentList, setCommentList] = useState<CommentResponse[]>([])
   const [createFeedOpen, setCreateFeedOpen] = useState(false)
+  const [createFeedType, setCreateFeedType] = useState<string>("")
 
   // Open feed deletion dialog
   const [isFeedDeletionOpen, setIsFeedDeletionOpen] = useState<boolean>(false)
@@ -38,10 +55,9 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
   //Comment state
   const [commentAnchorEl, setCommentAnchorEl] = useState<null | HTMLElement>(null)
-  const [selectedComment, setSelectedComment] = useState<{ id: string, content: string, isEdit?: boolean } | null>(null)
+  const [selectedComment, setSelectedComment] = useState<{ id: string, content: string, uid: string | undefined, isEdit?: boolean } | null>(null)
 
   //Check status
-  const [isFollowButtonActive, setIsFollowButtonActive] = useState(false)
   const [isFeedNotification, setIsFeedNotification] = useState(false)
 
   const current = useApi();
@@ -59,12 +75,13 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
     // setSelectedFeed(null)
   }
 
-  const handleMenuAction = async (action: string) => {
+  const handleMenuAction = async (action: string, userId?: string) => {
     console.log(`[v0] ${action} feed ${selectedFeed?.id}`)
 
     switch (action) {
       case "Edit":
         setCreateFeedOpen(true)
+        setCreateFeedType("Create")
         break;
       case "Delete":
         setIsFeedDeletionOpen(true)
@@ -82,6 +99,9 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
         break;
       case "Report":
         setReportDialogOpen(true)
+        break;
+      case "Unfollow":
+        followUser(userId)
         break;
     }
 
@@ -115,7 +135,20 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
         else {
           const res = await feedService.createComment(id.toString(), { content: commentText.trim() })
           if (res.data)
-            setCommentList([...commentList, res.data])
+            setCommentList([res.data, ...commentList]);
+          feed.totalComments = ++feed.totalComments
+        }
+
+        if (getFeedDetail && openDetail) {
+          getFeedDetail()
+        }
+        else {
+          setCommentList(prevList => prevList.map(comment => {
+            if (comment.id === selectedComment?.id) {
+              comment.content = commentText
+            }
+            return comment
+          }))
         }
 
       } catch (error) {
@@ -130,7 +163,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
     }
   }
 
-  const handleCommentMenuOpen = (event: React.MouseEvent<HTMLElement>, comment: { id: string, content: string }) => {
+  const handleCommentMenuOpen = (event: React.MouseEvent<HTMLElement>, comment: { id: string, content: string, uid: string | undefined }) => {
     setCommentAnchorEl(event.currentTarget)
     setSelectedComment(comment)
   }
@@ -159,6 +192,9 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
           if (selectedComment) {
             await feedService.deleteComment(feed.id, selectedComment?.id)
             console.log("Comment deleted")
+            feed.totalComments = --feed.totalComments
+            setCommentList(prevList => prevList.filter(comment => comment.id !== selectedComment?.id))
+            if (getFeedDetail && openDetail) getFeedDetail()
           }
         })()
       }
@@ -170,11 +206,14 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
   /** */
 
   const followUser = async (userId: string | undefined) => {
-    setIsFollowButtonActive(isFollowButtonActive => !isFollowButtonActive)
 
     try {
-      const res = !isFollowButtonActive ? await feedService.unfollowUser(userId!, { requestType: "FOLLOW" }) : await feedService.followUser(userId!, { requestType: "FOLLOW" });
+      const res = feed.creator?.isFollowed ? await feedService.unfollowUser(userId!, { requestType: "FOLLOW" }) : await feedService.followUser(userId!, { requestType: "FOLLOW" });
       console.log("Response Follow User:", res)
+
+      if (handleFollow && userId) {
+        handleFollow(userId, !feed.creator?.isFollowed)
+      }
 
     } catch (error) {
       console.error("Error call API Follow User:", error)
@@ -199,25 +238,22 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
   useEffect(() => {
 
-    if (userInfo?.uid != feed?.creator?.uid && !feed?.creator?.isFollowed) {
-      setIsFollowButtonActive(true)
-    }
-
     setIsFeedNotification(feed.isNotification ?? false)
 
   }, [])
 
   useEffect(() => {
     if (comments && comments.length > 0) {
-      setCommentList([...commentList, ...comments])
+      // setCommentList([...commentList, ...comments])
+      setCommentList([...comments])
     }
   }, [comments])
 
   /**Handle popup reaction list */
 
   const [showPopup, setShowPopup] = useState(false)
-  const hoverTimerRef = useRef<number | null>(null)
-  const leaveTimerRef = useRef<number | null>(null)
+  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const leaveTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   const handleMouseEnter = () => {
     setShowPopup(true)
@@ -259,7 +295,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
   const [isHovered, setIsHovered] = useState(false)
   const buttonRef = useRef<HTMLAnchorElement | null>(null)
-  const hideTimeoutRef = useRef<number | null>(null)
+  const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   const handleUserNameMouseEnter = () => {
     if (hideTimeoutRef.current) {
@@ -307,8 +343,11 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
           {isHovered && (
             <UserProfileHoverCard
               user={feed?.creator}
+              feed={feed}
+              handleFriendRequest={handleFriendRequest}
               onMouseEnter={handleCardMouseEnter}
               onMouseLeave={handleCardMouseLeave}
+              updateFriendStatus={updateFriendStatus}
             />
           )}
           <div>
@@ -331,7 +370,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
         <div className="flex items-center gap-3">
           {userInfo?.uid != feed?.creator?.uid &&
             <button onClick={() => followUser(feed.creator?.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed">
-              {isFollowButtonActive ? "+ Follow" : "Unfollow"}
+              {!feed.creator?.isFollowed ? "+ Follow" : "Unfollow"}
             </button>
           }
           {!openDetail &&
@@ -385,8 +424,8 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
         >
           Delete
         </MenuItem>}
-        {(!(userInfo?.uid == feed?.creator?.uid) && feed?.creator?.isFollowed) && <MenuItem
-          onClick={() => handleMenuAction("Unfollow")}
+        {(!(userInfo?.uid == feed?.creator?.uid) && feed.creator?.isFollowed) && <MenuItem
+          onClick={() => handleMenuAction("Unfollow", feed?.creator?.uid)}
           sx={{
             color: "#ef4444",
             "&:hover": { backgroundColor: "#334155" },
@@ -417,9 +456,15 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
         <RoadmapLinkImage url={`https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
 
         {/* CTA Button */}
-        <Link to={`/roadmap/${feed.roadmapId}`}>
-          <button className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition  disabled:bg-gray-400 disabled:cursor-not-allowed"
-            disabled={feed.roadmapId ? false : true}>
+        <Link
+          to={`/roadmap/${feed.roadmapId}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <button
+            className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+            disabled={!feed.roadmapId}
+          >
             Link to roadmap
           </button>
         </Link>
@@ -479,32 +524,49 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
           <span className="text-sm font-medium">Comments</span>
         </button>
 
-        <button className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-green-400 transition py-2 px-4 rounded hover:bg-slate-800/50 flex-1 justify-center">
+        <button className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-green-400 transition py-2 px-4 rounded hover:bg-slate-800/50 flex-1 justify-center"
+          onClick={() => {
+            setCreateFeedOpen(true)
+            setCreateFeedType("Share")
+            onOpenDetail(feed)
+          }}
+        >
           <Share2 size={20} />
           <span className="text-sm font-medium">Share</span>
         </button>
 
-        {showPopup && (
-          <div
-            className="absolute flex flex-row -top-10 left-0"
-            onMouseEnter={() => {
-              if (leaveTimerRef.current) { clearTimeout(leaveTimerRef.current); leaveTimerRef.current = null }
-              setShowPopup(true)
-            }}
-            onMouseLeave={handleMouseLeave}
-          >
-            {reactions.map((reaction) => (
-              <button
-                key={reaction.label}
-                onClick={() => handleReactionClick({ feedId: feed.id, emoji: reaction.emoji, label: reaction.label })}
-                className="w-10 h-10 flex items-center justify-center text-2xl rounded-md transition-all duration-200 hover:scale-125 hover:bg-accent active:scale-110 cursor-pointer"
-                title={reaction.label!}
-              >
-                {reaction.emoji}
-              </button>
-            ))}
-          </div>
-        )}
+        <AnimatePresence>
+          {showPopup && (
+            <motion.div
+              className="absolute flex flex-row -top-10 left-0"
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              onMouseEnter={() => {
+                if (leaveTimerRef.current) { clearTimeout(leaveTimerRef.current); leaveTimerRef.current = null }
+                setShowPopup(true)
+              }}
+              onMouseLeave={handleMouseLeave}
+              style={{ pointerEvents: 'auto' }}
+            >
+              {reactions.map((reaction, index) => (
+                <motion.button
+                  key={reaction.label}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.15, delay: index * 0.03, ease: "easeOut" }}
+                  onClick={() => handleReactionClick({ feedId: feed.id, emoji: reaction.emoji, label: reaction.label })}
+                  className="w-10 h-10 flex items-center justify-center text-2xl rounded-md transition-all duration-200 hover:scale-125 hover:bg-accent active:scale-110 cursor-pointer"
+                  title={reaction.label!}
+                  whileTap={{ scale: 1.1 }}
+                >
+                  {reaction.emoji}
+                </motion.button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {commentOpen && (
@@ -535,22 +597,22 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
         <div className="space-y-4">
           {commentList.length > 0 &&
 
-            commentList.map((comment) => (
+            commentList.map((comment: CommentResponse) => (
 
               <div className={`${openDetail ? "border-t border-slate-700" : ""} px-6 py-4`} key={comment.id}>
                 <div className="space-y-4">
                   <div className="flex gap-3">
-                    <div className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" />
+                    <img className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" src={comment.creator?.avatar ?? chibi}/>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 justify-between">
                         <div className="flex items-center gap-2">
-                          <p className="text-white font-medium text-sm">{openDetail ? `${comment?.user?.firstName} ${comment?.user?.lastName}` : `${userInfo?.firstName} ${userInfo?.lastName}`}</p>
+                          <p className="text-white font-medium text-sm">{`${comment?.creator?.firstName} ${comment?.creator?.lastName}`}</p>
                           <p className="text-slate-500 text-xs">{timeDistance(comment.createdDate)}</p>
                         </div>
                         <div>
                           <IconButton
                             size="small"
-                            onClick={(e) => handleCommentMenuOpen(e, { id: comment.id, content: comment.content })}
+                            onClick={(e) => handleCommentMenuOpen(e, { id: comment.id, content: comment.content, uid: comment.creator?.uid })}
                             className="text-slate-400 hover:text-white"
                             sx={{ padding: "4px" }}
                           >
@@ -568,63 +630,87 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
           }
         </div>
 
-        <Menu
-          anchorEl={commentAnchorEl}
-          open={Boolean(commentAnchorEl)}
-          onClose={handleCommentMenuClose}
-          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-          transformOrigin={{ vertical: "top", horizontal: "right" }}
-          slotProps={{
-            paper: {
-              sx: {
-                backgroundColor: "#1e293b",
-                borderRadius: "8px",
-                border: "1px solid #334155",
+        {selectedComment?.uid &&
+
+          <Menu
+            anchorEl={commentAnchorEl}
+            open={Boolean(commentAnchorEl)}
+            onClose={handleCommentMenuClose}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            transformOrigin={{ vertical: "top", horizontal: "right" }}
+            slotProps={{
+              paper: {
+                sx: {
+                  backgroundColor: "#1e293b",
+                  borderRadius: "8px",
+                  border: "1px solid #334155",
+                },
               },
-            },
-          }}
-        >
-          <MenuItem
-            onClick={() => handleCommentMenuAction("Edit")}
-            sx={{
-              color: "#e2e8f0",
-              "&:hover": { backgroundColor: "#334155" },
             }}
           >
-            Edit
-          </MenuItem>
-          <MenuItem
-            onClick={() => handleCommentMenuAction("Delete")}
-            sx={{
-              color: "#e2e8f0",
-              "&:hover": { backgroundColor: "#334155" },
-            }}
-          >
-            Delete
-          </MenuItem>
-          {/* <MenuItem
-            onClick={() => handleCommentMenuAction("Report")}
-            sx={{
-              color: "#ef4444",
-              "&:hover": { backgroundColor: "#334155" },
-            }}
-          >
-            Report
-          </MenuItem> */}
-        </Menu>
+            {userInfo?.uid === selectedComment?.uid &&
+
+              <div>
+                <MenuItem
+                  onClick={() => handleCommentMenuAction("Edit")}
+                  sx={{
+                    color: "#e2e8f0",
+                    "&:hover": { backgroundColor: "#334155" },
+                  }}
+                >
+                  Edit
+                </MenuItem>
+                <MenuItem
+                  onClick={() => handleCommentMenuAction("Delete")}
+                  sx={{
+                    color: "#e2e8f0",
+                    "&:hover": { backgroundColor: "#334155" },
+                  }}
+                >
+                  Delete
+                </MenuItem>
+              </div>
+            }
+
+            {userInfo?.uid !== selectedComment?.uid &&
+
+              <MenuItem
+                onClick={() => handleCommentMenuAction("Report")}
+                sx={{
+                  color: "#ef4444",
+                  "&:hover": { backgroundColor: "#334155" },
+                }}
+              >
+                Report
+              </MenuItem>
+
+            }
+          </Menu>
+
+        }
 
       </div>
 
-      <CreateFeedModal open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} feed={selectedFeed} getFeeds={() => getFeeds?.() ?? (() => { })} />
-      <FeedReportDialog open={isReportDialogOpen} onOpenChange={setReportDialogOpen} feedId={selectedFeed?.id}/>
+      <CreateFeedModal type={createFeedType} open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} feed={selectedFeed} getFeeds={() => getFeeds?.() ?? (() => { })} />
+      <FeedReportDialog open={isReportDialogOpen} onOpenChange={setReportDialogOpen} feedId={selectedFeed?.id} />
 
       {/* Delete feed confirm dialog */}
-      <Dialog open={isFeedDeletionOpen} onClose={() => setIsFeedDeletionOpen(false)}>
-        <DialogTitle className="font-semibold">Confirm Delete</DialogTitle>
+      <Dialog open={isFeedDeletionOpen} onClose={() => setIsFeedDeletionOpen(false)}
+        PaperProps={{
+          sx: {
+            bgcolor: "var(--background-primary)",
+            color: "white",
+            paddingBottom: "1rem",
+            paddingRight: "0.5rem",
+            borderRadius: "1rem"
+          },
+        }}
+      >
+        <DialogTitle className="font-semibold text-white">Confirm Delete</DialogTitle>
 
         <DialogContent>
-          <p className="text-gray-700">
-            Are you sure you want to delete this item? This action cannot be undone.
+          <p className="">
+            Are you sure you want to delete this feed? This action cannot be undone.
           </p>
         </DialogContent>
 

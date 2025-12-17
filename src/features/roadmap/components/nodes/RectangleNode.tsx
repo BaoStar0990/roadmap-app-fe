@@ -7,6 +7,8 @@ import {
   type NodeProps,
 } from "@xyflow/react";
 import { useState } from "react";
+import { FaCheck } from "react-icons/fa6";
+import { NodeTrackingEnum } from "../../../../types/dto/roadmap.dto";
 
 export const RectangleNode = (props: NodeProps<Node>) => {
   const { id, data, selected } = props;
@@ -17,7 +19,12 @@ export const RectangleNode = (props: NodeProps<Node>) => {
   const [isHover, setIsHover] = useState(false);
 
   const measured = node?.measured;
+  // Get style from node in store to ensure reactivity
   const style = node?.style;
+  const isDone = data?.trackingStatus === NodeTrackingEnum.DONE;
+  
+  // Extract fontSize with fallback - ensure it's reactive
+  const fontSize = style?.fontSize || 14;
 
   return (
     <div
@@ -62,18 +69,33 @@ export const RectangleNode = (props: NodeProps<Node>) => {
         className={isHover ? "opacity-100" : "opacity-0"}
       />
       <NodeResizer
-        color="#ffffffff"
+        color="#3b82f6"
         isVisible={selected}
         minWidth={100}
         minHeight={30}
+        lineStyle={{ borderWidth: 2 }}
+        handleStyle={{ 
+          width: 8, 
+          height: 8, 
+          borderRadius: 2,
+          backgroundColor: '#3b82f6',
+          border: '2px solid white'
+        }}
       />
       {/* text */}
       <div
-        style={{ fontSize: style?.fontSize || 14 }}
+        style={{ fontSize: Number(fontSize) }}
         className="w-full h-full flex items-center justify-center font-bold"
       >
         {data?.label as string}
       </div>
+
+      {/* Tick icon for completed nodes */}
+      {isDone && (
+        <div className="absolute -top-2 -right-2 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center shadow-md border-2 border-white z-10">
+          <FaCheck className="w-2.5 h-2.5 text-white" />
+        </div>
+      )}
 
       <Handle
         id="right-in"

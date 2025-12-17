@@ -1,0 +1,42 @@
+/* .hover-underline {
+  color: #ffffff;
+  position: relative;
+  display: inline-block;
+}
+
+.hover-underline::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(to right, #ffffff, #ffffff);
+  bottom: -5px;
+  left: 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.4s ease-out;
+}
+
+.hover-underline:hover::after {
+  transform: scaleX(1);
+}
+ */
+
+.glow-text{
+  color:white;
+  /* animation-name:glow;
+  animation-duration:1s;
+  animation-iteration-count:infinite;
+  animation-direction:alternate; */
+  text-shadow:0px 0px 10px #fff,0px 0px px #614ad3;
+  transition: text-shadow 0.3s ease-in-out;
+}
+
+.glow-text:hover{
+  text-shadow:0px 0px 20px #fff,0px 0px 20px #614ad3;
+}
+
+@keyframes glow{
+  from{text-shadow:0px 0px 5px #fff,0px 0px 5px #614ad3;}
+  to{text-shadow:0px 0px 20px #fff,0px 0px 20px #614ad3;}
+}

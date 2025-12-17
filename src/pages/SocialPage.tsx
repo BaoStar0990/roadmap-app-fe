@@ -19,8 +19,16 @@ import type { Reaction } from "../const/ReactionTypes";
 import FeedDetailCard from "../components/SocialComponents/LandingPageComps/FeedDetailCard";
 import { useAppDispatch } from "../store/hooks";
 import { getUserRoadmap } from '../store/slices/roadmap/userRoadmapSlice.slice'
+import { useNavigate } from "react-router-dom";
+import { setNavigator } from "../helper/NavigateHelper";
 
 export default function SocialPage() {
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setNavigator(navigate);
+  }, [navigate]);
 
   const dispatch = useAppDispatch()
 
@@ -32,21 +40,22 @@ export default function SocialPage() {
   const [detailOpen, setDetailOpen] = useState(false)
   const [selectedFeed, setSelectedFeed] = useState<FeedResponse | null>(null)
 
+  //Handle feed reaction
   const handleLike = async (newReaction: Reaction | null, prevReaction: Reaction | null) => {
-
-    console.log(newReaction)
 
     if (feeds === undefined) return;
     for (const feed of feeds) {
       if (feed.id === newReaction?.feedId) {
         if (reaction?.emoji && reaction?.label) {
           await feedService.reactFeed(newReaction.feedId, { type: reaction.label });
-          if ((!prevReaction?.emoji && newReaction.emoji) || prevReaction?.emoji && !newReaction.emoji) {
+          if ((!prevReaction?.emoji && newReaction.emoji) || (prevReaction?.emoji && !newReaction.emoji)) {
             setFeeds(
               feeds.map((feed: FeedResponse) =>
-                feed.id === reaction.feedId ? { ...feed, totalReactions: ++feed.totalReactions } : feed
+                feed.id === reaction.feedId ? feed.reactType ? feed : { ...feed, totalReactions: ++feed.totalReactions } : feed
               )
             );
+            setSelectedFeed(feeds.find((f: FeedResponse) => f.id === newReaction.feedId)!)
+
           }
         }
         else {
@@ -56,6 +65,7 @@ export default function SocialPage() {
               feed.id === newReaction.feedId ? { ...feed, totalReactions: --feed.totalReactions } : feed
             )
           );
+          setSelectedFeed(feeds.find((f: FeedResponse) => f.id === newReaction.feedId)!)
         }
         break;
       }
@@ -80,20 +90,61 @@ export default function SocialPage() {
 
   };
 
+  //Handle friend status
+  const handleFriendRequest = (userId: string, status: boolean) => {
+    if (feeds && feeds.length > 0) {
+      setFeeds(prev =>
+        prev?.map((feed) => {
+
+          if (feed.creator?.uid === userId && feed.creator) {
+            feed.creator.friendRequest = status;
+          }
+
+          return feed
+
+        }));
+    }
+  }
+
+  // Get feeds on landing page
   const getFeeds = async () => {
     try {
       const feeds = await feedService.getFeeds();
-      console.log('Fetched feeds:', feeds);
-      setFeeds(feeds.data?.feeds);
+      // console.log('Fetched feeds:', feeds);
+      setFeeds(feeds.data?.data);
     } catch (error) {
       console.error('Error fetching user data:', error);
     }
   }
 
+  //Update user follow status
+  const handleFollow = (uid: string, status: boolean) => {
+    setFeeds(prevList => prevList?.map(feed => {
+      if (feed.creator && feed.creator.uid == uid) {
+        feed.creator.isFollowed = status
+      }
+      return feed
+    }))
+  }
+
+  //Update user friend status
+  const updateFriendStatus = (uid: string, status: boolean) => {
+    setFeeds(prevList => prevList?.map(feed => {
+      if (feed.creator && feed.creator.uid == uid) {
+        feed.creator.isFriend = status
+      }
+      return feed
+    }))
+  }
+
   useEffect(() => {
 
-    (getFeeds)();
-    dispatch(getUserRoadmap());
+    try {
+      getFeeds();
+      dispatch(getUserRoadmap());
+    } catch (error) {
+      console.log(error)
+    }
 
   }, []);
 
@@ -120,8 +171,8 @@ export default function SocialPage() {
           </div>
 
           {/* Center Feed */}
-          <div className="md:col-span-2 lg:col-span-2 overflow-y-auto scrollbar-hide h-screen space-y-4 pr-2">
-            {feeds && feeds.length > 0
+            <div className="md:col-span-2 lg:col-span-2 overflow-y-auto scrollbar-hide h-screen space-y-4 pr-2">
+              {feeds && feeds.length > 0
               ? feeds.map((feed) => (
                 <FeedCard
                   key={feed.id}
@@ -137,11 +188,58 @@ export default function SocialPage() {
                   setDetailOpen={(isOpen: boolean) => setDetailOpen(isOpen)}
                   openDetail={detailOpen}
                   selectedFeed={selectedFeed}
+                  handleFriendRequest={handleFriendRequest}
+                  handleFollow={handleFollow}
+                  updateFriendStatus={updateFriendStatus}
                 />
               ))
-              : <Typography variant="h6" sx={{ color: 'var(--text-primary)', textAlign: 'center', marginTop: '20px' }}>
-                No feeds available.
-              </Typography>
+              :
+              <div className="max-w-2xl mx-auto bg-gray-900 rounded-lg overflow-hidden">
+                <div className="p-4">
+                  {/* Header with avatar and username */}
+                  <div className="flex items-center mb-4">
+                    <div className="w-12 h-12 rounded-full bg-gray-700 animate-pulse"></div>
+                    <div className="ml-3 flex-1">
+                      <div className="h-5 w-32 bg-gray-700 rounded animate-pulse mb-2"></div>
+                      <div className="h-4 w-16 bg-gray-700 rounded animate-pulse"></div>
+                    </div>
+                    <div className="h-8 w-20 bg-gray-700 rounded animate-pulse"></div>
+                  </div>
+
+                  {/* Post title */}
+                  <div className="h-7 w-24 bg-gray-700 rounded animate-pulse mb-2"></div>
+
+                  {/* Post description */}
+                  <div className="h-5 w-20 bg-gray-700 rounded animate-pulse mb-4"></div>
+
+                  {/* Image placeholder */}
+                  <div className="w-full h-80 bg-gray-700 rounded-lg animate-pulse mb-4"></div>
+
+                  {/* Link button */}
+                  <div className="w-full h-12 bg-gray-700 rounded-lg animate-pulse mb-4"></div>
+
+                  {/* Reaction icons and comment count */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1">
+                      <div className="w-6 h-6 rounded-full bg-gray-700 animate-pulse"></div>
+                      <div className="w-6 h-6 rounded-full bg-gray-700 animate-pulse"></div>
+                      <div className="w-6 h-6 rounded-full bg-gray-700 animate-pulse"></div>
+                      <div className="h-4 w-6 bg-gray-700 rounded animate-pulse ml-1"></div>
+                    </div>
+                    <div className="h-4 w-24 bg-gray-700 rounded animate-pulse"></div>
+                  </div>
+                </div>
+
+                {/* Action buttons */}
+                <div className="flex justify-around border-t border-gray-700 py-3">
+                  <div className="h-8 w-20 bg-gray-700 rounded animate-pulse"></div>
+                  <div className="h-8 w-24 bg-gray-700 rounded animate-pulse"></div>
+                  <div className="h-8 w-20 bg-gray-700 rounded animate-pulse"></div>
+                </div>
+              </div>
+              // <Typography variant="h6" sx={{ color: 'var(--text-primary)', textAlign: 'center', marginTop: '20px' }}>
+              //   No feeds available.
+              // </Typography>
             }
           </div>
 
@@ -182,6 +280,7 @@ export default function SocialPage() {
 
         </div>
       </div>
+
       {detailOpen && selectedFeed && (
         <FeedDetailCard
           feed={selectedFeed}
@@ -192,6 +291,7 @@ export default function SocialPage() {
           }}
         />
       )}
+
     </div>
   );
 }

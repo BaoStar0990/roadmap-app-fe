@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ChangeEvent } from 'react'
 import {
   Dialog,
   DialogTitle,
@@ -9,12 +9,14 @@ import {
   TextField,
   Select,
   MenuItem,
-  FormControl,
-  InputLabel,
-  Button as MuiButton,
+  IconButton,
+  Box,
+  Button,
+  type SelectChangeEvent,
 } from '@mui/material'
 import { X } from 'lucide-react'
 import { feedService } from '../../../features/social-network/apis/feed.service'
+import type ReportDto from '../../../types/dto/report.dto'
 
 interface ReportDialogProps {
   open: boolean
@@ -22,30 +24,34 @@ interface ReportDialogProps {
   feedId: string | null | undefined
 }
 
-const reportTypes = [
-  'Spam',
-  'Harassment',
-  'Inappropriate Content',
-  'Misinformation',
-  'Violence',
-  'Copyright Violation',
-  'Other',
+const categories = [
+  "Select report type",
+  "Spam",
+  "Harassment",
+  "Inappropriate Content",
+  "Misinformation",
+  "Violence",
+  "Copyright Violation",
+  "Other"
 ]
 
 export default function FeedReportDialog({ open, onOpenChange, feedId }: ReportDialogProps) {
-  const [reportType, setReportType] = useState('')
-  const [reason, setReason] = useState('')
+
+  const [reportData, setReportData] = useState<ReportDto | null>({
+    type: categories[0],
+    reason: ''
+  })
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     // Handle report submission here
-    console.log('Report submitted:', { reportType, reason })
+    console.log('Report submitted:', reportData)
 
     try {
 
-      if (feedId){
-        await feedService.reportFeed(feedId, { type: reportType, reason: reason })
+      if (feedId) {
+        await feedService.reportFeed(feedId, reportData)
       }
 
     } catch (error) {
@@ -53,15 +59,27 @@ export default function FeedReportDialog({ open, onOpenChange, feedId }: ReportD
     }
 
     // Reset form and close dialog
-    setReportType('')
-    setReason('')
+    setReportData({
+      type: categories[0],
+      reason: ''
+    })
     onOpenChange(false)
   }
 
   const handleClose = () => {
-    setReportType('')
-    setReason('')
+    setReportData({
+      type: categories[0],
+      reason: ''
+    })
     onOpenChange(false)
+  }
+
+  const updateReportData = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent, key: string): void => {
+    setReportData(prevData => ({
+      type: prevData?.type ?? 'Select report type',
+      reason: prevData?.reason ?? '',
+      [key]: e.target.value
+    }))
   }
 
   return (
@@ -71,142 +89,175 @@ export default function FeedReportDialog({ open, onOpenChange, feedId }: ReportD
       maxWidth="sm"
       fullWidth
       PaperProps={{
-        className: 'bg-card text-card-foreground rounded-lg shadow-lg',
+        sx: {
+          bgcolor: 'var(--background-primary)',
+          borderRadius: 3,
+          boxShadow: 24
+        }
       }}
     >
-      <div className="flex items-center justify-between border-b border-border px-6 py-4">
-        <DialogTitle className="p-0 text-2xl font-semibold text-foreground">
-          Report Feedback
-        </DialogTitle>
-        <button
+      <DialogTitle
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'white',
+          fontSize: '1.5rem',
+          fontWeight: 600,
+          borderBottom: '1px solid #374151',
+          pb: 2
+        }}
+      >
+        Report
+        <IconButton
           onClick={handleClose}
-          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          sx={{
+            color: '#9ca3af',
+            position: 'absolute',
+            right: 16,
+            '&:hover': {
+              bgcolor: '#374151',
+              color: 'white',
+            }
+          }}
         >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
+          <X size={24} />
+        </IconButton>
+      </DialogTitle>
 
-      <form onSubmit={handleSubmit}>
-        <DialogContent className="bg-card px-6 py-6">
-          <div className="space-y-6">
-            <FormControl fullWidth>
-              <InputLabel
-                id="report-type-label"
-                className="text-foreground"
-                sx={{
-                  '&.Mui-focused': {
-                    color: 'var(--color-primary)',
-                  },
-                }}
-              >
-                Type of Report
-              </InputLabel>
-              <Select
-                labelId="report-type-label"
-                value={reportType}
-                label="Type of Report"
-                onChange={(e) => setReportType(e.target.value)}
-                required
-                className="bg-background text-foreground"
-                sx={{
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    borderColor: 'var(--color-border)',
-                  },
-                  '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: 'var(--color-ring)',
-                  },
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: 'var(--color-primary)',
-                  },
-                  '& .MuiSelect-select': {
-                    color: 'var(--color-foreground)',
-                  },
-                  '& .MuiSvgIcon-root': {
-                    color: 'var(--color-foreground)',
-                  },
-                }}
-                MenuProps={{
-                  PaperProps: {
-                    className: 'bg-popover text-popover-foreground mt-2',
-                  },
-                }}
-              >
-                {reportTypes.map((type) => (
-                  <MenuItem
-                    key={type}
-                    value={type}
-                    className="text-foreground hover:bg-accent hover:text-accent-foreground"
-                  >
-                    {type}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-
-            <TextField
-              fullWidth
-              multiline
-              rows={4}
-              label="Reason"
-              placeholder="Please provide details about your report..."
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              required
-              className="bg-background"
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  color: 'var(--color-foreground)',
-                  '& fieldset': {
-                    borderColor: 'var(--color-border)',
-                  },
-                  '&:hover fieldset': {
-                    borderColor: 'var(--color-ring)',
-                  },
-                  '&.Mui-focused fieldset': {
-                    borderColor: 'var(--color-primary)',
-                  },
-                },
-                '& .MuiInputLabel-root': {
-                  color: 'var(--color-foreground)',
-                  '&.Mui-focused': {
-                    color: 'var(--color-primary)',
-                  },
-                },
-              }}
-            />
-          </div>
-        </DialogContent>
-
-        <DialogActions className="border-t border-border bg-card px-6 py-4">
-          <MuiButton
-            onClick={handleClose}
-            className="normal-case text-foreground hover:bg-accent"
+      <DialogContent>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, pt: 3 }}>
+          {/* Category Select */}
+          <Select
+            fullWidth
+            value={reportData?.type}
+            onChange={(e) => updateReportData(e, "type")}
+            id="type"
+            labelId='reason-type'
             sx={{
-              color: 'var(--color-foreground)',
-              '&:hover': {
-                backgroundColor: 'var(--color-accent)',
+              "&.Mui-focused .MuiSvgIcon-root": {
+                color: "white",
+              },
+              backgroundColor: "#374151",      // Select background
+              color: "#e2e8f0",                // Select text color
+              borderRadius: "10px",
+              "& .MuiSelect-icon": {
+                color: "#e2e8f0"               // Dropdown icon color
+              },
+            }}
+
+            MenuProps={{
+              PaperProps: {
+                sx: {
+                  backgroundColor: "#1e293b",
+                  color: "#e2e8f0",
+                  borderRadius: "12px",
+                  mt: 1,
+                  "& .MuiMenuItem-root": {
+                    fontSize: "15px",
+                    paddingY: 1,
+                    borderRadius: "8px",
+                    "&:hover": {
+                      backgroundColor: "#334155",
+                    },
+                  },
+                },
               },
             }}
           >
-            Cancel
-          </MuiButton>
-          <MuiButton
-            type="submit"
-            variant="contained"
-            className="normal-case"
+            {categories &&
+              categories.map((category) => <MenuItem value={category}>{category}</MenuItem>)
+            }
+          </Select>
+
+          {/* Description TextField */}
+          <TextField
+            label={
+              <span>
+                Description <span style={{ color: '#f87171' }}>*</span>
+              </span>
+            }
+            value={reportData?.reason}
+            onChange={(e) => updateReportData(e, 'reason')}
+            multiline
+            rows={6}
+            placeholder="Enter your description here..."
+            fullWidth
             sx={{
-              backgroundColor: 'var(--color-primary)',
-              color: 'var(--color-primary-foreground)',
-              '&:hover': {
-                backgroundColor: 'var(--color-primary)',
-                opacity: 0.9,
+              '& .MuiOutlinedInput-root': {
+                bgcolor: '#374151',
+                color: 'white',
+                '& fieldset': {
+                  borderColor: '#4b5563'
+                },
+                '&:hover fieldset': {
+                  borderColor: '#6b7280'
+                },
+                '&.Mui-focused fieldset': {
+                  borderColor: '#6366f1'
+                }
               },
+              '& .MuiInputLabel-root': {
+                color: '#d1d5db'
+              },
+              '& .MuiInputLabel-root.Mui-focused': {
+                color: '#6366f1'
+              },
+              '& .MuiOutlinedInput-input::placeholder': {
+                color: '#6b7280',
+                opacity: 1
+              }
             }}
-          >
-            Report
-          </MuiButton>
-        </DialogActions>
-      </form>
+          />
+        </Box>
+      </DialogContent>
+
+      <DialogActions
+        sx={{
+          borderTop: '1px solid #374151',
+          px: 3,
+          py: 2,
+          gap: 1
+        }}
+      >
+        <Button
+          onClick={handleClose}
+          sx={{
+            color: '#d1d5db',
+            textTransform: 'none',
+            fontSize: '0.95rem',
+            fontWeight: 500,
+            px: 3,
+            '&:hover': {
+              bgcolor: '#374151',
+              color: 'white'
+            }
+          }}
+        >
+          Cancel
+        </Button>
+        <Button
+          onClick={handleSubmit}
+          disabled={reportData?.type == 'Select report type' && !reportData?.reason.trim()}
+          variant="contained"
+          sx={{
+            bgcolor: '#4f46e5',
+            textTransform: 'none',
+            fontSize: '0.95rem',
+            fontWeight: 500,
+            px: 3,
+            '&:hover': {
+              bgcolor: '#4338ca'
+            },
+            '&:disabled': {
+              bgcolor: '#4b5563',
+              color: '#9ca3af'
+            }
+          }}
+        >
+          Save
+        </Button>
+      </DialogActions>
     </Dialog>
   )
 }
