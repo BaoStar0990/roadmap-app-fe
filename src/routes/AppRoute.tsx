@@ -54,7 +54,6 @@ function AppRoute() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/social"
             element={

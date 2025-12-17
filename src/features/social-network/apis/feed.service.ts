@@ -72,6 +72,10 @@ export const feedService = {
     const url = `/users/${userId}/followers`;
     return axiosInstance.get(url);
   },
+  getUserFriendRequests: (): Promise<ApiResponse<UserResponse[]>> => {
+    const url = `/users/friend-requests`;
+    return axiosInstance.get(url);
+  },
   getUserFriends: (userId: string): Promise<ApiResponse<UserResponse[]>> => {
     const url = `/users/${userId}/friends`;
     return axiosInstance.get(url);
@@ -103,5 +107,17 @@ export const feedService = {
   unfriendUser: (userId: string): Promise<ApiResponse<UserResponse>> => {
     const url = `/users/${userId}/unfriend`;
     return axiosInstance.post(url, {});
+  },
+  acceptFriend: (userId: string): Promise<ApiResponse<UserResponse>> => {
+    const url = `/users/${userId}/request/accept`;
+    return axiosInstance.post(url, { requestType: 'FRIEND' });
+  },
+  rejectFriend: (userId: string): Promise<ApiResponse<UserResponse>> => {
+    const url = `/users/${userId}/request/reject`;
+    return axiosInstance.post(url, { requestType: 'FRIEND' });
+  },
+  shareFeed: (feedId: string, body: { title: string; content: string; scope: string;}): Promise<ApiResponse<UserResponse>> => {
+    const url = `/feeds/${feedId}/share`;
+    return axiosInstance.post(url, body);
   },
 };

@@ -13,13 +13,17 @@ interface UserHoverCardProps {
   onMouseEnter: () => void
   onMouseLeave: () => void
   handleFriendRequest: (feedId: string, status: boolean) => void
+  updateFriendStatus: (feedId: string, status: boolean) => void
 }
 
-export function UserProfileHoverCard({ user, feed, onMouseEnter, onMouseLeave, handleFriendRequest }: UserHoverCardProps) {
+export function UserProfileHoverCard({ user, feed, onMouseEnter, onMouseLeave, handleFriendRequest, updateFriendStatus }: UserHoverCardProps) {
 
   //Get current user
   const current = useApi();
   const userInfo = current?.userInfo;
+
+  //Check whether user is friend
+  const [isFriend, SetIsFriend] = useState<boolean | undefined>(user?.isFriend) 
 
   //Unfriend dialog open status
   const [isFriendDialogOpen, setIsFriendDialogOpen] = useState<boolean>(false)
@@ -30,7 +34,7 @@ export function UserProfileHoverCard({ user, feed, onMouseEnter, onMouseLeave, h
     try {
       if (user?.id) {
         await feedService.requestFriend(user?.uid)
-        
+
         if (!user?.friendRequest && feed?.id) {
           console.log(`Adding ${user?.firstName} ${user?.lastName} as friend`)
           handleFriendRequest(user.uid, true)
@@ -49,6 +53,8 @@ export function UserProfileHoverCard({ user, feed, onMouseEnter, onMouseLeave, h
         await feedService.unfriendUser(user?.uid)
         console.log("Unfriended")
         setIsFriendDialogOpen(false)
+        SetIsFriend(prev => !prev)
+        updateFriendStatus(user.uid, false)
       }
     } catch (error) {
       console.log("Error unfriend user: ", error)
@@ -83,7 +89,7 @@ export function UserProfileHoverCard({ user, feed, onMouseEnter, onMouseLeave, h
 
             {/* Add Friend Button */}
             {
-              user?.isFriend ?
+              isFriend ?
 
                 <Button
                   onClick={() => setIsFriendDialogOpen(true)}
@@ -129,20 +135,38 @@ export function UserProfileHoverCard({ user, feed, onMouseEnter, onMouseLeave, h
         </CardContent>
       </Card>
 
-      {/* Delete feed confirm dialog */}
-      <Dialog open={isFriendDialogOpen} onClose={() => setIsFriendDialogOpen(false)}>
-        <DialogTitle className="font-semibold">Confirm Delete</DialogTitle>
+      {/* Unfriend confirmation dialog */}
+      <Dialog
+        open={isFriendDialogOpen}
+        onClose={() => setIsFriendDialogOpen(false)}
+        PaperProps={{
+          sx: {
+            backgroundColor: 'var(--background-primary)',
+            color: 'white',
+            borderRadius: 3,
+            boxShadow: 24,
+            paddingBottom: '0.5rem'
+          }
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 600 }}>Unfriend User</DialogTitle>
 
         <DialogContent>
-          <p className="text-gray-700">
-            Are you sure you want to delete this item? This action cannot be undone.
+          <p style={{ margin: 0 }}>
+            Are you sure you want to unfriend this user? You can always send them a friend request again later.
           </p>
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={() => setIsFriendDialogOpen(false)}>Cancel</Button>
-          <Button color="error" onClick={() => handleUnfriendConfirm()} variant="contained">
-            Confirm
+          <Button onClick={() => setIsFriendDialogOpen(false)} sx={{ color: 'white' }}>
+            Cancel
+          </Button>
+          <Button
+            color="error"
+            onClick={() => handleUnfriendConfirm()}
+            variant="contained"
+          >
+            Unfriend
           </Button>
         </DialogActions>
       </Dialog>

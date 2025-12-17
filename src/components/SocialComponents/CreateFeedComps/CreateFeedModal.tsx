@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react"
 import {
   Dialog,
   TextField,
@@ -27,29 +27,31 @@ import { useAppSelector } from "../../../store/hooks";
 import type { SvgIconComponent } from "@mui/icons-material";
 
 interface CreateFeedModalProps {
-  open: boolean;
-  onClose: () => void;
-  getFeeds: () => void;
-  feed?: FeedResponse | null;
-  userName?: string;
-  userAvatar?: string;
+  open: boolean
+  onClose: () => void
+  getFeeds: () => void
+  feed?: FeedResponse | null
+  userName?: string
+  userAvatar?: string
+  type: string
 }
 
 interface FeedScope {
-  scope: string;
-  icon: SvgIconComponent;
+  scope: string,
+  icon: SvgIconComponent
 }
 
 const feedScope: FeedScope[] = [
   { scope: "PUBLIC", icon: PublicIcon },
   { scope: "PRIVATE", icon: LockOutlineIcon },
-];
+]
 
 export default function CreateFeedModal({
   open,
   onClose,
   feed,
   getFeeds,
+  type
 }: CreateFeedModalProps) {
   const context = useApi();
   const userInfo = context?.userInfo;
@@ -87,24 +89,36 @@ export default function CreateFeedModal({
     });
 
     if (key == "scope") {
-      setScope(feedScope.find((fs) => fs.scope == target.value));
+      setScope(feedScope.find(fs => fs.scope == target.value))
     }
   };
 
   const handleSave = async () => {
     try {
       let res;
-      if (feed) {
-        res = await feedService.updateFeed(feed.id, {
-          title: newFeed.title,
-          content: newFeed.content,
-          scope: newFeed.scope,
-          roadmapId: newFeed.roadmapId,
-        });
-      } else {
-        res = await feedService.createFeed(newFeed);
+      if (type == 'Create') {
+        if (feed) {
+          res = await feedService.updateFeed(feed.id, {
+            title: newFeed.title,
+            content: newFeed.content,
+            scope: newFeed.scope,
+            roadmapId: newFeed.roadmapId,
+          });
+        }
+        else {
+          res = await feedService.createFeed(newFeed);
+        }
+        console.log("Feed created successfully:", res);
       }
-      console.log("Feed created successfully:", res);
+      else if (type == 'Share') {
+        if (feed) {
+          res = await feedService.shareFeed(feed.id, {
+            title: newFeed.title,
+            content: newFeed.content,
+            scope: newFeed.scope,
+          });
+        }
+      }
 
       setNewFeed({
         title: "",
@@ -124,14 +138,25 @@ export default function CreateFeedModal({
   };
 
   useEffect(() => {
-    setUserRoadmap(userRoadmaps);
-  }, [userRoadmaps]);
+
+    setUserRoadmap(userRoadmaps)
+
+  }, [userRoadmaps])
 
   useEffect(() => {
-    if (feed) {
+    if (feed && type == 'Create') {
       setNewFeed(feed);
     }
-  }, [feed]);
+    else {
+      setNewFeed({
+        title: "",
+        content: "",
+        scope: "PUBLIC",
+        type: "POST",
+        roadmapId: "",
+      })
+    }
+  }, [feed, type]);
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
@@ -145,15 +170,9 @@ export default function CreateFeedModal({
           />
           <h2 className="text-white font-semibold text-lg">{`${userInfo?.firstName} ${userInfo?.lastName}`}</h2>
         </Box>
-        <h1 className="text-white font-bold text-xl absolute left-1/2 transform -translate-x-1/2">
-          Create Feed
-        </h1>
-        <IconButton
-          onClick={onClose}
-          size="small"
-          className="text-slate-400 hover:text-white"
-        >
-          <CloseRoundedIcon sx={{ color: "var(--text-primary)" }} />
+        <h1 className="text-white font-bold text-xl absolute left-1/2 transform -translate-x-1/2">{type} Feed</h1>
+        <IconButton onClick={onClose} size="small" className="text-slate-400 hover:text-white">
+          <CloseRoundedIcon sx={{ color: 'var(--text-primary)' }} />
         </IconButton>
       </Box>
 
@@ -210,9 +229,8 @@ export default function CreateFeedModal({
                 minWidth: "140px",
               }}
             >
-              {scope && (
-                <scope.icon className="text-slate-300" fontSize="small" />
-              )}
+
+              {scope && <scope.icon className="text-slate-300" fontSize="small" />}
               <Select
                 value={newFeed.scope}
                 id="scope"
@@ -250,9 +268,9 @@ export default function CreateFeedModal({
                   },
                 }}
               >
-                {feedScope.map((fs) => (
+                {feedScope.map(fs =>
                   <MenuItem value={fs.scope}>{fs.scope}</MenuItem>
-                ))}
+                )}
               </Select>
             </Box>
           </Box>
@@ -298,56 +316,56 @@ export default function CreateFeedModal({
           />
 
           {/* Roadmap dropdown */}
-          <FormControl
-            className="rounded-xl px-4 py-3 bg-slate-600 border-0 flex items-center gap-2"
-            sx={{
-              minWidth: "140px",
-            }}
-          >
-            {!newFeed.roadmapId && (
-              <InputLabel id="roadmap-label" sx={{ color: "#94a3b8" }}>
-                Select a roadmap
-              </InputLabel>
-            )}
-            <Select
-              fullWidth
-              value={newFeed.roadmapId}
-              onChange={(e) => setNewFeedProps(e, "roadmapId")}
-              id="roadmap"
-              labelId="roadmap-label"
+          {type == 'Create' &&
+            <FormControl
+              className="rounded-xl px-4 py-3 bg-slate-600 border-0 flex items-center gap-2"
               sx={{
-                "&.Mui-focused .MuiSvgIcon-root": {
-                  color: "white",
-                },
+                minWidth: "140px",
               }}
-              MenuProps={{
-                PaperProps: {
-                  sx: {
-                    backgroundColor: "#1e293b",
-                    color: "#e2e8f0",
-                    borderRadius: "12px",
-                    mt: 1,
-                    "& .MuiMenuItem-root": {
-                      fontSize: "15px",
-                      paddingY: 1,
-                      borderRadius: "8px",
-                      "&:hover": {
-                        backgroundColor: "#334155",
+            >
+              {!newFeed.roadmapId && (
+                <InputLabel id="roadmap-label" sx={{ color: "#94a3b8" }}>
+                  Select a roadmap
+                </InputLabel>
+              )}
+              <Select
+                fullWidth
+                value={newFeed.roadmapId}
+                onChange={(e) => setNewFeedProps(e, "roadmapId")}
+                id="roadmap"
+                labelId="roadmap-label"
+                sx={{
+                  "&.Mui-focused .MuiSvgIcon-root": {
+                    color: "white",
+                  }
+                }}
+
+                MenuProps={{
+                  PaperProps: {
+                    sx: {
+                      backgroundColor: "#1e293b",
+                      color: "#e2e8f0",
+                      borderRadius: "12px",
+                      mt: 1,
+                      "& .MuiMenuItem-root": {
+                        fontSize: "15px",
+                        paddingY: 1,
+                        borderRadius: "8px",
+                        "&:hover": {
+                          backgroundColor: "#334155",
+                        },
                       },
                     },
                   },
-                },
-              }}
-            >
-              <MenuItem value="">Select a roadmap</MenuItem>
-              {userRoadmap &&
-                userRoadmap.map((r) => (
-                  <MenuItem key={r.id} value={r.id}>
-                    {r.name}
-                  </MenuItem>
-                ))}
-            </Select>
-          </FormControl>
+                }}
+              >
+                <MenuItem value="">Select a roadmap</MenuItem>
+                {userRoadmap &&
+                  userRoadmap.map((r) => <MenuItem key={r.id} value={r.id}>{r.name}</MenuItem>)
+                }
+              </Select>
+            </FormControl>
+          }
 
           {/* Save button */}
           <Box className="flex justify-end pt-4">

@@ -15,7 +15,7 @@ export type FeedResponse = {
     reactType: string | null;
     createdDate: number;
     creator?: UserResponse | undefined | null;
-    feeds?: FeedResponse[];
+    data?: FeedResponse[];
     comments?: CommentResponse[];
     
 
