@@ -7,6 +7,7 @@ import type { FeedResponse } from "../../../types/dto/feed.dto"
 import { feedService } from "../../../features/social-network/apis/feed.service"
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { timeAgo } from "../../../utils/FeedUtils"
+import { Link } from "react-router-dom"
 
 const SuggestionPeople = () => {
 
@@ -73,39 +74,41 @@ const SuggestionPeople = () => {
                     </div>
                     :
                     feeds.slice(0, 3).map((feed) => (
-                        <Paper
-                            key={feed.id}
-                            className="bg-gray-900 border border-gray-700 rounded-lg p-4 flex items-center justify-between hover:border-gray-600 transition-colors"
-                            sx={{
-                                borderRadius: '1rem',
-                                backgroundColor: 'var(--background-primary)'
-                            }}
-                        >
-                            <Box className="flex items-center gap-4">
-                                <img
-                                    src={feed.creator?.avatar && feed.creator?.avatar?.length > 0 ? feed.creator?.avatar : chibi}
-                                    // alt={feed.name}
-                                    className="w-14 h-14 rounded-full object-cover"
-                                />
+                        <Link to="/account/profile" key={feed.id} style={{ textDecoration: 'none' }}>
+                            <Paper
+                                key={feed.id}
+                                className="bg-gray-900 border border-gray-700 rounded-lg p-4 flex items-center justify-between hover:border-gray-600 transition-colors"
+                                sx={{
+                                    borderRadius: '1rem',
+                                    backgroundColor: 'var(--background-primary)'
+                                }}
+                            >
+                                <Box className="flex items-center gap-4">
+                                    <img
+                                        src={feed.creator?.avatar && feed.creator?.avatar?.length > 0 ? feed.creator?.avatar : chibi}
+                                        // alt={feed.name}
+                                        className="w-14 h-14 rounded-full object-cover"
+                                    />
 
-                                <Box className="flex flex-col gap-2">
-                                    <Typography className="text-white font-semibold truncate max-w-1/2">
-                                        {feed.title}
-                                    </Typography>
-                                    <Box className="flex gap-[1rem]">
-                                        <Typography
-                                            className="text-white font-semibold"
-                                            variant="caption"
-                                        >{timeAgo(feed.createdDate)}</Typography>
-                                        <Typography
-                                            className="text-white font-semibold"
-                                            variant="caption"
-                                        >{feed.totalComments} comments</Typography>
+                                    <Box className="flex flex-col gap-2">
+                                        <Typography className="text-white font-semibold truncate max-w-1/2">
+                                            {feed.title}
+                                        </Typography>
+                                        <Box className="flex gap-[1rem]">
+                                            <Typography
+                                                className="text-white font-semibold"
+                                                variant="caption"
+                                            >{timeAgo(feed.createdDate)}</Typography>
+                                            <Typography
+                                                className="text-white font-semibold"
+                                                variant="caption"
+                                            >{feed.totalComments} comments</Typography>
+                                        </Box>
                                     </Box>
-                                </Box>
 
-                            </Box>
-                        </Paper>
+                                </Box>
+                            </Paper>
+                        </Link>
                     ))}
 
                 {/* <Button
@@ -166,14 +169,16 @@ const SuggestionPeople = () => {
 
                 <DialogContent>
                     <div className="grid grid-cols-1 gap-4">
-                        {feeds.map((feed) => (
-                            <div
+                        {feeds.slice(0, 5).map((feed) => (
+                            <Link to={`/account/profile`} target="_blank" rel="noopener noreferrer"
                                 key={feed.id}
-                                className="flex items-center justify-between p-3 rounded-xl bg-(--border-color)"
+                                className="flex items-center justify-between p-3 rounded-xl bg-(--inside-card-bg) 
+                                    border-2 border-transparent hover:border-[#4477CE]
+                                    hover:shadow-[0_0_15px_rgba(58,124,165,0.5)] "
                             >
                                 <div className="flex items-center gap-3">
                                     <Avatar src={feed.creator?.avatar && feed.creator?.avatar?.length > 0 ? feed.creator?.avatar : chibi} alt={'avatar'} />
-                                    <Box className="flex flex-col gap-2">
+                                    <Box className="flex flex-col gap-1">
                                         <Typography className="text-white font-semibold truncate">
                                             {feed.title}
                                         </Typography>
@@ -194,7 +199,7 @@ const SuggestionPeople = () => {
                                     </Box>
                                 </div>
 
-                            </div>
+                            </Link>
                         ))}
                     </div>
                 </DialogContent>
