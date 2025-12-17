@@ -108,7 +108,10 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={() => {
+        setActiveTab('followers')
+        onClose()
+      }}
       maxWidth="sm"
       fullWidth
       PaperProps={{
