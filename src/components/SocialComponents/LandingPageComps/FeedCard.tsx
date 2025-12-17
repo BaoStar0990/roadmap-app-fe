@@ -345,9 +345,9 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
               user={feed?.creator}
               feed={feed}
               handleFriendRequest={handleFriendRequest}
-              updateFriendStatus={updateFriendStatus}
               onMouseEnter={handleCardMouseEnter}
               onMouseLeave={handleCardMouseLeave}
+              updateFriendStatus={updateFriendStatus}
             />
           )}
           <div>
@@ -602,7 +602,7 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
               <div className={`${openDetail ? "border-t border-slate-700" : ""} px-6 py-4`} key={comment.id}>
                 <div className="space-y-4">
                   <div className="flex gap-3">
-                    <img className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" src={comment.creator?.avatar}/>
+                    <img className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" src={comment.creator?.avatar ?? chibi}/>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 justify-between">
                         <div className="flex items-center gap-2">

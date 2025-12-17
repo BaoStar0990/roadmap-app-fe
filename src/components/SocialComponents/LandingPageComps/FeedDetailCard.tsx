@@ -79,7 +79,7 @@ const FeedDetailCard = ({ feed, onClose, isDetailOpen, handleLike }: { feed?: Fe
                     padding: 0
                 }}
             >
-                <div className="">{feed ? <FeedCard feed={feed} comments={comments} handleLike={handleLike} onOpenDetail={() => { }} openDetail={isDetailOpen} setDetailOpen={() => { }} selectedFeed={undefined} handleFriendRequest={() => { }} getFeedDetail={getFeedDetail} /> : "Feed Card"}</div>
+                <div className="">{feed ? <FeedCard feed={feed} comments={comments} handleLike={handleLike} onOpenDetail={() => { }} openDetail={isDetailOpen} setDetailOpen={() => { }} selectedFeed={undefined} handleFriendRequest={() => { }} getFeedDetail={getFeedDetail} updateFriendStatus={() => {}}/> : "Feed Card"}</div>
             </CustomDialogContent>
         </Dialog>
     )
