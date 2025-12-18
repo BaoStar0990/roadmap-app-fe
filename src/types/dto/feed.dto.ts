@@ -17,6 +17,7 @@ export type FeedResponse = {
     creator?: UserResponse | undefined | null;
     data?: FeedResponse[];
     comments?: CommentResponse[];
+    sharedFeed?: FeedResponse;
     
 
 }

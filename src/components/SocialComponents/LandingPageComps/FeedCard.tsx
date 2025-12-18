@@ -19,6 +19,9 @@ import { UserProfileHoverCard } from "../ReuseComps/UserProfileHoverCard"
 import FeedReportDialog from "../ReuseComps/ReportFeedDialog"
 import { AnimatePresence, motion } from "framer-motion"
 
+import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
+import ReplyIcon from '@mui/icons-material/Reply';
+
 
 interface FeedCardProps {
   feed: FeedResponse;
@@ -39,13 +42,34 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
   : FeedCardProps) {
   const commentRef = useRef(null)
 
-const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
   const [selectedReaction, setSelectedReaction] = useState<Reaction | null>()
   const [commentOpen, setCommentOpen] = useState(false)
   const [commentText, setCommentText] = useState("")
   const [commentList, setCommentList] = useState<CommentResponse[]>([])
   const [createFeedOpen, setCreateFeedOpen] = useState(false)
   const [createFeedType, setCreateFeedType] = useState<string>("")
+  const [reportType, setReportType] = useState<string>("")
+  // const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+
+  const handleSubmitReply = async (commentId: string) => {
+    if (!commentText.trim()) return;
+
+    // Your logic to submit reply here
+    console.log("Replying to comment:", commentId, "with:", commentText);
+
+    await feedService.replyComment(commentId, commentText)
+
+    // Reset after submitting
+    setCommentText("");
+    setReplyingTo(null);
+
+    if (getFeedDetail) {
+      getFeedDetail()
+    }
+  };
 
   // Open feed deletion dialog
   const [isFeedDeletionOpen, setIsFeedDeletionOpen] = useState<boolean>(false)
@@ -98,6 +122,7 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
         }
         break;
       case "Report":
+        setReportType("FEED")
         setReportDialogOpen(true)
         break;
       case "Unfollow":
@@ -197,6 +222,13 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
             if (getFeedDetail && openDetail) getFeedDetail()
           }
         })()
+        break;
+      }
+
+      case "Report": {
+        setReportType("COMMENT")
+        setReportDialogOpen(true)
+        break;
       }
 
     }
@@ -256,6 +288,7 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
   const leaveTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   const handleMouseEnter = () => {
+    // setMousePosition({ x: e.clientX, y: e.clientY });
     setShowPopup(true)
   }
 
@@ -268,6 +301,24 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     leaveTimerRef.current = setTimeout(() => {
       setShowPopup(false)
     }, 800)
+  }
+
+  const handleCommentReaction = async (commentId: string, reaction: Reaction) => {
+
+    try {
+
+      if (reaction.label)
+        await feedService.reactComment(commentId, { type: reaction.label })
+      else {
+        await feedService.unreactComment(commentId)
+      }
+
+      if (getFeedDetail) getFeedDetail()
+
+    } catch (error) {
+      console.log(error)
+    }
+
   }
 
   const handleReactionClick = (reaction: Reaction) => {
@@ -325,6 +376,7 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
   }
 
   /** */
+
 
   return (
     <div className="w-full max-w-2xl mx-auto bg-slate-900 rounded-2xl">
@@ -452,22 +504,109 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
           <p>{feed.content}</p>
         </div>
 
-        {/* Image Section */}
-        <RoadmapLinkImage url={`https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
+        {!feed.sharedFeed ?
 
-        {/* CTA Button */}
-        <Link
-          to={`/roadmap/${feed.roadmapId}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <button
-            className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition disabled:bg-gray-400 disabled:cursor-not-allowed"
-            disabled={!feed.roadmapId}
-          >
-            Link to roadmap
-          </button>
-        </Link>
+          <>
+            {/* Image Section */}
+            <RoadmapLinkImage url={`https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
+
+            {/* CTA Button */}
+            <Link
+              to={`/roadmap/${feed.roadmapId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <button
+                className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+                disabled={!feed.roadmapId}
+              >
+                Link to roadmap
+              </button>
+            </Link>
+          </>
+
+          :
+
+          <div className="w-full mt-5 max-w-2xl mx-auto bg-slate-900 rounded-2xl">
+            <div className="w-full max-w-2xl mx-auto bg-slate-900 rounded-2xl">
+              {/* Header */}
+              <div className="px-6 py-4 flex items-center justify-between border-b border-slate-700">
+                <div className="relative flex items-center gap-3">
+                  {/* Avatar */}
+                  <Link to="/account/profile"
+                    ref={buttonRef}
+                  // onMouseEnter={handleUserNameMouseEnter}
+                  // onMouseLeave={handleUserNameMouseLeave}
+                  >
+                    <img src={feed.sharedFeed.creator?.avatar || chibi} alt="Lionel Messi" className="w-12 h-12 rounded-full object-cover" />
+                  </Link>
+
+                  {/* {isHovered && (
+                    <UserProfileHoverCard
+                      user={feed.sharedFeed?.creator}
+                      feed={feed.sharedFeed}
+                      handleFriendRequest={handleFriendRequest}
+                      onMouseEnter={handleCardMouseEnter}
+                      onMouseLeave={handleCardMouseLeave}
+                      updateFriendStatus={updateFriendStatus}
+                    />
+                  )} */}
+                  <div>
+                    <Link to="/account/profile">
+                      <h3 className="font-semibold text-white">{`${feed.creator?.firstName} ${feed.creator?.lastName}`}</h3>
+                    </Link>
+
+                    <button
+                      onClick={() => {
+                        onOpenDetail(feed)
+                        setDetailOpen(true)
+                      }}
+                      className={`text-sm text-slate-400 ${!openDetail ? 'hover:underline' : ''} hover:cursor-pointer bg-none border-none p-0 text-left`}
+
+                    >
+                      {timeDistance(feed?.createdDate)}
+                    </button>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  {userInfo?.uid != feed?.creator?.uid &&
+                    <button onClick={() => followUser(feed.creator?.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed">
+                      {!feed.creator?.isFollowed ? "+ Follow" : "Unfollow"}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="px-6 py-4">
+                <h2 className="text-2xl font-bold text-white mb-4">{feed.sharedFeed.title}</h2>
+
+                <div className="space-y-3 text-slate-300 leading-relaxed">
+                  <p>{feed.sharedFeed.content}</p>
+                </div>
+
+
+                {/* Image Section */}
+                <RoadmapLinkImage url={`https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
+
+                {/* CTA Button */}
+                <Link
+                  to={`/roadmap/${feed.sharedFeed.roadmapId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <button
+                    className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+                    disabled={!feed.sharedFeed.roadmapId}
+                  >
+                    Link to roadmap
+                  </button>
+                </Link>
+              </div>
+
+            </div>
+          </div>
+        }
       </div>
 
       {/* Engagement Stats */}
@@ -567,6 +706,7 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
             </motion.div>
           )}
         </AnimatePresence>
+
       </div>
 
       {commentOpen && (
@@ -593,16 +733,16 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
       )}
 
       <div className="border-t border-slate-700 py-4">
-        {openDetail && <h3 className="text-white font-semibold px-6 text-sm mb-4">Comments ({commentList.length})</h3>}
+        {openDetail && <h3 className="text-white font-semibold px-6 text-sm mb-4">Comments ({feed.totalComments})</h3>}
         <div className="space-y-4">
           {commentList.length > 0 &&
 
             commentList.map((comment: CommentResponse) => (
-
               <div className={`${openDetail ? "border-t border-slate-700" : ""} px-6 py-4`} key={comment.id}>
                 <div className="space-y-4">
+                  {/* Parent Comment */}
                   <div className="flex gap-3">
-                    <img className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" src={comment.creator?.avatar ? comment.creator?.avatar.length > 0 ? comment.creator?.avatar : chibi : chibi}/>
+                    <img className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" src={comment.creator?.avatar ? comment.creator?.avatar.length > 0 ? comment.creator?.avatar : chibi : chibi} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 justify-between">
                         <div className="flex items-center gap-2">
@@ -621,6 +761,194 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
                         </div>
                       </div>
                       <p className="text-slate-300 text-sm mt-1 break-words">{comment.content}</p>
+
+                      {/* Reaction and Reply buttons */}
+                      <div className="flex items-center gap-2 mt-2">
+                        {!comment.reactType
+                          ? <>
+                            <IconButton
+                              size="small"
+                              onClick={() => handleCommentReaction(comment.id, { feedId: feed.id, emoji: "👍", label: "LIKE" })}
+                              className="text-slate-400 hover:text-white transition-all duration-300 [&:hover_svg]:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+                              sx={{ padding: "4px" }}
+                            >
+                              <ThumbUpOffAltIcon sx={{ fontSize: 16, color: 'var(--text-primary)' }} />
+                            </IconButton>
+                          </>
+                          : <>
+                            <IconButton
+                              size="small"
+                              onClick={() => handleCommentReaction(comment.id, { feedId: feed.id, emoji: null, label: null })}
+                              className="transition-all duration-300 hover:scale-110"
+                              sx={{
+                                padding: "6px",
+                                '&:hover': {
+                                  filter: 'drop-shadow(0 0 8px rgba(255, 255, 255, 0.6))',
+                                }
+                              }}
+                            >
+                              <span className="text-base leading">
+                                {reactions.find(r => r.label === comment.reactType)?.emoji ?? '👍'}
+                              </span>
+                            </IconButton>
+                          </>}
+
+                        <IconButton
+                          size="small"
+                          onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)}
+                          className="text-slate-400 hover:text-white"
+                          sx={{ padding: "4px" }}
+                        >
+                          <ReplyIcon sx={{ fontSize: 16, color: 'var(--text-primary)' }} />
+                        </IconButton>
+                      </div>
+
+                      {/* Reply Input */}
+                      {replyingTo === comment.id && (
+                        <div className="mt-3 pl-0">
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={commentText}
+                              onChange={(e) => setCommentText(e.target.value)}
+                              onKeyDown={(e) => e.key === "Enter" && handleSubmitReply(comment.id)}
+                              placeholder={`Reply to ${comment?.creator?.firstName}...`}
+                              className="flex-1 bg-slate-700 text-white placeholder-slate-400 rounded px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400"
+                              autoFocus
+                            />
+                            <button
+                              onClick={() => handleSubmitReply(comment.id)}
+                              disabled={!commentText.trim()}
+                              className="bg-blue-500 hover:bg-blue-600 disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-medium px-3 py-2 rounded transition text-sm hover:cursor-pointer"
+                            >
+                              Reply
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Level 1 Replies */}
+                      {comment.replies && comment.replies.length > 0 && (
+                        <div className="mt-4 space-y-4 pl-8 border-l-2 border-slate-700">
+                          {comment.replies.map((reply: CommentResponse) => (
+                            <div key={reply.id}>
+                              <div className="flex gap-3">
+                                <img className="w-7 h-7 rounded-full bg-slate-700 flex-shrink-0" src={reply.creator?.avatar ? reply.creator?.avatar.length > 0 ? reply.creator?.avatar : chibi : chibi} />
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <p className="text-white font-medium text-sm">{`${reply?.creator?.firstName} ${reply?.creator?.lastName}`}</p>
+                                      <p className="text-slate-500 text-xs">{timeDistance(reply.createdDate)}</p>
+                                    </div>
+                                    <IconButton
+                                      size="small"
+                                      onClick={(e) => handleCommentMenuOpen(e, { id: reply.id, content: reply.content, uid: reply.creator?.uid })}
+                                      className="text-slate-400 hover:text-white"
+                                      sx={{ padding: "4px" }}
+                                    >
+                                      <MoreVertIcon sx={{ color: "var(--text-primary)" }} />
+                                    </IconButton>
+                                  </div>
+                                  <p className="text-slate-300 text-sm mt-1 break-words">{reply.content}</p>
+
+                                  {/* Reply button for level 1 */}
+                                  <div className="flex items-center gap-2 mt-2">
+                                    {!reply.reactType
+                                      ? <>
+                                        <IconButton
+                                          size="small"
+                                          onClick={() => handleCommentReaction(reply.id, { feedId: feed.id, emoji: "👍", label: "LIKE" })}
+                                          className="text-slate-400 hover:text-white transition-all duration-300 [&:hover_svg]:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+                                          sx={{ padding: "4px" }}
+                                        >
+                                          <ThumbUpOffAltIcon sx={{ fontSize: 16, color: 'var(--text-primary)' }} />
+                                        </IconButton>
+                                      </>
+                                      : <>
+                                        <IconButton
+                                          size="small"
+                                          onClick={() => handleCommentReaction(reply.id, { feedId: feed.id, emoji: null, label: null })}
+                                          className="transition-all duration-300 hover:scale-110"
+                                          sx={{
+                                            padding: "6px",
+                                            '&:hover': {
+                                              filter: 'drop-shadow(0 0 8px rgba(255, 255, 255, 0.6))',
+                                            }
+                                          }}
+                                        >
+                                          <span className="text-base leading">
+                                            {reactions.find(r => r.label === comment.reactType)?.emoji ?? '👍'}
+                                          </span>
+                                        </IconButton>
+                                      </>}
+
+                                    <IconButton
+                                      size="small"
+                                      onClick={() => setReplyingTo(replyingTo === reply.id ? null : reply.id)}
+                                      className="text-slate-400 hover:text-white"
+                                      sx={{ padding: "4px" }}
+                                    >
+                                      <ReplyIcon sx={{ fontSize: 16, color: 'var(--text-primary)' }} />
+                                    </IconButton>
+                                  </div>
+
+                                  {/* Reply Input for level 1 */}
+                                  {replyingTo === reply.id && (
+                                    <div className="mt-3 pl-0">
+                                      <div className="flex gap-2">
+                                        <input
+                                          type="text"
+                                          value={commentText}
+                                          onChange={(e) => setCommentText(e.target.value)}
+                                          onKeyDown={(e) => e.key === "Enter" && handleSubmitReply(reply.id)}
+                                          placeholder={`Reply to ${reply?.creator?.firstName}...`}
+                                          className="flex-1 bg-slate-700 text-white placeholder-slate-400 rounded px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400"
+                                          autoFocus
+                                        />
+                                        <button
+                                          onClick={() => handleSubmitReply(reply.id)}
+                                          disabled={!commentText.trim()}
+                                          className="bg-blue-500 hover:bg-blue-600 disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-medium px-3 py-2 rounded transition text-sm hover:cursor-pointer"
+                                        >
+                                          Reply
+                                        </button>
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Level 2 Replies (Sub-replies) */}
+                                  {reply.replies && reply.replies.length > 0 && (
+                                    <div className="mt-4 space-y-4 pl-6 border-l-2 border-slate-600">
+                                      {reply.replies.map((subReply: CommentResponse) => (
+                                        <div key={subReply.id} className="flex gap-3">
+                                          <img className="w-6 h-6 rounded-full bg-slate-700 flex-shrink-0" src={subReply.creator?.avatar ? subReply.creator?.avatar.length > 0 ? subReply.creator?.avatar : chibi : chibi} />
+                                          <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-2 justify-between">
+                                              <div className="flex items-center gap-2">
+                                                <p className="text-white font-medium text-sm">{`${subReply?.creator?.firstName} ${subReply?.creator?.lastName}`}</p>
+                                                <p className="text-slate-500 text-xs">{timeDistance(subReply.createdDate)}</p>
+                                              </div>
+                                              <IconButton
+                                                size="small"
+                                                // onClick={(e) => handleCommentMenuOpen(e, { id: subReply.id, content: subReply.content, uid: subReply.creator?.uid })}
+                                                className="text-slate-400 hover:text-white"
+                                                sx={{ padding: "4px" }}
+                                              >
+                                                <MoreVertIcon sx={{ color: "var(--text-primary)" }} />
+                                              </IconButton>
+                                            </div>
+                                            <p className="text-slate-300 text-sm mt-1 break-words">{subReply.content}</p>
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -692,7 +1020,7 @@ const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
       </div>
 
       <CreateFeedModal type={createFeedType} open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} feed={selectedFeed} getFeeds={() => getFeeds?.() ?? (() => { })} />
-      <FeedReportDialog open={isReportDialogOpen} onOpenChange={setReportDialogOpen} feedId={selectedFeed?.id} />
+      <FeedReportDialog open={isReportDialogOpen} onOpenChange={setReportDialogOpen} feedId={selectedFeed?.id} commentId={selectedComment?.id} reportType={reportType} />
 
       {/* Delete feed confirm dialog */}
       <Dialog open={isFeedDeletionOpen} onClose={() => setIsFeedDeletionOpen(false)}
