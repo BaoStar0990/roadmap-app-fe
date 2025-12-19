@@ -28,6 +28,10 @@ export const feedService = {
     const url = `/feeds/${feedId}/react`;
     return axiosInstance.post(url, body);
   },
+  reactComment: (commentId: string, body: { type: string | null; }): Promise<ApiResponse<ReactionResponse>> => {
+    const url = `/comments/${commentId}/react`;
+    return axiosInstance.post(url, body);
+  },
   unreactFeed: (feedId: string): Promise<ApiResponse<ReactionResponse>> => {
     const url = `/feeds/${feedId}/unreact`;
     return axiosInstance.post(url);
@@ -116,8 +120,20 @@ export const feedService = {
     const url = `/users/${userId}/request/reject`;
     return axiosInstance.post(url, { requestType: 'FRIEND' });
   },
-  shareFeed: (feedId: string, body: { title: string; content: string; scope: string;}): Promise<ApiResponse<UserResponse>> => {
+  shareFeed: (feedId: string, body: { title: string; content: string; scope: string; }): Promise<ApiResponse<UserResponse>> => {
     const url = `/feeds/${feedId}/share`;
     return axiosInstance.post(url, body);
+  },
+  replyComment: (commentId: string, contentText: string): Promise<ApiResponse<string>> => {
+    const url = `/comments/${commentId}/comment`;
+    return axiosInstance.post(url, { content: contentText });
+  },
+  reportComment: (commentId: string, body: ReportDto | null): Promise<ApiResponse<string>> => {
+    const url = `/comments/${commentId}/report`;
+    return axiosInstance.post(url, body);
+  },
+  unreactComment: (commentId: string): Promise<ApiResponse<string>> => {
+    const url = `/comments/${commentId}/unreact`;
+    return axiosInstance.delete(url);
   },
 };

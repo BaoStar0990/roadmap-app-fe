@@ -1,6 +1,7 @@
 :root {
     --text-primary: #E8E8E8;
     --purely-white: #ffffff;
+    --inside-card-bg: hsl(217, 10%, 25%);
     --background-primary: #1B1F23;
     --border-color: #032650;
     --linear-one: #090B0C;

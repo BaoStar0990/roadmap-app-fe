@@ -1,18 +1,21 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Box, Typography, Paper, Dialog, DialogContent, Avatar, DialogTitle, IconButton } from "@mui/material"
+import { Box, Typography, Dialog, DialogContent, Avatar, DialogTitle, IconButton } from "@mui/material"
 import chibi from "../../../assets/images/chibi.jpg"
 import type { FeedResponse } from "../../../types/dto/feed.dto"
 import { feedService } from "../../../features/social-network/apis/feed.service"
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { timeAgo } from "../../../utils/FeedUtils"
+import FeedDetailCard from "./FeedDetailCard"
 
 const SuggestionPeople = () => {
 
     // Suggestion feed list
     const [feeds, setFeeds] = useState<FeedResponse[]>([])
     const [isMoreFeedsShowed, setIsMoreFeedsShowed] = useState<boolean>(false)
+    const [isFeedDetailOpen, setFeedDetailOpen] = useState<boolean>(false)
+    const [selectedFeed, setSelectedFeed] = useState<FeedResponse>()
 
     /** userEffect renders */
 
@@ -73,13 +76,13 @@ const SuggestionPeople = () => {
                     </div>
                     :
                     feeds.slice(0, 3).map((feed) => (
-                        <Paper
-                            key={feed.id}
-                            className="bg-gray-900 border border-gray-700 rounded-lg p-4 flex items-center justify-between hover:border-gray-600 transition-colors"
-                            sx={{
-                                borderRadius: '1rem',
-                                backgroundColor: 'var(--background-primary)'
+                        <div
+                            onClick={() => {
+                                setFeedDetailOpen(true)
+                                setSelectedFeed(feed)
                             }}
+                            key={feed.id}
+                            className="bg-gray-900 border border-gray-700 rounded-[1rem] p-4 flex items-center justify-between hover:border-gray-600 transition-colors hover:cursor-pointer"
                         >
                             <Box className="flex items-center gap-4">
                                 <img
@@ -105,26 +108,9 @@ const SuggestionPeople = () => {
                                 </Box>
 
                             </Box>
-                        </Paper>
+                        </div>
                     ))}
 
-                {/* <Button
-                    fullWidth
-                    variant="outlined"
-                    className="text-white border-gray-700 hover:border-gray-600 hover:bg-gray-800 text-base py-2"
-                    onClick={() => {
-                        if (feeds.length > 0)
-                            setIsMoreFeedsShowed(true)
-                    }}
-                    sx={{
-                        backgroundColor: 'transparent',
-                        borderColor: 'var(--text-primary)',
-                        color: 'var(--text-primary)',
-                        borderRadius: '2.25rem',
-                    }}
-                >
-                    More Feeds
-                </Button> */}
 
                 <button type="button" className="btn"
                     onClick={() => {
@@ -166,14 +152,20 @@ const SuggestionPeople = () => {
 
                 <DialogContent>
                     <div className="grid grid-cols-1 gap-4">
-                        {feeds.map((feed) => (
+                        {feeds.slice(0, 5).map((feed) => (
                             <div
+                                onClick={() => {
+                                    setFeedDetailOpen(true)
+                                    setSelectedFeed(feed)
+                                }}
                                 key={feed.id}
-                                className="flex items-center justify-between p-3 rounded-xl bg-(--border-color)"
+                                className="flex items-center justify-between p-3 rounded-xl bg-(--inside-card-bg) 
+                                    border-2 border-transparent hover:border-[#4477CE]
+                                    hover:shadow-[0_0_15px_rgba(58,124,165,0.5)] hover:cursor-pointer"
                             >
                                 <div className="flex items-center gap-3">
                                     <Avatar src={feed.creator?.avatar && feed.creator?.avatar?.length > 0 ? feed.creator?.avatar : chibi} alt={'avatar'} />
-                                    <Box className="flex flex-col gap-2">
+                                    <Box className="flex flex-col gap-1">
                                         <Typography className="text-white font-semibold truncate">
                                             {feed.title}
                                         </Typography>
@@ -199,6 +191,14 @@ const SuggestionPeople = () => {
                     </div>
                 </DialogContent>
             </Dialog>
+            {isFeedDetailOpen && selectedFeed && (
+                <FeedDetailCard
+                    feed={selectedFeed}
+                    onClose={() => setFeedDetailOpen(false)}
+                    isDetailOpen={isFeedDetailOpen}
+                    handleLike={() => { }}
+                />
+            )}
         </Box>
     )
 }

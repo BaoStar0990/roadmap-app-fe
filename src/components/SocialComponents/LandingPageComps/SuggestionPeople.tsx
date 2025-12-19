@@ -25,7 +25,7 @@ const SuggestionPeople = () => {
 
             try {
                 const res = await feedService.getSuggestionUsers()
-                // console.log(res)
+                console.log(res)
 
                 if (res.data)
                     setUsers(res.data)
@@ -38,6 +38,25 @@ const SuggestionPeople = () => {
     }, [])
 
     /** */
+
+    //Handle add friend
+    const addFriend = async (userId: string) => {
+        try {
+
+            await feedService.requestFriend(userId);
+            setUsers(prev =>
+                prev.map(u =>
+                    u.uid === userId
+                        ? { ...u, friendRequest: true }
+                        : u
+                )
+            );
+
+
+        } catch (error) {
+            console.log(error)
+        }
+    }
 
     return (
         <Box className="w-full max-w-md">
@@ -78,43 +97,52 @@ const SuggestionPeople = () => {
                     </div>
                     :
                     users.slice(0, 3).map((person) => (
-                        <Paper
-                            key={person.id}
-                            className="bg-gray-900 border border-gray-700 p-4 flex items-center justify-between hover:border-gray-600 transition-colors"
-                            sx={{
-                                borderRadius: '1rem',
-                                backgroundColor: 'var(--background-primary)'
-                            }}
-                        >
-                            <Box className="flex items-center gap-4">
-                                <Link to="/account/profile">
+                        <Link to="/account/profile" key={person.id} style={{ textDecoration: 'none' }}>
+                            <Paper
+                                className="bg-gray-900 border border-gray-700 p-4 flex items-center justify-between hover:border-gray-600 transition-colors"
+                                sx={{
+                                    borderRadius: '1rem',
+                                    backgroundColor: 'var(--background-primary)'
+                                }}
+                            >
+                                <Box className="flex items-center gap-4">
                                     <img
                                         src={person.avatar || chibi}
                                         alt={'avatar'}
                                         className="w-14 h-14 rounded-full object-cover"
                                     />
-                                </Link>
 
-                                <Box className="flex flex-col gap-2">
-                                    <Link to="/account/profile"><Typography className="text-white font-semibold">{`${person.firstName} ${person.lastName}`}</Typography></Link>
-                                    <Button
-                                        variant="outlined"
-                                        size="small"
-                                        startIcon={<Add />}
-                                        className="text-white border-white hover:bg-gray-800 max-w-fit mt-1"
-                                        sx={{
-                                            backgroundColor: 'transparent',
-                                            borderColor: 'var(--text-primary)',
-                                            color: 'var(--text-primary)',
-                                            borderRadius: '2.25rem',
-                                        }}
-                                    >
-                                        Add
-                                    </Button>
+                                    <Box className="flex flex-col gap-2">
+                                        <Typography className="text-white font-semibold">{`${person.firstName} ${person.lastName}`}</Typography>
+                                        <Button
+                                            disabled={person.friendRequest}
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                addFriend(person.uid);
+                                            }}
+                                            variant="outlined"
+                                            size="small"
+                                            startIcon={<Add />}
+                                            className="text-white border-white hover:bg-gray-800 max-w-fit mt-1"
+                                            sx={{
+                                                backgroundColor: 'transparent',
+                                                borderColor: 'var(--text-primary)',
+                                                color: 'var(--text-primary)',
+                                                borderRadius: '2.25rem',
+                                                '&.Mui-disabled': {
+                                                    borderColor: 'var(--inside-card-bg)',
+                                                    color: 'var(--inside-card-bg)',
+                                                    cursor: 'not-allowed',
+                                                    opacity: 1,
+                                                },
+                                            }}
+                                        >
+                                            {person.friendRequest ? 'Sent' : 'Add'}
+                                        </Button>
+                                    </Box>
                                 </Box>
-
-                            </Box>
-                        </Paper>
+                            </Paper>
+                        </Link>
                     ))}
 
                 {/* <Button
@@ -175,19 +203,23 @@ const SuggestionPeople = () => {
                 <DialogContent>
                     <div className="grid grid-cols-2 gap-4">
                         {users.map((user) => (
-                            <div
-                                key={user.id}
-                                className="flex items-center justify-between p-3 rounded-xl bg-(--border-color)"
+                            <div key={user.id}
+                                className="flex items-center justify-between p-3 rounded-xl bg-(--inside-card-bg) 
+                                    border-2 border-transparent hover:border-[#4477CE] 
+                                    hover:shadow-[0_0_15px_rgba(58,124,165,0.5)]"
                             >
-                                <div className="flex items-center gap-3">
+                                <Link to={`/account/profile`} target="_blank" rel="noopener noreferrer"
+                                    className="flex items-center gap-3 flex-1"
+                                >
                                     <Avatar src={user.avatar || chibi} alt={'avatar'} />
                                     <span className="font-medium">{user.firstName} {user.lastName}</span>
-                                </div>
+                                </Link>
 
-                                <Button variant="contained" size="small"
+                                <Button variant="contained" size="small" disabled={user.friendRequest}
                                     className="px-8 py-3 bg-[#3a7ca5] hover:bg-[#2d6186] text-white font-semibold rounded-full transition-colors uppercase text-sm"
+                                    onClick={() => addFriend(user.uid)}
                                 >
-                                    Add
+                                    {user.friendRequest ? 'Sent' : 'Add'}
                                 </Button>
                             </div>
                         ))}

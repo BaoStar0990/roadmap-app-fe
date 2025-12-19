@@ -4,16 +4,35 @@ import { useState } from "react"
 import { Box, Button } from "@mui/material"
 import { Bookmark, Add, People, Notifications } from "@mui/icons-material"
 import CreateFeedModal from "../CreateFeedComps/CreateFeedModal"
+import UserRelationshipCard from "./UserRelationshipCard"
+import type { UserResponse } from "../../../types/dto/user.dto"
 
-export default function OptionMenu({getFeeds}: {getFeeds: () => void}) {
+interface OpenCard {
+  type: string,
+  isCardOpen: boolean
+}
+
+export default function OptionMenu({ getFeeds }: { getFeeds: () => void, userInfo?: UserResponse }) {
   const [createFeedOpen, setCreateFeedOpen] = useState(false)
 
   const menuItems = [
     { icon: Bookmark, label: "Saved feed", isOpened: false },
     { icon: Add, label: "Create feed", isOpened: false, onClick: () => setCreateFeedOpen(true) },
-    { icon: People, label: "Friends", isOpened: false },
+    { icon: People, label: "Friends", isOpened: false, onClick: () => setCardOpen({ type: "Friends", isCardOpen: true }) },
     { icon: Notifications, label: "Notifications", isOpened: false },
   ]
+
+  const [cardOpen, setCardOpen] = useState<OpenCard>({
+    type: "",
+    isCardOpen: false
+  })
+
+  //State of user info
+  // const [userInfoState, setUserInfo] = useState<UserResponse | undefined>(userInfo)
+
+  // useEffect(() => {
+  //   setUserInfo(userInfo)
+  // }, [userInfo])
 
   return (
     <>
@@ -54,7 +73,13 @@ export default function OptionMenu({getFeeds}: {getFeeds: () => void}) {
         })}
       </Box>
 
-      <CreateFeedModal open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} getFeeds={() => getFeeds()} type="Create"/>
+      <CreateFeedModal open={createFeedOpen} onClose={() => setCreateFeedOpen(false)} getFeeds={() => getFeeds()} type="Create" />
+      <UserRelationshipCard open={cardOpen.isCardOpen} type={cardOpen.type} onClose={() => setCardOpen({
+        type: "",
+        isCardOpen: false
+      })}
+        setUserInfo={() => {}}
+      />
     </>
   )
 }

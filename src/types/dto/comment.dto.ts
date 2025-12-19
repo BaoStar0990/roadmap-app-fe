@@ -8,6 +8,8 @@ export interface CommentResponse {
   createdBy: string;
   content: string;
   locationIP: string;
+  reactType: string;
   totalReactions: number;
+  replies: CommentResponse[];
   creator?: UserResponse | null | undefined;
 }

@@ -21,8 +21,13 @@ import { useAppDispatch } from "../store/hooks";
 import { getUserRoadmap } from '../store/slices/roadmap/userRoadmapSlice.slice'
 import { useNavigate } from "react-router-dom";
 import { setNavigator } from "../helper/NavigateHelper";
+import { useApi } from "../context/providers/useApi";
 
 export default function SocialPage() {
+
+  //Get current user
+  const context = useApi();
+  const userInfo = context?.userInfo;
 
   const navigate = useNavigate();
 
@@ -165,8 +170,8 @@ export default function SocialPage() {
           {/* Left Sidebar */}
           <div className="hidden md:block md:col-span-1">
             <div className="sticky top-6 space-y-4">
-              <ProfileCard />
-              <OptionMenu getFeeds={() => getFeeds()} />
+              <ProfileCard userInfo={userInfo}/>
+              <OptionMenu getFeeds={() => getFeeds()} userInfo={userInfo}/>
             </div>
           </div>
 
