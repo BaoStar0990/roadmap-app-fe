@@ -317,17 +317,17 @@ function RoadmapEditor({
 
   // Connection line style when dragging to create edge
   const connectionLineStyle = {
-    stroke: '#6366f1',
+    stroke: "#6366f1",
     strokeWidth: 2,
-    strokeDasharray: '5,5',
+    strokeDasharray: "5,5",
   };
 
   const defaultEdgeOptions = {
     style: {
-      stroke: '#64748b',
+      stroke: "#64748b",
       strokeWidth: 2,
     },
-    type: 'smoothstep',
+    type: "smoothstep",
   };
 
   return (

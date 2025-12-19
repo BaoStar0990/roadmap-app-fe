@@ -1,12 +1,15 @@
 import {
+  getNodesBounds,
+  getViewportForBounds,
   useEdgesState,
   useNodesState,
+  useReactFlow,
   type Edge,
   type Node,
 } from "@xyflow/react";
 import { Allotment } from "allotment";
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Bounce, toast, ToastContainer } from "react-toastify";
 import EditorHeader from "../components/Header/EditorHeader";
 import EditorToolbar from "../features/roadmap/components/editor-toolbar/EditorToolbar";
@@ -18,6 +21,7 @@ import {
   convertToEdges,
   convertToTopic,
   convertToTopics,
+  dataURLtoFile,
 } from "../features/roadmap/utils/convert-data";
 import socket from "../socket/socket";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
@@ -30,9 +34,12 @@ import type {
 } from "../types/dto/roadmap.dto";
 import { useUndoRedo } from "../features/roadmap/hooks/useUndoRedo";
 import { UndoRedoContext } from "../features/roadmap/context/UndoRedoContext";
+import { toPng } from "html-to-image";
 
 function EditorRoadmapPage() {
   const { id } = useParams();
+  const location = useLocation();
+
   const navigate = useNavigate();
 
   const [nodes, setNodes] = useNodesState<Node>([]);
@@ -51,6 +58,52 @@ function EditorRoadmapPage() {
     setEdges
   );
 
+  const dispatch = useAppDispatch();
+  const selectedId = useAppSelector(
+    (state) => state.roadmap.editor.selectedComponent.id
+  );
+  const userId = useAppSelector((state) => state.auth.user.profile?.id);
+
+  const { getNodes } = useReactFlow();
+  const imageWidth = 1024;
+  const imageHeight = 768;
+  const handleGetRoadmapImage = async () => {
+    const nodesBounds = getNodesBounds(getNodes());
+    const viewport = getViewportForBounds(
+      nodesBounds,
+      imageWidth,
+      imageHeight,
+      0.5,
+      2,
+      0
+    );
+
+    const viewportElement = document.querySelector(
+      ".react-flow__viewport"
+    ) as HTMLElement | null;
+
+    if (!viewportElement) return;
+
+    const dataUrl = await toPng(viewportElement, {
+      backgroundColor: "#1a365d",
+      width: imageWidth,
+      height: imageHeight,
+      pixelRatio: 2,
+      style: {
+        width: `${imageWidth}px`,
+        height: `${imageHeight}px`,
+        transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
+      },
+    });
+
+    const file = dataURLtoFile(dataUrl, "roadmap.png");
+
+    try {
+      if (id) await RoadmapService.updateImageOfRoadmap(id, file);
+    } catch (err) {
+      console.log(err);
+    }
+  };
   // Keyboard shortcut for Undo/Redo
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -72,12 +125,6 @@ function EditorRoadmapPage() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [undo, redo]);
-
-  const dispatch = useAppDispatch();
-  const selectedId = useAppSelector(
-    (state) => state.roadmap.editor.selectedComponent.id
-  );
-  const userId = useAppSelector((state) => state.auth.user.profile?.id);
 
   useEffect(() => {
     if (!id) return;
@@ -143,6 +190,8 @@ function EditorRoadmapPage() {
     // Rời trang hoặc reload hoặc đóng tab
     const handleBeforeUnload = () => {
       socket.emit("on_leave_roadmap", dataLeave);
+      console.log("capture");
+      handleGetRoadmapImage();
     };
 
     window.addEventListener("beforeunload", handleBeforeUnload);
@@ -207,9 +256,16 @@ function EditorRoadmapPage() {
     getRoadmapCategories();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
-
+  useEffect(() => {
+    return () => {
+      console.log("URL changed OR component unmounted");
+      handleGetRoadmapImage();
+    };
+  }, [location.pathname]);
   return (
-    <UndoRedoContext.Provider value={{ undo, redo, canUndo, canRedo, takeSnapshot }}>
+    <UndoRedoContext.Provider
+      value={{ undo, redo, canUndo, canRedo, takeSnapshot }}
+    >
       <div className="h-screen w-full flex flex-col bg-gray-100">
         <ToastContainer
           position="top-right"
@@ -255,7 +311,7 @@ function EditorRoadmapPage() {
 
                 {/* RIGHT PANEL */}
                 {selectedId && (
-                  <Allotment.Pane 
+                  <Allotment.Pane
                     minSize={280}
                     maxSize={400}
                     className="bg-white border-l border-gray-200 shadow-lg"
