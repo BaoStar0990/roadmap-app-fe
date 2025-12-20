@@ -508,7 +508,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
           <>
             {/* Image Section */}
-            <RoadmapLinkImage url={`https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
+            <RoadmapLinkImage url={feed.image && feed.image.length > 0 ? feed.image :  `https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
 
             {/* CTA Button */}
             <Link
@@ -587,7 +587,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
 
                 {/* Image Section */}
-                <RoadmapLinkImage url={`https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
+                <RoadmapLinkImage url={feed.sharedFeed.image && feed.sharedFeed.image.length > 0 ? feed.sharedFeed.image :  `https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
 
                 {/* CTA Button */}
                 <Link
