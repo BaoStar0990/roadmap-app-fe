@@ -46,7 +46,7 @@ const RoadmapLinkImage = ({ url }: { url: string }) => {
     return (
         <div className="mt-6 rounded-2xl overflow-hidden">
             {imageUrl ? (
-                <img src={moto} alt="Roadmap image" className="w-full h-auto object-cover" />
+                <img src={imageUrl} alt="Roadmap image" className="w-full h-auto object-cover" />
             ) : (
                 <p>Loading preview...</p>
             )}
