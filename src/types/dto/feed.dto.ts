@@ -10,6 +10,7 @@ export type FeedResponse = {
     content: string;
     isNotification: boolean;
     roadmapId: string;
+    image: string;
     totalReactions: number;
     totalComments: number;
     reactType: string | null;
