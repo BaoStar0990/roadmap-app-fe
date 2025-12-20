@@ -1,25 +1,25 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useEffect, useState, type ReactElement } from "react";
+import { useForm } from "react-hook-form";
+import { CiLock } from "react-icons/ci";
 import { FaRegEdit } from "react-icons/fa";
+import { HiOutlineUserGroup } from "react-icons/hi2";
+import { IoMdArrowDropdown } from "react-icons/io";
 import { IoCloseSharp, IoEarthOutline, IoEyeOutline } from "react-icons/io5";
 import { PiDotsThreeBold } from "react-icons/pi";
-import { IoMdArrowDropdown } from "react-icons/io";
-import { useEffect, useState, type ReactElement } from "react";
+import { toast } from "react-toastify";
+import * as yup from "yup";
 import Access from "../../features/roadmap/components/access/Access";
+import { RoadmapService } from "../../features/roadmap/services/roadmap.service";
+import socket from "../../socket/socket";
 import type {
   CreateRoadmapRequest,
   RoadmapCategory,
   RoadmapResponse,
 } from "../../types/dto/roadmap.dto";
-import { yupResolver } from "@hookform/resolvers/yup";
 import FloatingSelect from "../FloatingSelect/FloatingSelect";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import { RoadmapService } from "../../features/roadmap/services/roadmap.service";
-import socket from "../../socket/socket";
-import { useNavigate } from "react-router-dom";
-import { CiLock } from "react-icons/ci";
-import { HiOutlineUserGroup } from "react-icons/hi2";
-import { toast } from "react-toastify";
 import StandardInput from "../StandardInput/StandardInput";
+import { useNavigate } from "react-router-dom";
 
 type Scope = {
   label: string;
@@ -41,10 +41,10 @@ function EditorHeader({
   roadmap: RoadmapResponse;
   setRoadmap: (roadmap: RoadmapResponse) => void;
 }) {
+  const navigate = useNavigate();
   const [openAcess, setOpenAcess] = useState(false);
   const [openEditorInfor, setOpenEditorInfor] = useState(false);
   const [scope, setScope] = useState<Scope>();
-  const navigate = useNavigate();
 
   useEffect(() => {
     if (roadmap.scope === "PUBLIC") {

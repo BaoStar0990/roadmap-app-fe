@@ -67,6 +67,7 @@ export default function CreateFeedModal({
       scope: "PUBLIC",
       type: "POST",
       roadmapId: "",
+      image: "",
     }
   );
 
@@ -82,10 +83,17 @@ export default function CreateFeedModal({
       | HTMLInputElement
       | HTMLTextAreaElement
       | { name?: string; id?: string; value: string };
+
     const key = custom ?? target.id ?? target.name;
-    setNewFeed({
-      ...newFeed,
-      [key!]: target.value,
+    setNewFeed((prev) => {
+      const next = { ...prev, [key!]: target.value };
+
+      if (key == "roadmapId") {
+        const image = userRoadmap?.find(r => r && r.id == target.value)?.imageUrl ?? "";
+        return { ...next, image };
+      }
+
+      return next;
     });
 
     if (key == "scope") {
@@ -126,6 +134,7 @@ export default function CreateFeedModal({
         scope: "PUBLIC",
         type: "POST",
         roadmapId: "",
+        image: "",
       });
 
       getFeeds();
@@ -154,6 +163,7 @@ export default function CreateFeedModal({
         scope: "PUBLIC",
         type: "POST",
         roadmapId: "",
+        image: "",
       })
     }
   }, [feed, type]);

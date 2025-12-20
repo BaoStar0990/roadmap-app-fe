@@ -17,7 +17,7 @@ import {
 
 import "@xyflow/react/dist/style.css";
 import "allotment/dist/style.css";
-import { useCallback, useEffect, useContext } from "react";
+import { useCallback, useEffect, useContext, useRef } from "react";
 import {
   ContentNodeTypes,
   CustomeNodeTypes,
@@ -40,6 +40,8 @@ import {
 } from "./utils/convert-data";
 import ResourceNode from "./components/nodes/ResourceNode";
 import { UndoRedoContext } from "./context/UndoRedoContext";
+import { useAutoCapture } from "./hooks/useAutoCapture";
+import { useRoadmapSnapshot } from "./context/RoadmapSnapshotContext";
 
 function RoadmapEditor({
   roadmapId,
@@ -58,6 +60,8 @@ function RoadmapEditor({
   const undoRedoContext = useContext(UndoRedoContext);
   const takeSnapshot = undoRedoContext?.takeSnapshot;
 
+  const isDirtyRef = useRef(false);
+
   const dispatch = useAppDispatch();
 
   const handleNodeClick = (_event: React.MouseEvent, node: Node) => {
@@ -73,6 +77,9 @@ function RoadmapEditor({
   // // thêm trình xử lý sự kiện
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
+      //capture when node change
+      isDirtyRef.current = true;
+
       // Take snapshot before changes for undo/redo
       const hasSignificantChange = changes.some(
         (c) => c.type === "remove" || c.type === "add" || c.type === "position"
@@ -115,6 +122,9 @@ function RoadmapEditor({
 
   const onEdgesChange = useCallback(
     (changes: EdgeChange[]) => {
+      // capture when edge change
+      isDirtyRef.current = true;
+
       // Take snapshot before changes for undo/redo
       const hasSignificantChange = changes.some(
         (c) => c.type === "remove" || c.type === "add"
@@ -317,18 +327,49 @@ function RoadmapEditor({
 
   // Connection line style when dragging to create edge
   const connectionLineStyle = {
-    stroke: '#6366f1',
+    stroke: "#6366f1",
     strokeWidth: 2,
-    strokeDasharray: '5,5',
+    strokeDasharray: "5,5",
   };
 
   const defaultEdgeOptions = {
     style: {
-      stroke: '#64748b',
+      stroke: "#64748b",
       strokeWidth: 2,
     },
-    type: 'smoothstep',
+    type: "smoothstep",
   };
+
+  // capture roadmap
+  const { registerViewport } = useRoadmapSnapshot();
+
+  useEffect(() => {
+    const el = document.querySelector(
+      ".react-flow__viewport"
+    ) as HTMLElement | null;
+
+    console.log("register viewport:", el);
+
+    registerViewport(el);
+
+    return () => {
+      registerViewport(null);
+    };
+  }, []);
+
+  useAutoCapture(5000);
+
+  // pause capture khi tab không active
+  // useEffect(() => {
+  //   const handler = () => {
+  //     if (document.hidden) {
+  //       clearInterval(intervalRef.current!);
+  //     }
+  //   };
+
+  //   document.addEventListener("visibilitychange", handler);
+  //   return () => document.removeEventListener("visibilitychange", handler);
+  // }, []);
 
   return (
     <ReactFlow

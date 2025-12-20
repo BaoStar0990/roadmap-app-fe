@@ -10,6 +10,7 @@ export type FeedResponse = {
     content: string;
     isNotification: boolean;
     roadmapId: string;
+    image: string;
     totalReactions: number;
     totalComments: number;
     reactType: string | null;
@@ -17,6 +18,7 @@ export type FeedResponse = {
     creator?: UserResponse | undefined | null;
     data?: FeedResponse[];
     comments?: CommentResponse[];
+    sharedFeed?: FeedResponse;
     
 
 }

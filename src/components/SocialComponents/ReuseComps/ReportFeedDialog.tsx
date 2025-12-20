@@ -22,6 +22,8 @@ interface ReportDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void,
   feedId: string | null | undefined
+  commentId: string | null | undefined
+  reportType: string | null | undefined
 }
 
 const categories = [
@@ -35,7 +37,7 @@ const categories = [
   "Other"
 ]
 
-export default function FeedReportDialog({ open, onOpenChange, feedId }: ReportDialogProps) {
+export default function FeedReportDialog({ open, onOpenChange, feedId, commentId, reportType }: ReportDialogProps) {
 
   const [reportData, setReportData] = useState<ReportDto | null>({
     type: categories[0],
@@ -50,8 +52,11 @@ export default function FeedReportDialog({ open, onOpenChange, feedId }: ReportD
 
     try {
 
-      if (feedId) {
-        await feedService.reportFeed(feedId, reportData)
+      if (feedId || commentId) {
+        if(feedId && reportType === 'FEED')
+          await feedService.reportFeed(feedId, reportData)
+        else if(commentId && reportType === 'COMMENT')
+          await feedService.reportComment(commentId, reportData)
       }
 
     } catch (error) {

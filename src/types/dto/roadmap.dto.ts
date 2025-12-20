@@ -12,6 +12,7 @@ export type RoadmapResponse = {
   category: RoadmapCategory;
   ownerId: string;
   permission: string;
+  imageUrl?: string;
 };
 
 export type CreateRoadmapRequest = {
