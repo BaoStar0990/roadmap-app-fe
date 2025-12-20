@@ -5,13 +5,16 @@ import App from "./App.tsx";
 import "./index.css";
 import { rootStore } from "./store/store.ts";
 import { BrowserRouter as Router } from "react-router-dom";
+import { RoadmapSnapshotProvider } from "./features/roadmap/context/RoadmapSnapshotProvider.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <Provider store={rootStore}>
     <ReactFlowProvider>
-      <Router>
-        <App />
-      </Router>
+      <RoadmapSnapshotProvider>
+        <Router>
+          <App />
+        </Router>
+      </RoadmapSnapshotProvider>
     </ReactFlowProvider>
   </Provider>
 );
