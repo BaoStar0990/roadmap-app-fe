@@ -3,11 +3,11 @@ import moto from "../../../assets/images/mock-roadmap-image.jpg";
 // import axios from "axios";
 
 const RoadmapLinkImage = ({ url }: { url: string }) => {
-    const [imageUrl, setImageUrl] = useState<string | null>('null');
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
 
     useEffect(() => {
-        setImageUrl(url ?? '')
-    }, [])
+        setImageUrl(url && url.length > 0 ? url : null)
+    }, [url])
 
     // useEffect(() => {
     //     const fetchScreenshot = async () => {
@@ -45,11 +45,14 @@ const RoadmapLinkImage = ({ url }: { url: string }) => {
 
     return (
         <div className="mt-6 rounded-2xl overflow-hidden">
-            {imageUrl ? (
-                <img src={imageUrl || moto} alt="Roadmap image" className="w-full h-auto object-cover" />
-            ) : (
-                <p>Loading preview...</p>
-            )}
+            <img 
+                src={imageUrl || moto} 
+                alt="Roadmap image" 
+                className="w-full h-auto object-cover" 
+                onError={(e) => {
+                    e.currentTarget.src = moto;
+                }}
+            />
         </div>
     );
 };
