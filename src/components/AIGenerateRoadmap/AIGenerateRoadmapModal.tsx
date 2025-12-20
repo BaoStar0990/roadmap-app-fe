@@ -50,7 +50,7 @@ function AIGenerateRoadmapModal({
 
     try {
       const response = await axios.post<AIGeneratedRoadmapResponse>(
-        "http://localhost:8085/roadmap/generate",
+        `${import.meta.env.VITE_ROADMAP_AI_SERVICE}/roadmap/generate`,
         {
           topic: topic.trim(),
           description: description.trim() || `Lộ trình học ${topic.trim()} từ cơ bản đến làm việc thực tế`,

@@ -28,10 +28,8 @@ export function RoadmapSnapshotProvider({
 
     const file = dataURLtoFile(dataUrl, "roadmap.png");
     if (roadmapId) {
-      console.log("call api capture");
       await RoadmapService.updateImageOfRoadmap(roadmapId, file);
     }
-    console.log("asss");
   };
 
   return (
