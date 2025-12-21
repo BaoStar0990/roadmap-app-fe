@@ -136,4 +136,12 @@ export const feedService = {
     const url = `/comments/${commentId}/unreact`;
     return axiosInstance.delete(url);
   },
+  getUserById: (userId: string): Promise<ApiResponse<UserResponse>> => {
+    const url = `/users/${userId}`
+    return axiosInstance.get(url)
+  },
+  getFeedsByUserId: (userId: string): Promise<ApiResponse<FeedResponse>> => {
+    const url = `/feeds/users/${userId}`
+    return axiosInstance.get(url)
+  }
 };

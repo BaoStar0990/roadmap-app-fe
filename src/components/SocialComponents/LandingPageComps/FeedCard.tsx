@@ -384,7 +384,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
       <div className="px-6 py-4 flex items-center justify-between border-b border-slate-700">
         <div className="relative flex items-center gap-3">
           {/* Avatar */}
-          <Link to="/account/profile"
+          <Link to={`/users/${feed.creator?.uid}`}
             ref={buttonRef}
             onMouseEnter={handleUserNameMouseEnter}
             onMouseLeave={handleUserNameMouseLeave}
@@ -403,7 +403,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
             />
           )}
           <div>
-            <Link to="/account/profile">
+            <Link to={`/users/${feed.creator?.uid}`}>
               <h3 className="font-semibold text-white">{`${feed.creator?.firstName} ${feed.creator?.lastName}`}</h3>
             </Link>
 
@@ -533,7 +533,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
               <div className="px-6 py-4 flex items-center justify-between border-b border-slate-700">
                 <div className="relative flex items-center gap-3">
                   {/* Avatar */}
-                  <Link to="/account/profile"
+                  <Link to={`/users/${feed.sharedFeed.creator?.uid}`}
                     ref={buttonRef}
                   // onMouseEnter={handleUserNameMouseEnter}
                   // onMouseLeave={handleUserNameMouseLeave}
@@ -552,7 +552,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                     />
                   )} */}
                   <div>
-                    <Link to="/account/profile">
+                    <Link to={`/users/${feed.sharedFeed.creator?.uid}`}>
                       <h3 className="font-semibold text-white">{`${feed.creator?.firstName} ${feed.creator?.lastName}`}</h3>
                     </Link>
 

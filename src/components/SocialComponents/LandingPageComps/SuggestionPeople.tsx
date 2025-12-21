@@ -97,7 +97,7 @@ const SuggestionPeople = () => {
                     </div>
                     :
                     users.slice(0, 3).map((person) => (
-                        <Link to="/account/profile" key={person.id} style={{ textDecoration: 'none' }}>
+                        <Link to={`/users/${person.uid}`} key={person.id} style={{ textDecoration: 'none' }}>
                             <Paper
                                 className="bg-gray-900 border border-gray-700 p-4 flex items-center justify-between hover:border-gray-600 transition-colors"
                                 sx={{
@@ -208,7 +208,7 @@ const SuggestionPeople = () => {
                                     border-2 border-transparent hover:border-[#4477CE] 
                                     hover:shadow-[0_0_15px_rgba(58,124,165,0.5)]"
                             >
-                                <Link to={`/account/profile`} target="_blank" rel="noopener noreferrer"
+                                <Link to={`/users/${user.uid}`} rel="noopener noreferrer"
                                     className="flex items-center gap-3 flex-1"
                                 >
                                     <Avatar src={user.avatar || chibi} alt={'avatar'} />
