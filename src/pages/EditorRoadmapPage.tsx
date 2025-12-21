@@ -59,46 +59,7 @@ function EditorRoadmapPage() {
   );
   const userId = useAppSelector((state) => state.auth.user.profile?.id);
 
-  // const { getNodes } = useReactFlow();
-  // const imageWidth = 1024;
-  // const imageHeight = 768;
-  // const handleGetRoadmapImage = async () => {
-  //   console.log("capture roadmap");
-  //   const nodesBounds = getNodesBounds(getNodes());
-  //   const viewport = getViewportForBounds(
-  //     nodesBounds,
-  //     imageWidth,
-  //     imageHeight,
-  //     0.5,
-  //     2,
-  //     0
-  //   );
-
-  //   const viewportElement = document.querySelector(
-  //     ".react-flow__viewport"
-  //   ) as HTMLElement | null;
-
-  //   if (!viewportElement) return;
-
-  //   const dataUrl = await toPng(viewportElement, {
-  //     backgroundColor: "#1a365d",
-  //     width: imageWidth,
-  //     height: imageHeight,
-  //     pixelRatio: 2,
-  //     style: {
-  //       width: `${imageWidth}px`,
-  //       height: `${imageHeight}px`,
-  //       transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
-  //     },
-  //   });
-
-  //   const file = dataURLtoFile(dataUrl, "roadmap.png");
-  //   try {
-  //     if (id) await RoadmapService.updateImageOfRoadmap(id, file);
-  //   } catch (err) {
-  //     console.log(err);
-  //   }
-  // };
+  
   // Keyboard shortcut for Undo/Redo
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

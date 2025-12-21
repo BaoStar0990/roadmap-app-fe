@@ -484,163 +484,166 @@ function Dashboard() {
           )}
         </div>
 
-        {/* My Roadmaps Section */}
-        <div className="flex flex-col animate-fade-in-up animate-delay-300">
-          <div className="flex justify-between items-center mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
-                <FaBookOpen className="w-5 h-5 text-white" />
+        {JSON.parse(localStorage.getItem(StorageKeys.PROFILE) || "").role ===
+          USER_ROLES.TEACHER && (
+          <div className="flex flex-col animate-fade-in-up animate-delay-300">
+            <div className="flex justify-between items-center mb-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
+                  <FaBookOpen className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-white text-2xl font-bold">My Roadmaps</h2>
+                  <p className="text-gray-500 text-sm">
+                    Your personal learning paths
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-white text-2xl font-bold">My Roadmaps</h2>
-                <p className="text-gray-500 text-sm">
-                  Your personal learning paths
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="flex items-center bg-[#1a2425] border border-gray-700 rounded-xl px-4 py-2.5 focus-within:border-[#157EFF] transition-colors">
-                <IoSearch className="text-gray-400 w-5 h-5" />
-                <input
-                  type="text"
-                  placeholder="Search my roadmaps..."
-                  className="bg-transparent text-white text-sm ml-2 w-48 focus:outline-none placeholder-gray-500"
-                  onChange={(e) => setSearchMy(e.target.value)}
-                />
-              </div>
-              {JSON.parse(localStorage.getItem(StorageKeys.PROFILE) || "")
-                .role === USER_ROLES.TEACHER && (
-                <>
-                  <button
-                    onClick={() => setShowAIGenerateModal(true)}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-pink-500 text-white rounded-xl font-semibold text-sm hover:from-purple-700 hover:to-pink-600 transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 hover-scale"
-                  >
-                    <HiOutlineSparkles className="w-4 h-4" />
-                    AI Generate
-                  </button>
-                  <button
-                    onClick={() => setShowCreateForm(true)}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover-scale"
-                  >
-                    <FaCirclePlus className="w-4 h-4" />
-                    Create New
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-
-          {isLoading && yourCustomRoadmap.length === 0 ? (
-            <div className="flex justify-center items-center py-20">
-              <div className="flex flex-col items-center gap-3">
-                <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-700 border-t-[#157EFF]"></div>
-                <p className="text-gray-400 text-sm">Loading roadmaps...</p>
-              </div>
-            </div>
-          ) : yourCustomRoadmap.length !== 0 ? (
-            <>
-              <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-5 bg-gradient-to-b from-[#0F1415] to-[#151d1e] rounded-[24px] p-8 border border-gray-800/50 shadow-xl">
-                {yourCustomRoadmap.map((roadmap) => (
-                  <RoadmapItem
-                    roadmap={roadmap}
-                    key={roadmap.id}
-                    owner={myInfor ?? undefined}
-                    variant="owned"
+              <div className="flex items-center gap-3">
+                <div className="flex items-center bg-[#1a2425] border border-gray-700 rounded-xl px-4 py-2.5 focus-within:border-[#157EFF] transition-colors">
+                  <IoSearch className="text-gray-400 w-5 h-5" />
+                  <input
+                    type="text"
+                    placeholder="Search my roadmaps..."
+                    className="bg-transparent text-white text-sm ml-2 w-48 focus:outline-none placeholder-gray-500"
+                    onChange={(e) => setSearchMy(e.target.value)}
                   />
-                ))}
+                </div>
+                {JSON.parse(localStorage.getItem(StorageKeys.PROFILE) || "")
+                  .role === USER_ROLES.TEACHER && (
+                  <>
+                    <button
+                      onClick={() => setShowAIGenerateModal(true)}
+                      className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-pink-500 text-white rounded-xl font-semibold text-sm hover:from-purple-700 hover:to-pink-600 transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 hover-scale"
+                    >
+                      <HiOutlineSparkles className="w-4 h-4" />
+                      AI Generate
+                    </button>
+                    <button
+                      onClick={() => setShowCreateForm(true)}
+                      className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover-scale"
+                    >
+                      <FaCirclePlus className="w-4 h-4" />
+                      Create New
+                    </button>
+                  </>
+                )}
               </div>
+            </div>
 
-              {/* my roadmaps pagination */}
-              <div className="mt-6 flex items-center justify-between gap-4 bg-[#1a2425] rounded-xl p-4 border border-gray-800/50">
-                <div className="text-sm text-gray-400">
-                  {myTotalElements !== null ? (
-                    <span>
-                      Page{" "}
-                      <span className="text-white font-medium">{myPage}</span>{" "}
-                      of{" "}
-                      <span className="text-white font-medium">
-                        {myTotalPages}
-                      </span>{" "}
-                      — Total{" "}
-                      <span className="text-[#00FFD1] font-medium">
-                        {myTotalElements}
-                      </span>{" "}
-                      roadmaps
-                    </span>
-                  ) : (
-                    <span>
-                      Page{" "}
-                      <span className="text-white font-medium">{myPage}</span>{" "}
-                      of{" "}
-                      <span className="text-white font-medium">
-                        {myTotalPages}
-                      </span>
-                    </span>
-                  )}
+            {isLoading && yourCustomRoadmap.length === 0 ? (
+              <div className="flex justify-center items-center py-20">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-700 border-t-[#157EFF]"></div>
+                  <p className="text-gray-400 text-sm">Loading roadmaps...</p>
+                </div>
+              </div>
+            ) : yourCustomRoadmap.length !== 0 ? (
+              <>
+                <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-5 bg-gradient-to-b from-[#0F1415] to-[#151d1e] rounded-[24px] p-8 border border-gray-800/50 shadow-xl">
+                  {yourCustomRoadmap.map((roadmap) => (
+                    <RoadmapItem
+                      roadmap={roadmap}
+                      key={roadmap.id}
+                      owner={myInfor ?? undefined}
+                      variant="owned"
+                    />
+                  ))}
                 </div>
 
-                <div className="flex items-center gap-2 text-white">
-                  <button
-                    onClick={goMyPrev}
-                    disabled={myPage === 1 || isLoading}
-                    className="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700 hover:border-gray-600 transition-colors"
-                  >
-                    <RxTrackPrevious className="w-4 h-4" />
-                  </button>
-
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: myTotalPages }, (_, i) => i + 1)
-                      .slice(
-                        Math.max(0, myPage - 3),
-                        Math.min(myTotalPages, myPage + 2)
-                      )
-                      .map((p) => (
-                        <button
-                          key={p}
-                          onClick={() => setMyPage(p)}
-                          disabled={isLoading}
-                          className={`w-10 h-10 rounded-xl text-sm font-medium flex items-center justify-center transition-all ${
-                            p === myPage
-                              ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-500/30"
-                              : "bg-gray-800 border border-gray-700 hover:bg-gray-700"
-                          }`}
-                        >
-                          {p}
-                        </button>
-                      ))}
+                {/* my roadmaps pagination */}
+                <div className="mt-6 flex items-center justify-between gap-4 bg-[#1a2425] rounded-xl p-4 border border-gray-800/50">
+                  <div className="text-sm text-gray-400">
+                    {myTotalElements !== null ? (
+                      <span>
+                        Page{" "}
+                        <span className="text-white font-medium">{myPage}</span>{" "}
+                        of{" "}
+                        <span className="text-white font-medium">
+                          {myTotalPages}
+                        </span>{" "}
+                        — Total{" "}
+                        <span className="text-[#00FFD1] font-medium">
+                          {myTotalElements}
+                        </span>{" "}
+                        roadmaps
+                      </span>
+                    ) : (
+                      <span>
+                        Page{" "}
+                        <span className="text-white font-medium">{myPage}</span>{" "}
+                        of{" "}
+                        <span className="text-white font-medium">
+                          {myTotalPages}
+                        </span>
+                      </span>
+                    )}
                   </div>
 
-                  <button
-                    onClick={goMyNext}
-                    disabled={myPage === myTotalPages || isLoading}
-                    className="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700 hover:border-gray-600 transition-colors"
-                  >
-                    <RxTrackNext className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-2 text-white">
+                    <button
+                      onClick={goMyPrev}
+                      disabled={myPage === 1 || isLoading}
+                      className="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700 hover:border-gray-600 transition-colors"
+                    >
+                      <RxTrackPrevious className="w-4 h-4" />
+                    </button>
+
+                    <div className="flex items-center gap-1">
+                      {Array.from({ length: myTotalPages }, (_, i) => i + 1)
+                        .slice(
+                          Math.max(0, myPage - 3),
+                          Math.min(myTotalPages, myPage + 2)
+                        )
+                        .map((p) => (
+                          <button
+                            key={p}
+                            onClick={() => setMyPage(p)}
+                            disabled={isLoading}
+                            className={`w-10 h-10 rounded-xl text-sm font-medium flex items-center justify-center transition-all ${
+                              p === myPage
+                                ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-500/30"
+                                : "bg-gray-800 border border-gray-700 hover:bg-gray-700"
+                            }`}
+                          >
+                            {p}
+                          </button>
+                        ))}
+                    </div>
+
+                    <button
+                      onClick={goMyNext}
+                      disabled={myPage === myTotalPages || isLoading}
+                      className="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700 hover:border-gray-600 transition-colors"
+                    >
+                      <RxTrackNext className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
+              </>
+            ) : (
+              <div className="py-16 text-center bg-gradient-to-b from-[#0F1415] to-[#151d1e] rounded-[24px] border border-gray-800/50">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gray-800/50 flex items-center justify-center">
+                  <FaRoad className="w-8 h-8 text-gray-600" />
+                </div>
+                <p className="text-gray-400 text-lg font-medium">
+                  No roadmaps yet
+                </p>
+                <p className="text-gray-500 text-sm mt-1 mb-4">
+                  Create your first roadmap to start learning
+                </p>
+                <button
+                  onClick={() => setShowCreateForm(true)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all"
+                >
+                  <FaCirclePlus className="w-4 h-4" />
+                  Create Your First Roadmap
+                </button>
               </div>
-            </>
-          ) : (
-            <div className="py-16 text-center bg-gradient-to-b from-[#0F1415] to-[#151d1e] rounded-[24px] border border-gray-800/50">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gray-800/50 flex items-center justify-center">
-                <FaRoad className="w-8 h-8 text-gray-600" />
-              </div>
-              <p className="text-gray-400 text-lg font-medium">
-                No roadmaps yet
-              </p>
-              <p className="text-gray-500 text-sm mt-1 mb-4">
-                Create your first roadmap to start learning
-              </p>
-              <button
-                onClick={() => setShowCreateForm(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#157EFF] to-[#0066DD] text-white rounded-xl font-semibold text-sm hover:from-[#1a8aff] hover:to-[#0073f0] transition-all"
-              >
-                <FaCirclePlus className="w-4 h-4" />
-                Create Your First Roadmap
-              </button>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
+        {/* My Roadmaps Section */}
       </div>
     </div>
   );
