@@ -48,7 +48,7 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
         if (type == "Followers") {
           res = await feedService.getUserFollowers(userInfo.uid)
           setUserInfo('totalFollowers', 'INCREASE', res.data?.length)
-        } else {
+        } else if (type == "Friends"){
           res = await feedService.getUserFriends(userInfo.uid)
           setUserInfo('totalFriends', 'INCREASE', res.data?.length)
 
@@ -58,7 +58,7 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
           }
 
         }
-        if (res.data){
+        if (res && res.data){
           setFollowers(res.data)
         }
       }

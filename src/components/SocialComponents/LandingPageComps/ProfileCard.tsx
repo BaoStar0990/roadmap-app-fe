@@ -231,120 +231,120 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
 
             {/* Action Buttons - Show only if not viewing own profile */}
             {currentUser && currentUser.uid !== userInfo?.uid && (
-            <Box
-              sx={{
-                width: "100%",
-                display: "flex",
-                gap: 2,
-                marginTop: 2,
-              }}
-            >
-              <Button
-                fullWidth
-                variant={isFriend ? "outlined" : "contained"}
-                // onClick={handleAddFriend}
-                disabled={loading}
-                startIcon={isFriend ? <PersonRemoveIcon /> : <PersonAddIcon />}
+              <Box
                 sx={{
-                  position: "relative",
-                  overflow: "hidden",
-                  color: "white",
-                  borderColor: isFriend ? "#6b7280" : "transparent",
-                  borderWidth: "2px",
-                  backgroundColor: isFriend ? "transparent" : "var(--primary-color, #4b93ff)",
-                  textTransform: "none",
-                  fontWeight: 600,
-                  fontSize: "14px",
-                  padding: "10px 20px",
-                  borderRadius: "12px",
-                  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-                  boxShadow: isFriend
-                    ? "none"
-                    : "0 4px 12px rgba(75, 147, 255, 0.3)",
-                  "&:hover": {
-                    backgroundColor: isFriend
-                      ? "rgba(107, 114, 128, 0.15)"
-                      : "var(--primary-color-hover, #3a7ae6)",
-                    borderColor: isFriend ? "#9ca3af" : "transparent",
-                    transform: "translateY(-2px)",
+                  width: "100%",
+                  display: "flex",
+                  gap: 2,
+                  marginTop: 2,
+                }}
+              >
+                <Button
+                  fullWidth
+                  variant={isFriend ? "outlined" : "contained"}
+                  // onClick={handleAddFriend}
+                  disabled={loading}
+                  startIcon={isFriend ? <PersonRemoveIcon /> : <PersonAddIcon />}
+                  sx={{
+                    position: "relative",
+                    overflow: "hidden",
+                    color: "white",
+                    borderColor: isFriend ? "#6b7280" : "transparent",
+                    borderWidth: "2px",
+                    backgroundColor: isFriend ? "transparent" : "var(--primary-color, #4b93ff)",
+                    textTransform: "none",
+                    fontWeight: 600,
+                    fontSize: "14px",
+                    padding: "10px 20px",
+                    borderRadius: "12px",
+                    transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
                     boxShadow: isFriend
-                      ? "0 4px 12px rgba(107, 114, 128, 0.2)"
-                      : "0 6px 20px rgba(75, 147, 255, 0.4)",
-                  },
-                  "&:active": {
-                    transform: "translateY(0)",
-                  },
-                  "&::before": {
-                    content: '""',
-                    position: "absolute",
-                    top: 0,
-                    left: "-100%",
-                    width: "100%",
-                    height: "100%",
-                    background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent)",
-                    transition: "left 0.5s",
-                  },
-                  "&:hover::before": {
-                    left: "100%",
-                  },
-                }}
-              >
-                {isFriend ? "Unfriend" : "Add Friend"}
-              </Button>
+                      ? "none"
+                      : "0 4px 12px rgba(75, 147, 255, 0.3)",
+                    "&:hover": {
+                      backgroundColor: isFriend
+                        ? "rgba(107, 114, 128, 0.15)"
+                        : "var(--primary-color-hover, #3a7ae6)",
+                      borderColor: isFriend ? "#9ca3af" : "transparent",
+                      transform: "translateY(-2px)",
+                      boxShadow: isFriend
+                        ? "0 4px 12px rgba(107, 114, 128, 0.2)"
+                        : "0 6px 20px rgba(75, 147, 255, 0.4)",
+                    },
+                    "&:active": {
+                      transform: "translateY(0)",
+                    },
+                    "&::before": {
+                      content: '""',
+                      position: "absolute",
+                      top: 0,
+                      left: "-100%",
+                      width: "100%",
+                      height: "100%",
+                      background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent)",
+                      transition: "left 0.5s",
+                    },
+                    "&:hover::before": {
+                      left: "100%",
+                    },
+                  }}
+                >
+                  {isFriend ? "Unfriend" : "Add Friend"}
+                </Button>
 
-              <Button
-                fullWidth
-                variant={isFollowed ? "outlined" : "contained"}
-                // onClick={handleFollow}
-                disabled={loading}
-                startIcon={isFollowed ? <PersonRemoveIcon /> : <PersonAddAltIcon />}
-                sx={{
-                  position: "relative",
-                  overflow: "hidden",
-                  color: "white",
-                  borderColor: isFollowed ? "#6b7280" : "transparent",
-                  borderWidth: "2px",
-                  backgroundColor: isFollowed ? "transparent" : "var(--primary-color, #4b93ff)",
-                  textTransform: "none",
-                  fontWeight: 600,
-                  fontSize: "14px",
-                  padding: "10px 20px",
-                  borderRadius: "12px",
-                  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-                  boxShadow: isFollowed
-                    ? "none"
-                    : "0 4px 12px rgba(75, 147, 255, 0.3)",
-                  "&:hover": {
-                    backgroundColor: isFollowed
-                      ? "rgba(107, 114, 128, 0.15)"
-                      : "var(--primary-color-hover, #3a7ae6)",
-                    borderColor: isFollowed ? "#9ca3af" : "transparent",
-                    transform: "translateY(-2px)",
+                <Button
+                  fullWidth
+                  variant={isFollowed ? "outlined" : "contained"}
+                  // onClick={handleFollow}
+                  disabled={loading}
+                  startIcon={isFollowed ? <PersonRemoveIcon /> : <PersonAddAltIcon />}
+                  sx={{
+                    position: "relative",
+                    overflow: "hidden",
+                    color: "white",
+                    borderColor: isFollowed ? "#6b7280" : "transparent",
+                    borderWidth: "2px",
+                    backgroundColor: isFollowed ? "transparent" : "var(--primary-color, #4b93ff)",
+                    textTransform: "none",
+                    fontWeight: 600,
+                    fontSize: "14px",
+                    padding: "10px 20px",
+                    borderRadius: "12px",
+                    transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
                     boxShadow: isFollowed
-                      ? "0 4px 12px rgba(107, 114, 128, 0.2)"
-                      : "0 6px 20px rgba(75, 147, 255, 0.4)",
-                  },
-                  "&:active": {
-                    transform: "translateY(0)",
-                  },
-                  "&::before": {
-                    content: '""',
-                    position: "absolute",
-                    top: 0,
-                    left: "-100%",
-                    width: "100%",
-                    height: "100%",
-                    background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent)",
-                    transition: "left 0.5s",
-                  },
-                  "&:hover::before": {
-                    left: "100%",
-                  },
-                }}
-              >
-                {isFollowed ? "Unfollow" : "Follow"}
-              </Button>
-            </Box>
+                      ? "none"
+                      : "0 4px 12px rgba(75, 147, 255, 0.3)",
+                    "&:hover": {
+                      backgroundColor: isFollowed
+                        ? "rgba(107, 114, 128, 0.15)"
+                        : "var(--primary-color-hover, #3a7ae6)",
+                      borderColor: isFollowed ? "#9ca3af" : "transparent",
+                      transform: "translateY(-2px)",
+                      boxShadow: isFollowed
+                        ? "0 4px 12px rgba(107, 114, 128, 0.2)"
+                        : "0 6px 20px rgba(75, 147, 255, 0.4)",
+                    },
+                    "&:active": {
+                      transform: "translateY(0)",
+                    },
+                    "&::before": {
+                      content: '""',
+                      position: "absolute",
+                      top: 0,
+                      left: "-100%",
+                      width: "100%",
+                      height: "100%",
+                      background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent)",
+                      transition: "left 0.5s",
+                    },
+                    "&:hover::before": {
+                      left: "100%",
+                    },
+                  }}
+                >
+                  {isFollowed ? "Unfollow" : "Follow"}
+                </Button>
+              </Box>
             )}
 
             <UserRelationshipCard open={cardOpen.isCardOpen} type={cardOpen.type} onClose={() => setCardOpen({
@@ -352,11 +352,13 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
               isCardOpen: false
             })}
               setUserInfo={(key: string, action: string, total?: number) => {
-                if (action === 'INCREASE') {
-                  setUserInfo({ ...userInfo, [key]: total ?? ++userInfo.totalFriends })
-                }
-                else {
-                  setUserInfo({ ...userInfo, [key]: total ?? --userInfo.totalFriends })
+                if (userInfoState) {
+                  if (action === 'INCREASE') {
+                    setUserInfo({ ...userInfoState, [key]: total ?? ++userInfo.totalFriends })
+                  }
+                  else {
+                    setUserInfo({ ...userInfoState, [key]: total ?? --userInfo.totalFriends })
+                  }
                 }
               }}
             />

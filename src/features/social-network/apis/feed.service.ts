@@ -40,7 +40,7 @@ export const feedService = {
     const url = `/feeds`;
     return axiosInstance.post(url, body);
   },
-  updateFeed: (feedId: string, body: { title: string; content: string; scope: string; type?: string; roadmapId?: string; }): Promise<ApiResponse<FeedResponse>> => {
+  updateFeed: (feedId: string, body: { title: string; content: string; scope: string; type?: string; roadmapId?: string; image?: string; }): Promise<ApiResponse<FeedResponse>> => {
     const url = `/feeds/${feedId}`;
     return axiosInstance.put(url, body);
   },
