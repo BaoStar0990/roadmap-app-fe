@@ -11,7 +11,7 @@ export function useSwitchTabDetect(onReturn: OnReturnCallback): void {
         // Start timer when user leaves the tab
         timeoutId = setTimeout(() => {
           onReturn();
-        }, 30000);
+        }, 15000);
       } else {
         // Clear timeout if user returns before 30s
         if (timeoutId) {

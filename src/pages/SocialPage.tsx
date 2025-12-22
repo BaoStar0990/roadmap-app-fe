@@ -27,10 +27,10 @@ import { useSwitchTabDetect } from "../hooks/switch-tab.hook";
 export default function SocialPage() {
 
   useSwitchTabDetect(() => {
-    
+
     console.log("User returned to the website");
     getFeeds()
-    
+
   });
 
   //Get current user
@@ -138,6 +138,9 @@ export default function SocialPage() {
       if (feed.creator && feed.creator.uid == uid) {
         feed.creator.isFollowed = status
       }
+      if(feed.sharedFeed && feed.sharedFeed.creator?.uid == uid){
+        feed.sharedFeed.creator.isFollowed = status
+      }
       return feed
     }))
   }
@@ -180,34 +183,39 @@ export default function SocialPage() {
           {/* Left Sidebar */}
           <div className="hidden md:block md:col-span-1">
             <div className="sticky top-6 space-y-4">
-              <ProfileCard userInfo={userInfo}/>
-              <OptionMenu getFeeds={() => getFeeds()} userInfo={userInfo}/>
+              <ProfileCard userInfo={userInfo} />
+              <OptionMenu getFeeds={() => getFeeds()} userInfo={userInfo} />
             </div>
           </div>
 
           {/* Center Feed */}
-            <div className="md:col-span-2 lg:col-span-2 overflow-y-auto scrollbar-hide h-screen space-y-4 pr-2">
-              {feeds && feeds.length > 0
-              ? feeds.map((feed) => (
-                <FeedCard
-                  key={feed.id}
-                  feed={feed}
-                  handleLike={(reaction) => {
-                    setReaction(reaction)
-                  }}
-                  getFeeds={() => getFeeds()}
-                  onOpenDetail={(feed?: FeedResponse) => {
-                    if (!feed) return
-                    setSelectedFeed(feed)
-                  }}
-                  setDetailOpen={(isOpen: boolean) => setDetailOpen(isOpen)}
-                  openDetail={detailOpen}
-                  selectedFeed={selectedFeed}
-                  handleFriendRequest={handleFriendRequest}
-                  handleFollow={handleFollow}
-                  updateFriendStatus={updateFriendStatus}
-                />
-              ))
+          <div className="md:col-span-2 lg:col-span-2 overflow-y-auto scrollbar-hide h-screen space-y-4 pr-2">
+            {feeds
+              ? feeds.length > 0
+                ?
+                feeds.map((feed) => (
+                  <FeedCard
+                    key={feed.id}
+                    feed={feed}
+                    handleLike={(reaction) => {
+                      setReaction(reaction)
+                    }}
+                    getFeeds={() => getFeeds()}
+                    onOpenDetail={(feed?: FeedResponse) => {
+                      if (!feed) return
+                      setSelectedFeed(feed)
+                    }}
+                    setDetailOpen={(isOpen: boolean) => setDetailOpen(isOpen)}
+                    openDetail={detailOpen}
+                    selectedFeed={selectedFeed}
+                    handleFriendRequest={handleFriendRequest}
+                    handleFollow={handleFollow}
+                    updateFriendStatus={updateFriendStatus}
+                  />
+                ))
+                : <Typography variant="h6" sx={{ color: 'var(--text-primary)', textAlign: 'center', marginTop: '20px' }}>
+                  No feeds available.
+                </Typography>
               :
               <div className="max-w-2xl mx-auto bg-gray-900 rounded-lg overflow-hidden">
                 <div className="p-4">
@@ -252,9 +260,6 @@ export default function SocialPage() {
                   <div className="h-8 w-20 bg-gray-700 rounded animate-pulse"></div>
                 </div>
               </div>
-              // <Typography variant="h6" sx={{ color: 'var(--text-primary)', textAlign: 'center', marginTop: '20px' }}>
-              //   No feeds available.
-              // </Typography>
             }
           </div>
 

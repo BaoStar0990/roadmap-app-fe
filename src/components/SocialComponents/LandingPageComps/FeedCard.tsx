@@ -240,11 +240,20 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
   const followUser = async (userId: string | undefined) => {
 
     try {
-      const res = feed.creator?.isFollowed ? await feedService.unfollowUser(userId!, { requestType: "FOLLOW" }) : await feedService.followUser(userId!, { requestType: "FOLLOW" });
-      console.log("Response Follow User:", res)
+      if (userId) {
+        const res = feed.creator?.isFollowed || (feed.sharedFeed && feed.sharedFeed.creator?.isFollowed) ? await feedService.unfollowUser(userId!, { requestType: "FOLLOW" }) : await feedService.followUser(userId!, { requestType: "FOLLOW" });
+        console.log("Response Follow User:", res)
 
-      if (handleFollow && userId) {
-        handleFollow(userId, !feed.creator?.isFollowed)
+        if (handleFollow) {
+          if (feed.creator?.isFollowed != null) {
+            console.log("Feed called")
+            handleFollow(userId, !feed.creator?.isFollowed)
+          }
+          else if (feed.sharedFeed?.creator?.isFollowed != null) {
+            console.log("Share Feed called")
+            handleFollow(userId, !feed.sharedFeed?.creator?.isFollowed)
+          }
+        }
       }
 
     } catch (error) {
@@ -512,18 +521,21 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
             <RoadmapLinkImage url={feed.image && feed.image.length > 0 ? feed.image : ``} />
 
             {/* CTA Button */}
-            <Link
-              to={`/roadmap/${feed.roadmapId}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <button
-                className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition disabled:bg-gray-400 disabled:cursor-not-allowed"
-                disabled={!feed.roadmapId}
+            {
+              feed.roadmapId &&
+              <Link
+                to={`/roadmap/${feed.roadmapId}`}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                Link to roadmap
-              </button>
-            </Link>
+                <button
+                  className="w-full mt-4 bg-slate-700 cursor-pointer hover:bg-slate-600 text-white font-medium py-3 rounded-full transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+                  disabled={!feed.roadmapId}
+                >
+                  Link to roadmap
+                </button>
+              </Link>
+            }
           </>
 
           :
@@ -571,9 +583,9 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  {userInfo?.uid != feed?.creator?.uid &&
-                    <button onClick={() => followUser(feed.creator?.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed">
-                      {!feed.creator?.isFollowed ? "+ Follow" : "Unfollow"}
+                  {feed.sharedFeed && userInfo?.uid != feed?.sharedFeed.creator?.uid &&
+                    <button onClick={() => followUser(feed.sharedFeed?.creator?.uid)} className="text-blue-400 font-medium hover:text-blue-300 cursor-pointer transition disabled:opacity-50 disabled:cursor-not-allowed">
+                      {!feed.sharedFeed?.creator?.isFollowed ? "+ Follow" : "Unfollow"}
                     </button>
                   }
                 </div>
@@ -747,7 +759,9 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                 <div className="space-y-4">
                   {/* Parent Comment */}
                   <div className="flex gap-3">
-                    <img className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" src={comment.creator?.avatar ? comment.creator?.avatar.length > 0 ? comment.creator?.avatar : chibi : chibi} />
+                    <Link to={`/users/${comment.creator?.uid}`}>
+                      <img className="w-8 h-8 rounded-full bg-slate-700 flex-shrink-0" src={comment.creator?.avatar ? comment.creator?.avatar.length > 0 ? comment.creator?.avatar : chibi : chibi} />
+                    </Link>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 justify-between">
                         <div className="flex items-center gap-2">
@@ -797,6 +811,12 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                               </span>
                             </IconButton>
                           </>}
+                        {comment.totalReactions > 0 && (
+                          <span className="text-xs text-slate-400 -ml-2">
+                            {comment.totalReactions}
+                          </span>
+                        )}
+
 
                         <IconButton
                           size="small"
@@ -838,7 +858,9 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                           {comment.replies.map((reply: CommentResponse) => (
                             <div key={reply.id}>
                               <div className="flex gap-3">
-                                <img className="w-7 h-7 rounded-full bg-slate-700 flex-shrink-0" src={reply.creator?.avatar ? reply.creator?.avatar.length > 0 ? reply.creator?.avatar : chibi : chibi} />
+                                <Link to={`/users/${reply.creator?.uid}`}>
+                                  <img className="w-7 h-7 rounded-full bg-slate-700 flex-shrink-0" src={reply.creator?.avatar ? reply.creator?.avatar.length > 0 ? reply.creator?.avatar : chibi : chibi} />
+                                </Link>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center gap-2 justify-between">
                                     <div className="flex items-center gap-2">
@@ -886,6 +908,11 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                           </span>
                                         </IconButton>
                                       </>}
+                                    {reply.totalReactions > 0 && (
+                                      <span className="text-xs text-slate-400 -ml-2">
+                                        {reply.totalReactions}
+                                      </span>
+                                    )}
 
                                     <IconButton
                                       size="small"
@@ -926,7 +953,9 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                     <div className="mt-4 space-y-4 pl-6 border-l-2 border-slate-600">
                                       {reply.replies.map((subReply: CommentResponse) => (
                                         <div key={subReply.id} className="flex gap-3">
-                                          <img className="w-6 h-6 rounded-full bg-slate-700 flex-shrink-0" src={subReply.creator?.avatar ? subReply.creator?.avatar.length > 0 ? subReply.creator?.avatar : chibi : chibi} />
+                                          <Link to={`/users/${subReply.creator?.uid}`}>
+                                            <img className="w-6 h-6 rounded-full bg-slate-700 flex-shrink-0" src={subReply.creator?.avatar ? subReply.creator?.avatar.length > 0 ? subReply.creator?.avatar : chibi : chibi} />
+                                          </Link>
                                           <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2 justify-between">
                                               <div className="flex items-center gap-2">
@@ -943,6 +972,42 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                               </IconButton>
                                             </div>
                                             <p className="text-slate-300 text-sm mt-1 break-words">{subReply.content}</p>
+
+                                            <div className="flex items-center gap-2 mt-2">
+                                              {!subReply.reactType
+                                                ? <>
+                                                  <IconButton
+                                                    size="small"
+                                                    onClick={() => handleCommentReaction(subReply.id, { feedId: feed.id, emoji: "👍", label: "LIKE" })}
+                                                    className="text-slate-400 hover:text-white transition-all duration-300 [&:hover_svg]:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+                                                    sx={{ padding: "4px" }}
+                                                  >
+                                                    <ThumbUpOffAltIcon sx={{ fontSize: 16, color: 'var(--text-primary)' }} />
+                                                  </IconButton>
+                                                </>
+                                                : <>
+                                                  <IconButton
+                                                    size="small"
+                                                    onClick={() => handleCommentReaction(subReply.id, { feedId: feed.id, emoji: null, label: null })}
+                                                    className="transition-all duration-300 hover:scale-110"
+                                                    sx={{
+                                                      padding: "6px",
+                                                      '&:hover': {
+                                                        filter: 'drop-shadow(0 0 8px rgba(255, 255, 255, 0.6))',
+                                                      }
+                                                    }}
+                                                  >
+                                                    <span className="text-base leading">
+                                                      {reactions.find(r => r.label === comment.reactType)?.emoji ?? '👍'}
+                                                    </span>
+                                                  </IconButton>
+                                                </>}
+                                              {subReply.totalReactions > 0 && (
+                                                <span className="text-xs text-slate-400 -ml-2">
+                                                  {subReply.totalReactions}
+                                                </span>
+                                              )}
+                                            </div>
                                           </div>
                                         </div>
                                       ))}

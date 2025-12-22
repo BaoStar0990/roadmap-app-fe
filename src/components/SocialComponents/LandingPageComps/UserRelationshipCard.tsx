@@ -14,10 +14,11 @@ interface FollowersModalProps {
   type: string
   onClose: () => void
   setUserInfo: (key: string, action: string, total?: number) => void
+  userInfoById?: UserResponse
 }
 
 
-export default function UserRelationshipCard({ open, type, onClose, setUserInfo }: FollowersModalProps) {
+export default function UserRelationshipCard({ open, type, onClose, setUserInfo, userInfoById }: FollowersModalProps) {
   const [followers, setFollowers] = useState<UserResponse[]>([])
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -48,7 +49,7 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
         if (type == "Followers") {
           res = await feedService.getUserFollowers(userInfo.uid)
           setUserInfo('totalFollowers', 'INCREASE', res.data?.length)
-        } else if (type == "Friends"){
+        } else if (type == "Friends") {
           res = await feedService.getUserFriends(userInfo.uid)
           setUserInfo('totalFriends', 'INCREASE', res.data?.length)
 
@@ -58,7 +59,23 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
           }
 
         }
-        if (res && res.data){
+        if (res && res.data) {
+          setFollowers(res.data)
+        }
+      }
+      else if (userInfoById) {
+        let res;
+        if (type == "Followers") {
+          res = await feedService.getUserFollowers(userInfoById.uid)
+          setUserInfo('totalFollowers', 'INCREASE', res.data?.length)
+        } else if (type == "Friends") {
+          res = await feedService.getUserFriends(userInfoById.uid)
+          setUserInfo('totalFriends', 'INCREASE', res.data?.length)
+
+          setFriendRequests([])
+
+        }
+        if (res && res.data) {
           setFollowers(res.data)
         }
       }
@@ -156,23 +173,26 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
               <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />
             )}
           </button>
-          <button
-            onClick={() => setActiveTab('requests')}
-            className={`flex-1 py-3 text-sm font-medium transition-colors relative hover:cursor-pointer ${activeTab === 'requests'
-              ? 'text-white'
-              : 'text-gray-400 hover:text-gray-300'
-              }`}
-          >
-            Requests
-            {friendRequests && friendRequests.length > 0 && (
-              <span className="ml-1 px-1.5 ml-3 py-0.5 text-xs bg-red-500 text-white rounded-full">
-                {friendRequests.length}
-              </span>
-            )}
-            {activeTab === 'requests' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />
-            )}
-          </button>
+          {
+            !userInfoById &&
+            <button
+              onClick={() => setActiveTab('requests')}
+              className={`flex-1 py-3 text-sm font-medium transition-colors relative hover:cursor-pointer ${activeTab === 'requests'
+                ? 'text-white'
+                : 'text-gray-400 hover:text-gray-300'
+                }`}
+            >
+              Requests
+              {friendRequests && friendRequests.length > 0 && (
+                <span className="ml-1 px-1.5 ml-3 py-0.5 text-xs bg-red-500 text-white rounded-full">
+                  {friendRequests.length}
+                </span>
+              )}
+              {activeTab === 'requests' && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />
+              )}
+            </button>
+          }
         </div>
       }
 
@@ -243,20 +263,20 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
 
                       {/* Unfriend Icon Button */}
                       {
-                        type === 'Friends' && 
+                        type === 'Friends' &&
                         <IconButton
-                        onClick={() => handleUnfriend(follower.uid)}
-                        size="small"
-                        sx={{
-                          color: 'rgba(255, 255, 255, 0.7)',
-                          '&:hover': {
-                            color: '#ef4444',
-                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                          },
-                        }}
-                      >
-                        <PersonRemove fontSize="small" />
-                      </IconButton>
+                          onClick={() => handleUnfriend(follower.uid)}
+                          size="small"
+                          sx={{
+                            color: 'rgba(255, 255, 255, 0.7)',
+                            '&:hover': {
+                              color: '#ef4444',
+                              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            },
+                          }}
+                        >
+                          <PersonRemove fontSize="small" />
+                        </IconButton>
                       }
                     </div>
                   ))
@@ -274,7 +294,7 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
                       className="flex items-center justify-between px-4 py-2 hover:bg-white/5 transition-colors"
                     >
                       <div className="flex items-center gap-3 flex-1">
-                        <Avatar src={chibi} alt={follower.username} sx={{ width: 44, height: 44 }} />
+                        <Avatar src={follower.avatar ?? chibi} alt={follower.username} sx={{ width: 44, height: 44 }} />
                         <div className="flex flex-col min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="text-white text-sm font-medium">{`${follower.firstName} ${follower.lastName}`}</span>

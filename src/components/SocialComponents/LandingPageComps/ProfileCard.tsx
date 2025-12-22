@@ -14,6 +14,7 @@ import { useApi } from "../../../context/providers/useApi";
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import PersonRemoveIcon from '@mui/icons-material/PersonRemove';
 import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
+import { feedService } from "../../../features/social-network/apis/feed.service";
 
 interface OpenCard {
   type: string,
@@ -53,7 +54,7 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
     }
   }, [userInfo, currentUser])
 
-  // //Handle add friend
+  //Handle add friend
   // const handleAddFriend = async () => {
   //   try {
   //     setLoading(true)
@@ -71,23 +72,25 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
   //   }
   // }
 
-  // //Handle follow
-  // const handleFollow = async () => {
-  //   try {
-  //     setLoading(true)
-  //     if (isFollowed) {
-  //       await feedService.unfollowUser(userInfo?.uid!, { requestType: 'FOLLOW' })
-  //       setIsFollowed(false)
-  //     } else {
-  //       await feedService.followUser(userInfo?.uid!, { requestType: 'FOLLOW' })
-  //       setIsFollowed(true)
-  //     }
-  //   } catch (error) {
-  //     console.log(error)
-  //   } finally {
-  //     setLoading(false)
-  //   }
-  // }
+  //Handle follow
+  const handleFollow = async () => {
+    try {
+      setLoading(true)
+      if(userInfo?.uid){
+        if (isFollowed) {
+        await feedService.unfollowUser(userInfo?.uid, { requestType: 'FOLLOW' })
+        setIsFollowed(false)
+      } else {
+        await feedService.followUser(userInfo?.uid, { requestType: 'FOLLOW' })
+        setIsFollowed(true)
+      }
+      }
+    } catch (error) {
+      console.log(error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <>
@@ -230,7 +233,7 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
             </Box>
 
             {/* Action Buttons - Show only if not viewing own profile */}
-            {currentUser && currentUser.uid !== userInfo?.uid && (
+            {currentUser && currentUser.uid != userInfo?.uid && (
               <Box
                 sx={{
                   width: "100%",
@@ -295,7 +298,7 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
                 <Button
                   fullWidth
                   variant={isFollowed ? "outlined" : "contained"}
-                  // onClick={handleFollow}
+                  onClick={handleFollow}
                   disabled={loading}
                   startIcon={isFollowed ? <PersonRemoveIcon /> : <PersonAddAltIcon />}
                   sx={{
@@ -361,6 +364,7 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
                   }
                 }
               }}
+              userInfoById={userInfo}
             />
           </Paper>
           :
