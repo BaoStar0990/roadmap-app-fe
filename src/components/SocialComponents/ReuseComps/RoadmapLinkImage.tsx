@@ -45,14 +45,17 @@ const RoadmapLinkImage = ({ url }: { url: string }) => {
 
     return (
         <div className="mt-6 rounded-2xl overflow-hidden">
-            <img 
-                src={imageUrl || moto} 
+            {imageUrl && imageUrl.length > 0
+            ? <img 
+                src={imageUrl} 
                 alt="Roadmap image" 
                 className="w-full h-auto object-cover" 
                 onError={(e) => {
                     e.currentTarget.src = moto;
                 }}
             />
+            : <></>
+            }
         </div>
     );
 };
