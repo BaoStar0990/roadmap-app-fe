@@ -14,6 +14,7 @@ import SocialNetwork from "../pages/SocialPage";
 import ViewRoadmapPage from "../pages/ViewRoadmapPage";
 import ProtectedRoute from "./ProtectedRoute";
 import UserProvider from "../context/providers/UserContextProvider";
+import UserProfile from "../pages/UserProfile";
 
 function AppRoute() {
   return (
@@ -64,6 +65,12 @@ function AppRoute() {
                   <SocialNetwork />
                 </UserProvider>
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/users/:userId"
+            element={
+              <UserProfile/>
             }
           />
           <Route path="/forbidden" element={<Forbidden />} />

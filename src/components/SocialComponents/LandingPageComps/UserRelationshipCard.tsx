@@ -7,6 +7,7 @@ import { useApi } from "../../../context/providers/useApi"
 import { feedService } from "../../../features/social-network/apis/feed.service"
 import type { UserResponse } from "../../../types/dto/user.dto"
 import { CheckIcon } from "lucide-react"
+import { Link } from "react-router-dom"
 
 interface FollowersModalProps {
   open: boolean
@@ -47,7 +48,7 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
         if (type == "Followers") {
           res = await feedService.getUserFollowers(userInfo.uid)
           setUserInfo('totalFollowers', 'INCREASE', res.data?.length)
-        } else {
+        } else if (type == "Friends"){
           res = await feedService.getUserFriends(userInfo.uid)
           setUserInfo('totalFriends', 'INCREASE', res.data?.length)
 
@@ -57,7 +58,7 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
           }
 
         }
-        if (res.data){
+        if (res && res.data){
           setFollowers(res.data)
         }
       }
@@ -228,7 +229,9 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo 
                       className="flex items-center justify-between px-4 py-2 hover:bg-white/5 transition-colors"
                     >
                       <div className="flex items-center gap-3 flex-1">
-                        <Avatar src={follower.avatar ?? chibi} alt={follower.username} sx={{ width: 44, height: 44 }} />
+                        <Link to={`/users/${follower.uid}`}>
+                          <Avatar src={follower.avatar ?? chibi} alt={follower.username} sx={{ width: 44, height: 44 }} />
+                        </Link>
                         <div className="flex flex-col min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="text-white text-sm font-medium">{`${follower.firstName} ${follower.lastName}`}</span>

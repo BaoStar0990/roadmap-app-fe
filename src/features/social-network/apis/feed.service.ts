@@ -40,7 +40,7 @@ export const feedService = {
     const url = `/feeds`;
     return axiosInstance.post(url, body);
   },
-  updateFeed: (feedId: string, body: { title: string; content: string; scope: string; type?: string; roadmapId?: string; }): Promise<ApiResponse<FeedResponse>> => {
+  updateFeed: (feedId: string, body: { title: string; content: string; scope: string; type?: string; roadmapId?: string; image?: string; }): Promise<ApiResponse<FeedResponse>> => {
     const url = `/feeds/${feedId}`;
     return axiosInstance.put(url, body);
   },
@@ -136,4 +136,12 @@ export const feedService = {
     const url = `/comments/${commentId}/unreact`;
     return axiosInstance.delete(url);
   },
+  getUserById: (userId: string): Promise<ApiResponse<UserResponse>> => {
+    const url = `/users/${userId}`
+    return axiosInstance.get(url)
+  },
+  getFeedsByUserId: (userId: string): Promise<ApiResponse<FeedResponse>> => {
+    const url = `/feeds/users/${userId}`
+    return axiosInstance.get(url)
+  }
 };

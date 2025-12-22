@@ -22,8 +22,16 @@ import { getUserRoadmap } from '../store/slices/roadmap/userRoadmapSlice.slice'
 import { useNavigate } from "react-router-dom";
 import { setNavigator } from "../helper/NavigateHelper";
 import { useApi } from "../context/providers/useApi";
+import { useSwitchTabDetect } from "../hooks/switch-tab.hook";
 
 export default function SocialPage() {
+
+  useSwitchTabDetect(() => {
+    
+    console.log("User returned to the website");
+    getFeeds()
+    
+  });
 
   //Get current user
   const context = useApi();
@@ -48,20 +56,22 @@ export default function SocialPage() {
   //Handle feed reaction
   const handleLike = async (newReaction: Reaction | null, prevReaction: Reaction | null) => {
 
+    console.log(prevReaction)
+
     if (feeds === undefined) return;
     for (const feed of feeds) {
       if (feed.id === newReaction?.feedId) {
         if (reaction?.emoji && reaction?.label) {
           await feedService.reactFeed(newReaction.feedId, { type: reaction.label });
-          if ((!prevReaction?.emoji && newReaction.emoji) || (prevReaction?.emoji && !newReaction.emoji)) {
+          // if ((!prevReaction?.emoji && newReaction.emoji) || (prevReaction?.emoji && !newReaction.emoji)) {
+          if (!feed.reactType) {
             setFeeds(
               feeds.map((feed: FeedResponse) =>
                 feed.id === reaction.feedId ? feed.reactType ? feed : { ...feed, totalReactions: ++feed.totalReactions } : feed
               )
             );
-            setSelectedFeed(feeds.find((f: FeedResponse) => f.id === newReaction.feedId)!)
-
           }
+          setSelectedFeed(feeds.find((f: FeedResponse) => f.id === newReaction.feedId)!)
         }
         else {
           await feedService.unreactFeed(newReaction.feedId);

@@ -384,7 +384,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
       <div className="px-6 py-4 flex items-center justify-between border-b border-slate-700">
         <div className="relative flex items-center gap-3">
           {/* Avatar */}
-          <Link to="/account/profile"
+          <Link to={`/users/${feed.creator?.uid}`}
             ref={buttonRef}
             onMouseEnter={handleUserNameMouseEnter}
             onMouseLeave={handleUserNameMouseLeave}
@@ -403,7 +403,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
             />
           )}
           <div>
-            <Link to="/account/profile">
+            <Link to={`/users/${feed.creator?.uid}`}>
               <h3 className="font-semibold text-white">{`${feed.creator?.firstName} ${feed.creator?.lastName}`}</h3>
             </Link>
 
@@ -411,6 +411,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
               onClick={() => {
                 onOpenDetail(feed)
                 setDetailOpen(true)
+                setCommentList([])
               }}
               className={`text-sm text-slate-400 ${!openDetail ? 'hover:underline' : ''} hover:cursor-pointer bg-none border-none p-0 text-left`}
 
@@ -508,7 +509,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
           <>
             {/* Image Section */}
-            <RoadmapLinkImage url={feed.image && feed.image.length > 0 ? feed.image :  `https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
+            <RoadmapLinkImage url={feed.image && feed.image.length > 0 ? feed.image : ``} />
 
             {/* CTA Button */}
             <Link
@@ -533,7 +534,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
               <div className="px-6 py-4 flex items-center justify-between border-b border-slate-700">
                 <div className="relative flex items-center gap-3">
                   {/* Avatar */}
-                  <Link to="/account/profile"
+                  <Link to={`/users/${feed.sharedFeed.creator?.uid}`}
                     ref={buttonRef}
                   // onMouseEnter={handleUserNameMouseEnter}
                   // onMouseLeave={handleUserNameMouseLeave}
@@ -552,19 +553,20 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                     />
                   )} */}
                   <div>
-                    <Link to="/account/profile">
-                      <h3 className="font-semibold text-white">{`${feed.creator?.firstName} ${feed.creator?.lastName}`}</h3>
+                    <Link to={`/users/${feed.sharedFeed.creator?.uid}`}>
+                      <h3 className="font-semibold text-white">{`${feed.sharedFeed.creator?.firstName} ${feed.sharedFeed.creator?.lastName}`}</h3>
                     </Link>
 
                     <button
                       onClick={() => {
-                        onOpenDetail(feed)
+                        onOpenDetail(feed.sharedFeed)
                         setDetailOpen(true)
+                        setCommentList([])
                       }}
                       className={`text-sm text-slate-400 ${!openDetail ? 'hover:underline' : ''} hover:cursor-pointer bg-none border-none p-0 text-left`}
 
                     >
-                      {timeDistance(feed?.createdDate)}
+                      {timeDistance(feed.sharedFeed?.createdDate)}
                     </button>
                   </div>
                 </div>
@@ -587,7 +589,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
 
                 {/* Image Section */}
-                <RoadmapLinkImage url={feed.sharedFeed.image && feed.sharedFeed.image.length > 0 ? feed.sharedFeed.image :  `https://memapp.vercel.app/roadmap/6919088d33a225dfb490a79d`} />
+                <RoadmapLinkImage url={feed.sharedFeed.image && feed.sharedFeed.image.length > 0 ? feed.sharedFeed.image : ``} />
 
                 {/* CTA Button */}
                 <Link
@@ -619,16 +621,19 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
           </div>
           <span className="text-sm">{feed.totalReactions}</span>
         </div>
-        <button
-          onClick={() => {
-            onOpenDetail(feed)
-            setDetailOpen(true)
-          }}
-          className={`text-sm text-slate-400 ${!openDetail ? 'hover:underline' : ''} hover:cursor-pointer bg-none border-none p-0 text-left`}
+        {!openDetail &&
+          <button
+            onClick={() => {
+              onOpenDetail(feed)
+              setDetailOpen(true)
+              setCommentList([])
+            }}
+            className={`text-sm text-slate-400 ${!openDetail ? 'hover:underline' : ''} hover:cursor-pointer bg-none border-none p-0 text-left`}
 
-        >
-          {feed.totalComments} comments
-        </button>
+          >
+            {feed.totalComments} comments
+          </button>
+        }
       </div>
 
       {/* Action Buttons */}
@@ -930,7 +935,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                               </div>
                                               <IconButton
                                                 size="small"
-                                                // onClick={(e) => handleCommentMenuOpen(e, { id: subReply.id, content: subReply.content, uid: subReply.creator?.uid })}
+                                                onClick={(e) => handleCommentMenuOpen(e, { id: subReply.id, content: subReply.content, uid: subReply.creator?.uid })}
                                                 className="text-slate-400 hover:text-white"
                                                 sx={{ padding: "4px" }}
                                               >

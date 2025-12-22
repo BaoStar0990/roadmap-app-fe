@@ -111,6 +111,7 @@ export default function CreateFeedModal({
             content: newFeed.content,
             scope: newFeed.scope,
             roadmapId: newFeed.roadmapId,
+            image: newFeed.image,
           });
         }
         else {
