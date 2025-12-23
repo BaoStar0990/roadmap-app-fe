@@ -6,7 +6,6 @@ import { Bookmark, Add, People, Notifications } from "@mui/icons-material"
 import CreateFeedModal from "../CreateFeedComps/CreateFeedModal"
 import UserRelationshipCard from "./UserRelationshipCard"
 import type { UserResponse } from "../../../types/dto/user.dto"
-import { useEdges } from "@xyflow/react"
 
 interface OpenCard {
   type: string,
