@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useDeferredValue } from "react";
 
 import {
+  Avatar,
   Card,
   CardContent,
   Typography,
@@ -23,9 +24,92 @@ import { useNavigate } from "react-router-dom";
 import { setNavigator } from "../helper/NavigateHelper";
 import { useApi } from "../context/providers/useApi";
 import { useSwitchTabDetect } from "../hooks/switch-tab.hook";
+import { Search, X } from "lucide-react";
+import type { UserResponse } from "../types/dto/user.dto";
+
+import chibi from '../assets/images/chibi.jpg'
 
 export default function SocialPage() {
 
+  /**Search bar */
+
+  const [searchValue, setSearchValue] = useState('');
+  const [filteredResults, setFilteredResults] = useState<UserResponse[]>([]);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  // Debounced API call
+  useEffect(() => {
+    if (!searchValue.trim()) {
+      setFilteredResults([]);
+      setShowDropdown(false);
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+
+    const debounceTimer = setTimeout(() => {
+      // Simulated API call
+      fetchSearchResults(searchValue);
+    }, 500); // 500ms debounce delay
+
+    return () => clearTimeout(debounceTimer);
+  }, [searchValue]);
+
+  // Simulated API call function
+  const fetchSearchResults = async (query: string) => {
+    try {
+
+      const res = await feedService.searchUsers(query)
+
+      if (res.data) {
+        setFilteredResults(res.data);
+        setShowDropdown(true);
+        setIsLoading(false);
+      }
+
+    } catch (error) {
+      console.error('API call failed:', error);
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent): void => {
+      const target = event.target;
+
+      if (
+        dropdownRef.current &&
+        target instanceof Node &&
+        !dropdownRef.current.contains(target)
+      ) {
+        setShowDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const handleClear = () => {
+    setSearchValue('');
+    setShowDropdown(false);
+  };
+
+  const handleSelectItem = (uid: string) => {
+    navigate(`/users/${uid}`)
+    // setSearchValue(item.title);
+    setShowDropdown(false);
+  };
+
+  /** */
+
+  //Debounce for get feeds
   useSwitchTabDetect(() => {
 
     console.log("User returned to the website");
@@ -216,6 +300,70 @@ export default function SocialPage() {
   return (
     <div className="min-h-screen">
       <div className="mx-auto max-w-7xl px-4 py-6">
+
+        {/* Searchbar */}
+        <div className="mb-8 w-full relative"
+        ref={dropdownRef}
+        >
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+              <Search className="text-gray-400" size={20} />
+            </div>
+            <input
+              type="text"
+              placeholder="Explore more about our community..."
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              onFocus={() => searchValue && setShowDropdown(true)}
+              className="w-full pl-12 pr-12 py-3 bg-gray-900 border border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-white placeholder-gray-400"
+            />
+            {searchValue && (
+              <button
+                onClick={handleClear}
+                className="absolute inset-y-0 right-0 flex items-center pr-4 hover:opacity-70 transition-opacity"
+              >
+                <X className="text-gray-400" size={18} />
+              </button>
+            )}
+          </div>
+
+          {/* Search Result */}
+          {showDropdown && isLoading && (
+            <div className="absolute w-full mt-2 bg-gray-900 rounded-xl shadow-lg border border-gray-700 p-4 z-10">
+              <p className="text-gray-400 text-center">Loading...</p>
+            </div>
+          )}
+
+          {showDropdown && !isLoading && filteredResults.length > 0 && (
+            <div className="absolute w-full mt-2 bg-gray-900 rounded-xl shadow-lg border border-gray-700 max-h-96 overflow-y-auto z-10 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800 hover:scrollbar-thumb-gray-500">
+              {filteredResults.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => handleSelectItem(item.uid)}
+                  className="w-full px-4 py-3 hover:bg-gray-800 transition-colors text-left border-b border-gray-700 last:border-b-0"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex gap-4">
+                      <Avatar src={item.avatar && item.avatar.length > 0 ? item.avatar : chibi} alt={item.username} sx={{ width: 44, height: 44 }} />
+                      <div>
+                        <p className="text-white font-medium">{`${item.firstName} ${item.lastName}`}</p>
+                        <p className="text-sm text-gray-400 mt-1">{item.email}</p>
+                      </div>
+                    </div>
+                    <Search className="text-gray-600" size={16} />
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+          {showDropdown && searchValue && filteredResults.length === 0 && (
+            <div className="absolute w-full mt-2 bg-gray-900 rounded-xl shadow-lg border border-gray-700 p-4 z-10">
+              <p className="text-gray-400 text-center">No results found</p>
+            </div>
+          )}
+        </div>
+
+
         <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
           {/* Left Sidebar */}
           <div className="hidden md:block md:col-span-1">

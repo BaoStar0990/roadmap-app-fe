@@ -154,5 +154,9 @@ export const feedService = {
     if (typeof page !== 'undefined') params.page = page;
     if (typeof size !== 'undefined') params.size = size;
     return axiosInstance.get(url, { params })
-  }
+  },
+  searchUsers: (query: string): Promise<ApiResponse<UserResponse[]>> => {
+    const url = `/users/search`
+    return axiosInstance.get(url, { params: { query } })
+  },
 };

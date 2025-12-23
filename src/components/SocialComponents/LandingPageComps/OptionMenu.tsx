@@ -6,13 +6,14 @@ import { Bookmark, Add, People, Notifications } from "@mui/icons-material"
 import CreateFeedModal from "../CreateFeedComps/CreateFeedModal"
 import UserRelationshipCard from "./UserRelationshipCard"
 import type { UserResponse } from "../../../types/dto/user.dto"
+import { useEdges } from "@xyflow/react"
 
 interface OpenCard {
   type: string,
   isCardOpen: boolean
 }
 
-export default function OptionMenu({ getFeeds }: { getFeeds: () => void, userInfo?: UserResponse }) {
+export default function OptionMenu({ getFeeds, userInfo }: { getFeeds: () => void, userInfo?: UserResponse }) {
   const [createFeedOpen, setCreateFeedOpen] = useState(false)
 
   const menuItems = [
@@ -79,6 +80,7 @@ export default function OptionMenu({ getFeeds }: { getFeeds: () => void, userInf
         isCardOpen: false
       })}
         setUserInfo={() => {}}
+        userInfoById={userInfo}
       />
     </>
   )
