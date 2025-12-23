@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 
 import {
   Card,
@@ -48,6 +48,12 @@ export default function SocialPage() {
   const [feeds, setFeeds] = useState<FeedResponse[] | undefined>([]);
   const [reaction, setReaction] = useState<Reaction | null>(null);
   const prevReaction = useRef<Reaction | null>(null);
+
+  const feedContainerRef = useRef<HTMLDivElement | null>(null);
+  const [page, setPage] = useState<number>(1);
+  const [pageSize] = useState<number>(10);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+  const [hasMore, setHasMore] = useState<boolean>(true);
 
   // FeedDetailCard open once
   const [detailOpen, setDetailOpen] = useState(false)
@@ -121,16 +127,32 @@ export default function SocialPage() {
     }
   }
 
-  // Get feeds on landing page
-  const getFeeds = async () => {
+  // Get feeds on landing page (supports pagination)
+  const getFeeds = useCallback(async (pageParam: number = 1) => {
     try {
-      const feeds = await feedService.getFeeds();
-      // console.log('Fetched feeds:', feeds);
-      setFeeds(feeds.data?.data);
+      if (pageParam === 1) {
+        setIsLoadingMore(true);
+      } else {
+        setIsLoadingMore(true);
+      }
+
+      const resp = await feedService.getFeeds(pageParam, pageSize);
+      const newFeeds = resp.data?.data || [];
+
+      if (pageParam > 1) {
+        setFeeds(prev => (prev ? [...prev, ...newFeeds] : newFeeds));
+      } else {
+        setFeeds(newFeeds);
+      }
+
+      setHasMore(newFeeds.length >= pageSize);
+      setPage(pageParam);
     } catch (error) {
       console.error('Error fetching user data:', error);
+    } finally {
+      setIsLoadingMore(false);
     }
-  }
+  }, [pageSize]);
 
   //Update user follow status
   const handleFollow = (uid: string, status: boolean) => {
@@ -138,7 +160,7 @@ export default function SocialPage() {
       if (feed.creator && feed.creator.uid == uid) {
         feed.creator.isFollowed = status
       }
-      if(feed.sharedFeed && feed.sharedFeed.creator?.uid == uid){
+      if (feed.sharedFeed && feed.sharedFeed.creator?.uid == uid) {
         feed.sharedFeed.creator.isFollowed = status
       }
       return feed
@@ -158,13 +180,28 @@ export default function SocialPage() {
   useEffect(() => {
 
     try {
-      getFeeds();
+      getFeeds(1);
       dispatch(getUserRoadmap());
     } catch (error) {
       console.log(error)
     }
 
   }, []);
+
+  // Scroll handler for infinite scroll / pagination
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const target = e.currentTarget;
+    const threshold = 200; // px from bottom to trigger
+
+    if (isLoadingMore || !hasMore) return;
+
+    if (target.scrollHeight - target.scrollTop - target.clientHeight <= threshold) {
+      // load next page
+      setIsLoadingMore(true);
+      const nextPage = page + 1;
+      getFeeds(nextPage);
+    }
+  };
 
   useEffect(() => {
     handleLike(reaction, prevReaction.current);
@@ -189,7 +226,7 @@ export default function SocialPage() {
           </div>
 
           {/* Center Feed */}
-          <div className="md:col-span-2 lg:col-span-2 overflow-y-auto scrollbar-hide h-screen space-y-4 pr-2">
+          <div ref={feedContainerRef} onScroll={handleScroll} className="md:col-span-2 lg:col-span-2 overflow-y-auto scrollbar-hide h-screen space-y-4 pr-2">
             {feeds
               ? feeds.length > 0
                 ?

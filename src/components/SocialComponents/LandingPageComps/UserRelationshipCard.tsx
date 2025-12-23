@@ -44,7 +44,7 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo,
 
   const getUserRelationship = async () => {
     try {
-      if (userInfo?.id && type) {
+      if (userInfo && userInfo?.uid == userInfoById?.uid && type) {
         let res;
         if (type == "Followers") {
           res = await feedService.getUserFollowers(userInfo.uid)
@@ -174,7 +174,7 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo,
             )}
           </button>
           {
-            !userInfoById &&
+            userInfoById && userInfoById.uid == userInfo?.uid &&
             <button
               onClick={() => setActiveTab('requests')}
               className={`flex-1 py-3 text-sm font-medium transition-colors relative hover:cursor-pointer ${activeTab === 'requests'
@@ -263,7 +263,7 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo,
 
                       {/* Unfriend Icon Button */}
                       {
-                        type === 'Friends' &&
+                        type === 'Friends' && userInfo?.uid == userInfoById?.uid &&
                         <IconButton
                           onClick={() => handleUnfriend(follower.uid)}
                           size="small"
@@ -294,7 +294,9 @@ export default function UserRelationshipCard({ open, type, onClose, setUserInfo,
                       className="flex items-center justify-between px-4 py-2 hover:bg-white/5 transition-colors"
                     >
                       <div className="flex items-center gap-3 flex-1">
-                        <Avatar src={follower.avatar ?? chibi} alt={follower.username} sx={{ width: 44, height: 44 }} />
+                        <Link to={`/users/${follower.uid}`}>
+                          <Avatar src={follower.avatar ?? chibi} alt={follower.username} sx={{ width: 44, height: 44 }} />
+                        </Link>
                         <div className="flex flex-col min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="text-white text-sm font-medium">{`${follower.firstName} ${follower.lastName}`}</span>

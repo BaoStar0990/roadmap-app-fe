@@ -21,6 +21,9 @@ import { AnimatePresence, motion } from "framer-motion"
 
 import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
 import ReplyIcon from '@mui/icons-material/Reply';
+import PublicIcon from '@mui/icons-material/Public';
+import PeopleIcon from '@mui/icons-material/People';
+import LockIcon from '@mui/icons-material/Lock';
 
 
 interface FeedCardProps {
@@ -386,6 +389,21 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
   /** */
 
+  // Get scope icon
+  const getScopeIcon = (scope: string) => {
+    const iconProps = { fontSize: "small" as const, sx: { fontSize: '16px', marginLeft: '0.5rem' } };
+
+    switch (scope) {
+      case 'PUBLIC':
+        return <PublicIcon {...iconProps} />;
+      case 'FRIEND':
+        return <PeopleIcon {...iconProps} />;
+      case 'PRIVATE':
+        return <LockIcon {...iconProps} />;
+      default:
+        return null;
+    }
+  };
 
   return (
     <div className="w-full max-w-2xl mx-auto bg-slate-900 rounded-2xl">
@@ -426,6 +444,9 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
             >
               {timeDistance(feed?.createdDate)}
+              {getScopeIcon(feed?.scope)}
+
+
             </button>
           </div>
         </div>
@@ -571,14 +592,14 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
 
                     <button
                       onClick={() => {
-                        onOpenDetail(feed.sharedFeed)
+                        onOpenDetail(feed)
                         setDetailOpen(true)
                         setCommentList([])
                       }}
-                      className={`text-sm text-slate-400 ${!openDetail ? 'hover:underline' : ''} hover:cursor-pointer bg-none border-none p-0 text-left`}
-
+                      className={`text-sm text-slate-400 ${!openDetail ? 'hover:underline' : ''} hover:cursor-pointer bg-none border-none p-0 text-left flex items-center gap-1`}
                     >
-                      {timeDistance(feed.sharedFeed?.createdDate)}
+                      {timeDistance(feed?.createdDate)}
+                      {getScopeIcon(feed?.scope)}
                     </button>
                   </div>
                 </div>
