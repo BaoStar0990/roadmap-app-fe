@@ -12,7 +12,7 @@ import CreateFeedModal from "../CreateFeedComps/CreateFeedModal"
 import { timeDistance } from "../../../utils/TimeUtils"
 import RoadmapLinkImage from "../ReuseComps/RoadmapLinkImage"
 import MoreVertIcon from "@mui/icons-material/MoreVert"
-import { reactions, type Reaction } from "../../../const/ReactionTypes"
+import { getReactionFrom, reactions, type Reaction } from "../../../const/ReactionTypes"
 import { useApi } from "../../../context/providers/useApi"
 import type { CommentResponse } from "../../../types/dto/comment.dto"
 import { UserProfileHoverCard } from "../ReuseComps/UserProfileHoverCard"
@@ -647,12 +647,18 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
       {/* Engagement Stats */}
       <div className="px-6 py-2 border-t border-slate-700 flex items-center justify-between text-slate-400">
         <div className="flex items-center gap-2">
-          <div className="flex -space-x-1">
-            <span className="text-sm">😂</span>
-            <span className="text-sm">💔</span>
-            <span className="text-sm">❤️</span>
-          </div>
-          <span className="text-sm">{feed.totalReactions}</span>
+
+          {
+            feed.reactPriority && feed.reactPriority.length > 0 &&
+            <>
+              <div className="flex -space-x-1">
+                {feed.reactPriority.slice(0, 3).map(p => <span key={`${feed.id}-${p.type}`} className="text-sm">{getReactionFrom(p.type)?.emoji ?? ''}</span>)}
+
+              </div>
+              <span className="text-sm">{feed.totalReactions}</span>
+            </>
+          }
+
         </div>
         {!openDetail &&
           <button

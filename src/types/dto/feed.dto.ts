@@ -1,6 +1,11 @@
 import type { CommentResponse } from "./comment.dto";
 import type { UserResponse } from "./user.dto";
 
+interface ReactPriority{
+    type: string
+    value: number
+}
+
 export type FeedResponse = {
     id: string;
     scope: 'PUBLIC' | 'PRIVATE';
@@ -19,6 +24,6 @@ export type FeedResponse = {
     data?: FeedResponse[];
     comments?: CommentResponse[];
     sharedFeed?: FeedResponse;
-    
+    reactPriority?: ReactPriority[]
 
 }

@@ -51,14 +51,12 @@ export default function SocialPage() {
     setIsLoading(true);
 
     const debounceTimer = setTimeout(() => {
-      // Simulated API call
       fetchSearchResults(searchValue);
-    }, 500); // 500ms debounce delay
+    }, 500);
 
     return () => clearTimeout(debounceTimer);
   }, [searchValue]);
 
-  // Simulated API call function
   const fetchSearchResults = async (query: string) => {
     try {
 
@@ -129,7 +127,7 @@ export default function SocialPage() {
 
   const dispatch = useAppDispatch()
 
-  const [feeds, setFeeds] = useState<FeedResponse[] | undefined>([]);
+  const [feeds, setFeeds] = useState<FeedResponse[] | undefined>();
   const [reaction, setReaction] = useState<Reaction | null>(null);
   const prevReaction = useRef<Reaction | null>(null);
 

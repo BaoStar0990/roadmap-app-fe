@@ -13,3 +13,7 @@ export const reactions: Reaction[] = [
   { emoji: "😡", label: "ANGRY" },
   { emoji: "👍", label: "LIKE" },
 ]
+
+export function getReactionFrom(label: string){
+  return reactions.find(r => r.label === label)
+}

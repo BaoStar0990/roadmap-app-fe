@@ -10,9 +10,9 @@ const axiosInstance = axios.create({
   withCredentials: true,
   headers: { 
     "Content-Type": "application/json",
-    "Cache-Control": "no-cache, no-store, must-revalidate",
-    "Pragma": "no-cache",
-    "Expires": "0"
+    // "Cache-Control": "no-cache, no-store, must-revalidate",
+    // "Pragma": "no-cache",
+    // "Expires": "0"
   },
 
 });
@@ -23,9 +23,9 @@ axiosInstance.interceptors.request.use(
     // if (token) config.headers.Authorization = `Bearer ${token}`;
 
     // Add cache-busting headers to every request
-    config.headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
-    config.headers["Pragma"] = "no-cache";
-    config.headers["Expires"] = "0";
+    // config.headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+    // config.headers["Pragma"] = "no-cache";
+    // config.headers["Expires"] = "0";
     return config;
   },
   (error) => Promise.reject(error)
