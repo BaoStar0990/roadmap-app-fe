@@ -1,22 +1,25 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 type OnReturnCallback = () => void;
 
 export function useSwitchTabDetect(onReturn: OnReturnCallback): void {
-  useEffect(() => {
-    let timeoutId: NodeJS.Timeout | null = null;
+  const hiddenAtRef = useRef<number | null>(null);
 
+  useEffect(() => {
     const handleVisibilityChange = (): void => {
       if (document.visibilityState === "hidden") {
-        // Start timer when user leaves the tab
-        timeoutId = setTimeout(() => {
-          onReturn();
-        }, 30000);
-      } else {
-        // Clear timeout if user returns before 30s
-        if (timeoutId) {
-          clearTimeout(timeoutId);
-          timeoutId = null;
+        // Record the time when user leaves the tab
+        hiddenAtRef.current = Date.now();
+      } else if (document.visibilityState === "visible") {
+        // User returned to the tab
+        if (hiddenAtRef.current) {
+          const elapsed = Date.now() - hiddenAtRef.current;
+
+          if (elapsed >= 5000) {
+            onReturn();
+          }
+
+          hiddenAtRef.current = null;
         }
       }
     };
@@ -25,9 +28,6 @@ export function useSwitchTabDetect(onReturn: OnReturnCallback): void {
 
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
     };
   }, [onReturn]);
 }

@@ -48,7 +48,7 @@ const SuggestionPeople = () => {
             >More feeds for you</Typography>
 
             <Box className="flex flex-col gap-6">
-                {feeds.length <= 0
+                {!feeds
                     ?
                     <div className="bg-gray-950 flex items-center justify-center p-4">
                         <div className="w-full max-w-sm space-y-4">
@@ -75,41 +75,47 @@ const SuggestionPeople = () => {
                         </div>
                     </div>
                     :
-                    feeds.slice(0, 3).map((feed) => (
-                        <div
-                            onClick={() => {
-                                setFeedDetailOpen(true)
-                                setSelectedFeed(feed)
-                            }}
-                            key={feed.id}
-                            className="bg-gray-900 border border-gray-700 rounded-[1rem] p-4 flex items-center justify-between hover:border-gray-600 transition-colors hover:cursor-pointer"
-                        >
-                            <Box className="flex items-center gap-4">
-                                <img
-                                    src={feed.creator?.avatar && feed.creator?.avatar?.length > 0 ? feed.creator?.avatar : chibi}
-                                    // alt={feed.name}
-                                    className="w-14 h-14 rounded-full object-cover"
-                                />
+                    feeds.length <= 0
+                        ?
+                        <Typography variant="h6" sx={{ color: 'var(--text-primary)', textAlign: 'center', marginTop: '20px' }}>
+                            No feeds available.
+                        </Typography>
+                        :
+                        feeds.slice(0, 3).map((feed) => (
+                            <div
+                                onClick={() => {
+                                    setFeedDetailOpen(true)
+                                    setSelectedFeed(feed)
+                                }}
+                                key={feed.id}
+                                className="bg-gray-900 border border-gray-700 rounded-[1rem] p-4 flex items-center justify-between hover:border-gray-600 transition-colors hover:cursor-pointer"
+                            >
+                                <Box className="flex items-center gap-4">
+                                    <img
+                                        src={feed.creator?.avatar && feed.creator?.avatar?.length > 0 ? feed.creator?.avatar : chibi}
+                                        // alt={feed.name}
+                                        className="w-14 h-14 rounded-full object-cover"
+                                    />
 
-                                <Box className="flex flex-col gap-2">
-                                    <Typography className="text-white font-semibold truncate max-w-1/2">
-                                        {feed.title}
-                                    </Typography>
-                                    <Box className="flex gap-[1rem]">
-                                        <Typography
-                                            className="text-white font-semibold"
-                                            variant="caption"
-                                        >{timeAgo(feed.createdDate)}</Typography>
-                                        <Typography
-                                            className="text-white font-semibold"
-                                            variant="caption"
-                                        >{feed.totalComments} comments</Typography>
+                                    <Box className="flex flex-col gap-2">
+                                        <Typography className="text-white font-semibold truncate max-w-1/2">
+                                            {feed.title}
+                                        </Typography>
+                                        <Box className="flex gap-[1rem]">
+                                            <Typography
+                                                className="text-white font-semibold"
+                                                variant="caption"
+                                            >{timeAgo(feed.createdDate)}</Typography>
+                                            <Typography
+                                                className="text-white font-semibold"
+                                                variant="caption"
+                                            >{feed.totalComments} comments</Typography>
+                                        </Box>
                                     </Box>
-                                </Box>
 
-                            </Box>
-                        </div>
-                    ))}
+                                </Box>
+                            </div>
+                        ))}
 
 
                 <button type="button" className="btn"

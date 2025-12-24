@@ -14,6 +14,8 @@ import {
   type SelectChangeEvent,
   InputLabel,
   FormControl,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import PublicIcon from "@mui/icons-material/Public";
@@ -25,6 +27,7 @@ import type { RoadmapResponse } from "../../../types/dto/roadmap.dto";
 import { CustomDialogContent } from "../ReuseComps/custom/CustomDialogContent";
 import { useAppSelector } from "../../../store/hooks";
 import type { SvgIconComponent } from "@mui/icons-material";
+import type { AxiosError } from "axios";
 
 interface CreateFeedModalProps {
   open: boolean
@@ -74,6 +77,38 @@ export default function CreateFeedModal({
   const [userRoadmap, setUserRoadmap] = useState<RoadmapResponse[] | undefined>(
     []
   );
+
+  /**Alert */
+  const [alerts, setAlerts] = useState<Array<{
+    id: number;
+    message: string;
+    severity: 'success' | 'error';
+    open: boolean;
+  }>>([]);
+
+  const addAlert = (message: string, severity: 'success' | 'error', index: number) => {
+    const newAlert = {
+      id: index,
+      message,
+      severity,
+      open: true,
+    };
+    setAlerts((prev) => [...prev, newAlert]);
+  };
+
+  const handleAlertClose = (id: number) => {
+    setAlerts((prev) =>
+      prev.map((alert) =>
+        alert.id === id ? { ...alert, open: false } : alert
+      )
+    );
+
+    // Remove from array after animation completes
+    setTimeout(() => {
+      setAlerts((prev) => prev.filter((alert) => alert.id !== id));
+    }, 300);
+  };
+  /** */
 
   const setNewFeedProps = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent,
@@ -139,12 +174,16 @@ export default function CreateFeedModal({
       });
 
       getFeeds();
-    } catch (error) {
-      console.error("Error creating feed:", error);
+      // // Handle save logic here
+      onClose();
+    } catch (error: unknown) {
+      const axiosError = error as AxiosError<{ message: string[] }>;
+      console.error("Error creating feed:", axiosError?.response?.data?.message);
+      axiosError?.response?.data?.message?.forEach((m: string, index: number) => {
+        addAlert(m || 'An error occurred while saving the feed', 'error', index);
+      })
     }
 
-    // // Handle save logic here
-    onClose();
   };
 
   useEffect(() => {
@@ -408,6 +447,35 @@ export default function CreateFeedModal({
           </Box>
         </Stack>
       </CustomDialogContent>
+      <>
+        {alerts.map((alert, index) => (
+          <Snackbar
+            key={alert.id}
+            open={alert.open}
+            autoHideDuration={5000}
+            onClose={() => handleAlertClose(alert.id)}
+            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            sx={{
+              marginRight: '16px',
+              marginTop: `${16 + index * 70}px`,
+            }}
+          >
+            <Alert
+              onClose={() => handleAlertClose(alert.id)}
+              severity={alert.severity}
+              variant="filled"
+              className="shadow-lg"
+              sx={{
+                borderRadius: '12px',
+                fontWeight: 500,
+                minWidth: '300px',
+              }}
+            >
+              {alert.message}
+            </Alert>
+          </Snackbar>
+        ))}
+      </>
     </Dialog>
   );
 }

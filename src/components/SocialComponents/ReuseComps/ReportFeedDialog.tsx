@@ -179,7 +179,7 @@ export default function FeedReportDialog({ open, onOpenChange, feedId, commentId
           <TextField
             label={
               <span>
-                Description <span style={{ color: '#f87171' }}>*</span>
+                Description <span style={{ color: '#9a9a9aff' }}>( optional )</span>
               </span>
             }
             value={reportData?.reason}
@@ -243,7 +243,7 @@ export default function FeedReportDialog({ open, onOpenChange, feedId, commentId
         </Button>
         <Button
           onClick={handleSubmit}
-          disabled={reportData?.type == 'Select report type' && !reportData?.reason.trim()}
+          disabled={reportData?.type == 'Select report type'}
           variant="contained"
           sx={{
             bgcolor: '#4f46e5',
@@ -260,7 +260,7 @@ export default function FeedReportDialog({ open, onOpenChange, feedId, commentId
             }
           }}
         >
-          Save
+          Report
         </Button>
       </DialogActions>
     </Dialog>

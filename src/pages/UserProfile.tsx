@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom"
 import ProfileCard from "../components/SocialComponents/LandingPageComps/ProfileCard"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useCallback } from "react"
 import { feedService } from "../features/social-network/apis/feed.service"
 import type { UserResponse } from "../types/dto/user.dto"
 import type { FeedResponse } from "../types/dto/feed.dto"
@@ -28,6 +28,12 @@ const UserProfile = () => {
     //Reaction selected
     const [reaction, setReaction] = useState<Reaction | null>(null);
     const prevReaction = useRef<Reaction | null>(null);
+
+    const feedContainerRef = useRef<HTMLDivElement | null>(null);
+    const [page, setPage] = useState<number>(1);
+    const [pageSize] = useState<number>(10);
+    const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+    const [hasMore, setHasMore] = useState<boolean>(true);
 
     //Handle feed reaction
     const handleLike = async (newReaction: Reaction | null, prevReaction: Reaction | null) => {
@@ -103,6 +109,7 @@ const UserProfile = () => {
             }
             return feed
         }))
+        setUserInfo(prev => prev ? ({ ...prev, isFollowed: status }) : prev)
     }
 
     //Update user friend status
@@ -143,17 +150,42 @@ const UserProfile = () => {
         console.log(feeds)
     }, [feeds])
 
-    //Call API get user feeds
-    const getFeeds = async () => {
-        if (userId) {
-            try {
-                const res = await feedService.getFeedsByUserId(userId)
-                setFeeds(res.data?.data)
-            } catch (error) {
-                console.log(error)
+    //Call API get user feeds (supports pagination)
+    const getFeeds = useCallback(async (pageParam: number = 1) => {
+        if (!userId) return;
+        try {
+            setIsLoadingMore(true);
+            const res = await feedService.getFeedsByUserId(userId, pageParam, pageSize)
+            const newFeeds = res.data?.data || [];
+
+            if (pageParam > 1) {
+                setFeeds(prev => (prev ? [...prev, ...newFeeds] : newFeeds));
+            } else {
+                setFeeds(newFeeds);
             }
+
+            setHasMore(newFeeds.length >= pageSize);
+            setPage(pageParam);
+        } catch (error) {
+            console.log(error)
+        } finally {
+            setIsLoadingMore(false);
         }
-    }
+    }, [pageSize, userId]);
+
+    // Scroll handler for pagination
+    const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+        const target = e.currentTarget;
+        const threshold = 200;
+
+        if (isLoadingMore || !hasMore) return;
+
+        if (target.scrollHeight - target.scrollTop - target.clientHeight <= threshold) {
+            const nextPage = page + 1;
+            setIsLoadingMore(true);
+            getFeeds(nextPage);
+        }
+    };
 
     return (
         <div className="min-h-screen">
@@ -163,13 +195,13 @@ const UserProfile = () => {
                         {/* Left Sidebar */}
                         <div className="hidden md:block md:col-span-1">
                             <div className="sticky top-6 space-y-4">
-                                <ProfileCard userInfo={userInfo} />
+                                <ProfileCard userInfo={userInfo} handleFollowArg={handleFollow} />
                             </div>
                         </div>
                     </div>
                     <div className="col-span-2">
                         {/* Center Feed */}
-                        <div className="md:col-span-2 lg:col-span-2 overflow-y-auto scrollbar-hide h-screen space-y-4 pr-2">
+                        <div ref={feedContainerRef} onScroll={handleScroll} className="md:col-span-2 lg:col-span-2 overflow-y-auto scrollbar-hide h-screen space-y-4 pr-2">
                             {feeds
                                 ? feeds.length > 0
                                     ?

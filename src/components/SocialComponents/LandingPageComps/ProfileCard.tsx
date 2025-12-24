@@ -14,6 +14,7 @@ import { useApi } from "../../../context/providers/useApi";
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import PersonRemoveIcon from '@mui/icons-material/PersonRemove';
 import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
+import { feedService } from "../../../features/social-network/apis/feed.service";
 
 interface OpenCard {
   type: string,
@@ -22,10 +23,11 @@ interface OpenCard {
 
 interface ProfileCardProps {
   userInfo?: UserResponse;
+  handleFollowArg?: (userId: string, status: boolean) => void;
 }
 
 
-export default function ProfileCard({ userInfo }: ProfileCardProps) {
+export default function ProfileCard({ userInfo, handleFollowArg }: ProfileCardProps) {
 
   //Get current user
   const currentUser = useApi()?.userInfo
@@ -53,41 +55,51 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
     }
   }, [userInfo, currentUser])
 
-  // //Handle add friend
-  // const handleAddFriend = async () => {
-  //   try {
-  //     setLoading(true)
-  //     if (isFriend) {
-  //       await feedService.unfriendUser(userInfo?.uid!)
-  //       setIsFriend(false)
-  //     } else {
-  //       await feedService.requestFriend(userInfo?.uid!)
-  //       setIsFriend(true)
-  //     }
-  //   } catch (error) {
-  //     console.log(error)
-  //   } finally {
-  //     setLoading(false)
-  //   }
-  // }
+  //Handle add friend
+  const handleAddFriend = async () => {
+    try {
+      setLoading(true)
+      if (userInfo?.uid) {
+        if (isFriend) {
+          await feedService.unfriendUser(userInfo?.uid)
+          setIsFriend(false)
+        } else {
+          await feedService.requestFriend(userInfo?.uid)
+          setIsFriend(true)
+        }
+      }
+    } catch (error) {
+      console.log(error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
-  // //Handle follow
-  // const handleFollow = async () => {
-  //   try {
-  //     setLoading(true)
-  //     if (isFollowed) {
-  //       await feedService.unfollowUser(userInfo?.uid!, { requestType: 'FOLLOW' })
-  //       setIsFollowed(false)
-  //     } else {
-  //       await feedService.followUser(userInfo?.uid!, { requestType: 'FOLLOW' })
-  //       setIsFollowed(true)
-  //     }
-  //   } catch (error) {
-  //     console.log(error)
-  //   } finally {
-  //     setLoading(false)
-  //   }
-  // }
+  //Handle follow
+  const handleFollow = async () => {
+    try {
+      setLoading(true)
+      if (userInfo?.uid) {
+        if (isFollowed) {
+          await feedService.unfollowUser(userInfo?.uid, { requestType: 'FOLLOW' })
+          setIsFollowed(false)
+          if (handleFollowArg) {
+            handleFollowArg(userInfo.uid, false)
+          }
+        } else {
+          await feedService.followUser(userInfo?.uid, { requestType: 'FOLLOW' })
+          setIsFollowed(true)
+          if (handleFollowArg) {
+            handleFollowArg(userInfo.uid, true)
+          }
+        }
+      }
+    } catch (error) {
+      console.log(error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <>
@@ -230,7 +242,7 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
             </Box>
 
             {/* Action Buttons - Show only if not viewing own profile */}
-            {currentUser && currentUser.uid !== userInfo?.uid && (
+            {currentUser && currentUser.uid != userInfo?.uid && (
               <Box
                 sx={{
                   width: "100%",
@@ -242,14 +254,14 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
                 <Button
                   fullWidth
                   variant={isFriend ? "outlined" : "contained"}
-                  // onClick={handleAddFriend}
-                  disabled={loading}
+                  onClick={handleAddFriend}
+                  disabled={loading || userInfo.friendRequest}
                   startIcon={isFriend ? <PersonRemoveIcon /> : <PersonAddIcon />}
                   sx={{
                     position: "relative",
                     overflow: "hidden",
-                    color: "white",
-                    borderColor: isFriend ? "#6b7280" : "transparent",
+                    color: isFriend ? "#4b93ff" : "white",
+                    borderColor: isFriend ? "#4b93ff" : "transparent",
                     borderWidth: "2px",
                     backgroundColor: isFriend ? "transparent" : "var(--primary-color, #4b93ff)",
                     textTransform: "none",
@@ -265,7 +277,7 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
                       backgroundColor: isFriend
                         ? "rgba(107, 114, 128, 0.15)"
                         : "var(--primary-color-hover, #3a7ae6)",
-                      borderColor: isFriend ? "#9ca3af" : "transparent",
+                      borderColor: isFriend ? "#4b93ff" : "transparent",
                       transform: "translateY(-2px)",
                       boxShadow: isFriend
                         ? "0 4px 12px rgba(107, 114, 128, 0.2)"
@@ -287,22 +299,30 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
                     "&:hover::before": {
                       left: "100%",
                     },
+                    "&.Mui-disabled": {
+                      backgroundColor: isFriend ? "transparent" : "rgba(75, 147, 255, 0.3)",
+                      color: isFriend ? "rgba(75, 147, 255, 0.5)" : "rgba(255, 255, 255, 0.5)",
+                      borderColor: isFriend ? "rgba(75, 147, 255, 0.3)" : "transparent",
+                      cursor: "not-allowed",
+                      opacity: 0.6,
+                      boxShadow: "none",
+                    },
                   }}
                 >
-                  {isFriend ? "Unfriend" : "Add Friend"}
+                  {userInfo.friendRequest ? "Requested" : isFriend ? "Unfriend" : "Add Friend"}
                 </Button>
 
                 <Button
                   fullWidth
                   variant={isFollowed ? "outlined" : "contained"}
-                  // onClick={handleFollow}
+                  onClick={handleFollow}
                   disabled={loading}
                   startIcon={isFollowed ? <PersonRemoveIcon /> : <PersonAddAltIcon />}
                   sx={{
                     position: "relative",
                     overflow: "hidden",
-                    color: "white",
-                    borderColor: isFollowed ? "#6b7280" : "transparent",
+                    color: isFollowed ? "#4b93ff" : "white",
+                    borderColor: isFollowed ? "#4b93ff" : "transparent",
                     borderWidth: "2px",
                     backgroundColor: isFollowed ? "transparent" : "var(--primary-color, #4b93ff)",
                     textTransform: "none",
@@ -361,6 +381,7 @@ export default function ProfileCard({ userInfo }: ProfileCardProps) {
                   }
                 }
               }}
+              userInfoById={userInfoState}
             />
           </Paper>
           :

@@ -70,7 +70,9 @@ function AppRoute() {
           <Route
             path="/users/:userId"
             element={
-              <UserProfile/>
+              <UserProvider>
+                <UserProfile/>
+              </UserProvider>
             }
           />
           <Route path="/forbidden" element={<Forbidden />} />

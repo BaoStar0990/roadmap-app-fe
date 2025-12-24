@@ -8,13 +8,24 @@ const axiosInstance = axios.create({
   baseURL: API_SOCIAL_CONFIG.BASE_URL || "http://localhost:8386/api",
   timeout: 10000,
   withCredentials: true,
-  headers: { "Content-Type": "application/json" },
+  headers: { 
+    "Content-Type": "application/json",
+    // "Cache-Control": "no-cache, no-store, must-revalidate",
+    // "Pragma": "no-cache",
+    // "Expires": "0"
+  },
+
 });
 
 axiosInstance.interceptors.request.use(
   (config) => {
     // const token = localStorage.getItem("token");
     // if (token) config.headers.Authorization = `Bearer ${token}`;
+
+    // Add cache-busting headers to every request
+    // config.headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+    // config.headers["Pragma"] = "no-cache";
+    // config.headers["Expires"] = "0";
     return config;
   },
   (error) => Promise.reject(error)

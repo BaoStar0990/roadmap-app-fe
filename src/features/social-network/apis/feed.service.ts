@@ -15,10 +15,18 @@ interface FollowRequest {
   requestType: string;
 }
 
+interface PagePagination {
+  page?: number
+  size?: number
+}
+
 export const feedService = {
-  getFeeds: (): Promise<ApiResponse<FeedResponse>> => {
+  getFeeds: (page?: number, size?: number): Promise<ApiResponse<FeedResponse>> => {
     const url = "/feeds";
-    return axiosInstance.get(url);
+    const params: PagePagination = {};
+    if (typeof page !== 'undefined') params.page = page;
+    if (typeof size !== 'undefined') params.size = size;
+    return axiosInstance.get(url, { params });
   },
   getFeedDetail: (feedId: string): Promise<ApiResponse<FeedResponse>> => {
     const url = `/feeds/${feedId}`;
@@ -140,8 +148,15 @@ export const feedService = {
     const url = `/users/${userId}`
     return axiosInstance.get(url)
   },
-  getFeedsByUserId: (userId: string): Promise<ApiResponse<FeedResponse>> => {
+  getFeedsByUserId: (userId: string, page?: number, size?: number): Promise<ApiResponse<FeedResponse>> => {
     const url = `/feeds/users/${userId}`
-    return axiosInstance.get(url)
-  }
+    const params: PagePagination = {};
+    if (typeof page !== 'undefined') params.page = page;
+    if (typeof size !== 'undefined') params.size = size;
+    return axiosInstance.get(url, { params })
+  },
+  searchUsers: (query: string): Promise<ApiResponse<UserResponse[]>> => {
+    const url = `/users/search`
+    return axiosInstance.get(url, { params: { query } })
+  },
 };
