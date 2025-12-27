@@ -150,7 +150,7 @@ const SuggestionPeople = () => {
 
             >
                 <DialogTitle className="flex justify-between items-center">
-                    Feed List
+                    Suggestion Feeds
                     <IconButton size="small" className="text-slate-400 hover:text-white" onClick={() => setIsMoreFeedsShowed(false)}>
                         <CloseRoundedIcon sx={{ color: 'var(--text-primary)' }} />
                     </IconButton>

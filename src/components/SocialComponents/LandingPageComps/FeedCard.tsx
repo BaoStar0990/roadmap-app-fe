@@ -296,8 +296,11 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
   /**Handle popup reaction list */
 
   const [showPopup, setShowPopup] = useState(false)
+  const [showCommentPopup, setShowCommentPopup] = useState<string | null>(null)
   const hoverTimerRef = useRef<NodeJS.Timeout | null>(null)
   const leaveTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const commentHoverTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const commentLeaveTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   const handleMouseEnter = () => {
     // setMousePosition({ x: e.clientX, y: e.clientY });
@@ -350,6 +353,29 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
     setShowPopup(false)
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current)
     if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current)
+  }
+
+  // Handlers for comment reaction popup
+  const handleCommentMouseEnter = (commentId: string) => {
+    setShowCommentPopup(commentId)
+  }
+
+  const handleCommentMouseLeave = () => {
+    if (commentHoverTimerRef.current) {
+      clearTimeout(commentHoverTimerRef.current)
+      commentHoverTimerRef.current = null
+    }
+
+    commentLeaveTimerRef.current = setTimeout(() => {
+      setShowCommentPopup(null)
+    }, 800)
+  }
+
+  const handleCommentReactionClick = async (commentId: string, reaction: Reaction) => {
+    await handleCommentReaction(commentId, reaction)
+    setShowCommentPopup(null)
+    if (commentHoverTimerRef.current) clearTimeout(commentHoverTimerRef.current)
+    if (commentLeaveTimerRef.current) clearTimeout(commentLeaveTimerRef.current)
   }
 
   /** */
@@ -809,12 +835,14 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                       <p className="text-slate-300 text-sm mt-1 break-words">{comment.content}</p>
 
                       {/* Reaction and Reply buttons */}
-                      <div className="flex items-center gap-2 mt-2">
+                      <div className="flex items-center gap-2 mt-2 relative">
                         {!comment.reactType
                           ? <>
                             <IconButton
                               size="small"
                               onClick={() => handleCommentReaction(comment.id, { feedId: feed.id, emoji: "👍", label: "LIKE" })}
+                              onMouseEnter={() => handleCommentMouseEnter(comment.id)}
+                              onMouseLeave={handleCommentMouseLeave}
                               className="text-slate-400 hover:text-white transition-all duration-300 [&:hover_svg]:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]"
                               sx={{ padding: "4px" }}
                             >
@@ -825,6 +853,8 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                             <IconButton
                               size="small"
                               onClick={() => handleCommentReaction(comment.id, { feedId: feed.id, emoji: null, label: null })}
+                              onMouseEnter={() => handleCommentMouseEnter(comment.id)}
+                              onMouseLeave={handleCommentMouseLeave}
                               className="transition-all duration-300 hover:scale-110"
                               sx={{
                                 padding: "6px",
@@ -843,6 +873,40 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                             {comment.totalReactions}
                           </span>
                         )}
+
+                        {/* Reactions Popup for Parent Comment */}
+                        <AnimatePresence>
+                          {showCommentPopup === comment.id && (
+                            <motion.div
+                              className="absolute flex flex-row -top-10 left-0 z-50"
+                              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                              transition={{ duration: 0.2, ease: "easeOut" }}
+                              onMouseEnter={() => {
+                                if (commentLeaveTimerRef.current) { clearTimeout(commentLeaveTimerRef.current); commentLeaveTimerRef.current = null }
+                                setShowCommentPopup(comment.id)
+                              }}
+                              onMouseLeave={handleCommentMouseLeave}
+                              style={{ pointerEvents: 'auto' }}
+                            >
+                              {reactions.map((reaction, index) => (
+                                <motion.button
+                                  key={reaction.label}
+                                  initial={{ opacity: 0, scale: 0.8 }}
+                                  animate={{ opacity: 1, scale: 1 }}
+                                  transition={{ duration: 0.15, delay: index * 0.03, ease: "easeOut" }}
+                                  onClick={() => handleCommentReactionClick(comment.id, { feedId: feed.id, emoji: reaction.emoji, label: reaction.label })}
+                                  className="w-10 h-10 flex items-center justify-center text-2xl rounded-md transition-all duration-200 hover:scale-125 hover:bg-accent active:scale-110 cursor-pointer"
+                                  title={reaction.label!}
+                                  whileTap={{ scale: 1.1 }}
+                                >
+                                  {reaction.emoji}
+                                </motion.button>
+                              ))}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
 
 
                         <IconButton
@@ -906,12 +970,14 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                   <p className="text-slate-300 text-sm mt-1 break-words">{reply.content}</p>
 
                                   {/* Reply button for level 1 */}
-                                  <div className="flex items-center gap-2 mt-2">
+                                  <div className="flex items-center gap-2 mt-2 relative">
                                     {!reply.reactType
                                       ? <>
                                         <IconButton
                                           size="small"
                                           onClick={() => handleCommentReaction(reply.id, { feedId: feed.id, emoji: "👍", label: "LIKE" })}
+                                          onMouseEnter={() => handleCommentMouseEnter(reply.id)}
+                                          onMouseLeave={handleCommentMouseLeave}
                                           className="text-slate-400 hover:text-white transition-all duration-300 [&:hover_svg]:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]"
                                           sx={{ padding: "4px" }}
                                         >
@@ -922,6 +988,8 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                         <IconButton
                                           size="small"
                                           onClick={() => handleCommentReaction(reply.id, { feedId: feed.id, emoji: null, label: null })}
+                                          onMouseEnter={() => handleCommentMouseEnter(reply.id)}
+                                          onMouseLeave={handleCommentMouseLeave}
                                           className="transition-all duration-300 hover:scale-110"
                                           sx={{
                                             padding: "6px",
@@ -931,7 +999,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                           }}
                                         >
                                           <span className="text-base leading">
-                                            {reactions.find(r => r.label === comment.reactType)?.emoji ?? '👍'}
+                                            {reactions.find(r => r.label === reply.reactType)?.emoji ?? '👍'}
                                           </span>
                                         </IconButton>
                                       </>}
@@ -940,6 +1008,40 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                         {reply.totalReactions}
                                       </span>
                                     )}
+
+                                    {/* Reactions Popup for Level 1 Reply */}
+                                    <AnimatePresence>
+                                      {showCommentPopup === reply.id && (
+                                        <motion.div
+                                          className="absolute flex flex-row -top-10 left-0 z-50"
+                                          initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                                          exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                          transition={{ duration: 0.2, ease: "easeOut" }}
+                                          onMouseEnter={() => {
+                                            if (commentLeaveTimerRef.current) { clearTimeout(commentLeaveTimerRef.current); commentLeaveTimerRef.current = null }
+                                            setShowCommentPopup(reply.id)
+                                          }}
+                                          onMouseLeave={handleCommentMouseLeave}
+                                          style={{ pointerEvents: 'auto' }}
+                                        >
+                                          {reactions.map((reaction, index) => (
+                                            <motion.button
+                                              key={reaction.label}
+                                              initial={{ opacity: 0, scale: 0.8 }}
+                                              animate={{ opacity: 1, scale: 1 }}
+                                              transition={{ duration: 0.15, delay: index * 0.03, ease: "easeOut" }}
+                                              onClick={() => handleCommentReactionClick(reply.id, { feedId: feed.id, emoji: reaction.emoji, label: reaction.label })}
+                                              className="w-10 h-10 flex items-center justify-center text-2xl rounded-md transition-all duration-200 hover:scale-125 hover:bg-accent active:scale-110 cursor-pointer"
+                                              title={reaction.label!}
+                                              whileTap={{ scale: 1.1 }}
+                                            >
+                                              {reaction.emoji}
+                                            </motion.button>
+                                          ))}
+                                        </motion.div>
+                                      )}
+                                    </AnimatePresence>
 
                                     <IconButton
                                       size="small"
@@ -1000,12 +1102,14 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                             </div>
                                             <p className="text-slate-300 text-sm mt-1 break-words">{subReply.content}</p>
 
-                                            <div className="flex items-center gap-2 mt-2">
+                                            <div className="flex items-center gap-2 mt-2 relative">
                                               {!subReply.reactType
                                                 ? <>
                                                   <IconButton
                                                     size="small"
                                                     onClick={() => handleCommentReaction(subReply.id, { feedId: feed.id, emoji: "👍", label: "LIKE" })}
+                                                    onMouseEnter={() => handleCommentMouseEnter(subReply.id)}
+                                                    onMouseLeave={handleCommentMouseLeave}
                                                     className="text-slate-400 hover:text-white transition-all duration-300 [&:hover_svg]:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]"
                                                     sx={{ padding: "4px" }}
                                                   >
@@ -1016,6 +1120,8 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                                   <IconButton
                                                     size="small"
                                                     onClick={() => handleCommentReaction(subReply.id, { feedId: feed.id, emoji: null, label: null })}
+                                                    onMouseEnter={() => handleCommentMouseEnter(subReply.id)}
+                                                    onMouseLeave={handleCommentMouseLeave}
                                                     className="transition-all duration-300 hover:scale-110"
                                                     sx={{
                                                       padding: "6px",
@@ -1025,7 +1131,7 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                                     }}
                                                   >
                                                     <span className="text-base leading">
-                                                      {reactions.find(r => r.label === comment.reactType)?.emoji ?? '👍'}
+                                                      {reactions.find(r => r.label === subReply.reactType)?.emoji ?? '👍'}
                                                     </span>
                                                   </IconButton>
                                                 </>}
@@ -1034,6 +1140,40 @@ export default function FeedCard({ feed, comments, handleLike, getFeeds, onOpenD
                                                   {subReply.totalReactions}
                                                 </span>
                                               )}
+
+                                              {/* Reactions Popup for Level 2 Reply */}
+                                              <AnimatePresence>
+                                                {showCommentPopup === subReply.id && (
+                                                  <motion.div
+                                                    className="absolute flex flex-row -top-10 left-0 z-50"
+                                                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                                    transition={{ duration: 0.2, ease: "easeOut" }}
+                                                    onMouseEnter={() => {
+                                                      if (commentLeaveTimerRef.current) { clearTimeout(commentLeaveTimerRef.current); commentLeaveTimerRef.current = null }
+                                                      setShowCommentPopup(subReply.id)
+                                                    }}
+                                                    onMouseLeave={handleCommentMouseLeave}
+                                                    style={{ pointerEvents: 'auto' }}
+                                                  >
+                                                    {reactions.map((reaction, index) => (
+                                                      <motion.button
+                                                        key={reaction.label}
+                                                        initial={{ opacity: 0, scale: 0.8 }}
+                                                        animate={{ opacity: 1, scale: 1 }}
+                                                        transition={{ duration: 0.15, delay: index * 0.03, ease: "easeOut" }}
+                                                        onClick={() => handleCommentReactionClick(subReply.id, { feedId: feed.id, emoji: reaction.emoji, label: reaction.label })}
+                                                        className="w-10 h-10 flex items-center justify-center text-2xl rounded-md transition-all duration-200 hover:scale-125 hover:bg-accent active:scale-110 cursor-pointer"
+                                                        title={reaction.label!}
+                                                        whileTap={{ scale: 1.1 }}
+                                                      >
+                                                        {reaction.emoji}
+                                                      </motion.button>
+                                                    ))}
+                                                  </motion.div>
+                                                )}
+                                              </AnimatePresence>
                                             </div>
                                           </div>
                                         </div>
