@@ -1,17 +1,34 @@
 import type { XYPosition } from "@xyflow/react";
 import { useState, type CSSProperties } from "react";
-import { FaRegEdit, FaRegCopy, FaRegTrashAlt, FaLock, FaUnlock, FaChevronDown, FaChevronUp } from "react-icons/fa";
+import {
+  FaRegEdit,
+  FaRegCopy,
+  FaRegTrashAlt,
+  FaLock,
+  FaUnlock,
+  FaChevronDown,
+  FaChevronUp,
+} from "react-icons/fa";
 import { HiOutlineDuplicate } from "react-icons/hi";
 import { BiCopy, BiReset } from "react-icons/bi";
-import { MdOutlineFlipToFront, MdOutlineFlipToBack, MdContentCopy } from "react-icons/md";
-import { IoClose, IoSettingsOutline, IoLayersOutline, IoColorPaletteOutline } from "react-icons/io5";
-import { 
-  TbAlignBoxLeftTop, 
-  TbAlignBoxCenterMiddle, 
+import {
+  MdOutlineFlipToFront,
+  MdOutlineFlipToBack,
+  MdContentCopy,
+} from "react-icons/md";
+import {
+  IoClose,
+  IoSettingsOutline,
+  IoLayersOutline,
+  IoColorPaletteOutline,
+} from "react-icons/io5";
+import {
+  TbAlignBoxLeftTop,
+  TbAlignBoxCenterMiddle,
   TbAlignBoxRightBottom,
   TbAlignLeft,
   TbAlignCenter,
-  TbAlignRight
+  TbAlignRight,
 } from "react-icons/tb";
 import { RiFlipHorizontalLine, RiFlipVerticalLine } from "react-icons/ri";
 import type { NodeData } from "../../../../types/Node";
@@ -57,6 +74,8 @@ function RightNodePanel(props: RightNodePanelProps) {
         return "Topic Node";
       case CustomeNodeTypes.LABEL:
         return "Label";
+      case CustomeNodeTypes.LABELED_GROUP:
+        return "Label";
       case CustomeNodeTypes.PARAGRAPH:
         return "Paragraph";
       case CustomeNodeTypes.RESOURCE:
@@ -70,7 +89,7 @@ function RightNodePanel(props: RightNodePanelProps) {
   const handleDuplicate = () => {
     const currentNode = getNode(id);
     if (!currentNode) return;
-    
+
     const newNode = {
       ...currentNode,
       id: `${currentNode.type}-${Date.now()}`,
@@ -114,7 +133,10 @@ function RightNodePanel(props: RightNodePanelProps) {
   const handleCopyStyle = () => {
     const currentNode = getNode(id);
     if (currentNode?.style) {
-      localStorage.setItem("copiedNodeStyle", JSON.stringify(currentNode.style));
+      localStorage.setItem(
+        "copiedNodeStyle",
+        JSON.stringify(currentNode.style)
+      );
       toast.success("Style copied!");
     }
   };
@@ -126,7 +148,9 @@ function RightNodePanel(props: RightNodePanelProps) {
       const style = JSON.parse(savedStyle);
       setNodes((nodes) =>
         nodes.map((node) =>
-          node.id === id ? { ...node, style: { ...node.style, ...style } } : node
+          node.id === id
+            ? { ...node, style: { ...node.style, ...style } }
+            : node
         )
       );
       toast.success("Style pasted!");
@@ -178,11 +202,13 @@ function RightNodePanel(props: RightNodePanelProps) {
     const allNodes = getNodes();
     const selectedNodes = allNodes.filter((n) => n.selected);
     if (selectedNodes.length < 2) return;
-    
+
     const minX = Math.min(...selectedNodes.map((n) => n.position.x));
     setNodes((nodes) =>
       nodes.map((node) =>
-        node.selected ? { ...node, position: { ...node.position, x: minX } } : node
+        node.selected
+          ? { ...node, position: { ...node.position, x: minX } }
+          : node
       )
     );
   };
@@ -191,11 +217,23 @@ function RightNodePanel(props: RightNodePanelProps) {
     const allNodes = getNodes();
     const selectedNodes = allNodes.filter((n) => n.selected);
     if (selectedNodes.length < 2) return;
-    
-    const avgX = selectedNodes.reduce((sum, n) => sum + n.position.x + (n.measured?.width || 0) / 2, 0) / selectedNodes.length;
+
+    const avgX =
+      selectedNodes.reduce(
+        (sum, n) => sum + n.position.x + (n.measured?.width || 0) / 2,
+        0
+      ) / selectedNodes.length;
     setNodes((nodes) =>
       nodes.map((node) =>
-        node.selected ? { ...node, position: { ...node.position, x: avgX - (node.measured?.width || 0) / 2 } } : node
+        node.selected
+          ? {
+              ...node,
+              position: {
+                ...node.position,
+                x: avgX - (node.measured?.width || 0) / 2,
+              },
+            }
+          : node
       )
     );
   };
@@ -204,11 +242,21 @@ function RightNodePanel(props: RightNodePanelProps) {
     const allNodes = getNodes();
     const selectedNodes = allNodes.filter((n) => n.selected);
     if (selectedNodes.length < 2) return;
-    
-    const maxX = Math.max(...selectedNodes.map((n) => n.position.x + (n.measured?.width || 0)));
+
+    const maxX = Math.max(
+      ...selectedNodes.map((n) => n.position.x + (n.measured?.width || 0))
+    );
     setNodes((nodes) =>
       nodes.map((node) =>
-        node.selected ? { ...node, position: { ...node.position, x: maxX - (node.measured?.width || 0) } } : node
+        node.selected
+          ? {
+              ...node,
+              position: {
+                ...node.position,
+                x: maxX - (node.measured?.width || 0),
+              },
+            }
+          : node
       )
     );
   };
@@ -217,11 +265,13 @@ function RightNodePanel(props: RightNodePanelProps) {
     const allNodes = getNodes();
     const selectedNodes = allNodes.filter((n) => n.selected);
     if (selectedNodes.length < 2) return;
-    
+
     const minY = Math.min(...selectedNodes.map((n) => n.position.y));
     setNodes((nodes) =>
       nodes.map((node) =>
-        node.selected ? { ...node, position: { ...node.position, y: minY } } : node
+        node.selected
+          ? { ...node, position: { ...node.position, y: minY } }
+          : node
       )
     );
   };
@@ -230,11 +280,23 @@ function RightNodePanel(props: RightNodePanelProps) {
     const allNodes = getNodes();
     const selectedNodes = allNodes.filter((n) => n.selected);
     if (selectedNodes.length < 2) return;
-    
-    const avgY = selectedNodes.reduce((sum, n) => sum + n.position.y + (n.measured?.height || 0) / 2, 0) / selectedNodes.length;
+
+    const avgY =
+      selectedNodes.reduce(
+        (sum, n) => sum + n.position.y + (n.measured?.height || 0) / 2,
+        0
+      ) / selectedNodes.length;
     setNodes((nodes) =>
       nodes.map((node) =>
-        node.selected ? { ...node, position: { ...node.position, y: avgY - (node.measured?.height || 0) / 2 } } : node
+        node.selected
+          ? {
+              ...node,
+              position: {
+                ...node.position,
+                y: avgY - (node.measured?.height || 0) / 2,
+              },
+            }
+          : node
       )
     );
   };
@@ -243,11 +305,21 @@ function RightNodePanel(props: RightNodePanelProps) {
     const allNodes = getNodes();
     const selectedNodes = allNodes.filter((n) => n.selected);
     if (selectedNodes.length < 2) return;
-    
-    const maxY = Math.max(...selectedNodes.map((n) => n.position.y + (n.measured?.height || 0)));
+
+    const maxY = Math.max(
+      ...selectedNodes.map((n) => n.position.y + (n.measured?.height || 0))
+    );
     setNodes((nodes) =>
       nodes.map((node) =>
-        node.selected ? { ...node, position: { ...node.position, y: maxY - (node.measured?.height || 0) } } : node
+        node.selected
+          ? {
+              ...node,
+              position: {
+                ...node.position,
+                y: maxY - (node.measured?.height || 0),
+              },
+            }
+          : node
       )
     );
   };
@@ -256,11 +328,17 @@ function RightNodePanel(props: RightNodePanelProps) {
   const handleMatchWidth = () => {
     const currentNode = getNode(id);
     if (!currentNode?.measured?.width) return;
-    
+
     setNodes((nodes) =>
       nodes.map((node) =>
         node.selected && node.id !== id
-          ? { ...node, measured: { ...node.measured, width: currentNode.measured?.width } }
+          ? {
+              ...node,
+              measured: {
+                ...node.measured,
+                width: currentNode.measured?.width,
+              },
+            }
           : node
       )
     );
@@ -269,11 +347,17 @@ function RightNodePanel(props: RightNodePanelProps) {
   const handleMatchHeight = () => {
     const currentNode = getNode(id);
     if (!currentNode?.measured?.height) return;
-    
+
     setNodes((nodes) =>
       nodes.map((node) =>
         node.selected && node.id !== id
-          ? { ...node, measured: { ...node.measured, height: currentNode.measured?.height } }
+          ? {
+              ...node,
+              measured: {
+                ...node.measured,
+                height: currentNode.measured?.height,
+              },
+            }
           : node
       )
     );
@@ -290,8 +374,13 @@ function RightNodePanel(props: RightNodePanelProps) {
                 <IoSettingsOutline className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h2 className="text-white font-bold text-sm">{getNodeTypeName()}</h2>
-                <p className="text-white/80 text-xs truncate max-w-[120px]" title={data.label}>
+                <h2 className="text-white font-bold text-sm">
+                  {getNodeTypeName()}
+                </h2>
+                <p
+                  className="text-white/80 text-xs truncate max-w-[120px]"
+                  title={data.label}
+                >
                   {data.label || "Untitled"}
                 </p>
               </div>
@@ -313,9 +402,15 @@ function RightNodePanel(props: RightNodePanelProps) {
               >
                 <div className="flex items-center gap-2">
                   <IoSettingsOutline className="w-4 h-4 text-blue-500" />
-                  <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Quick Actions</span>
+                  <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                    Quick Actions
+                  </span>
                 </div>
-                {showQuickActions ? <FaChevronUp className="w-3 h-3 text-gray-400" /> : <FaChevronDown className="w-3 h-3 text-gray-400" />}
+                {showQuickActions ? (
+                  <FaChevronUp className="w-3 h-3 text-gray-400" />
+                ) : (
+                  <FaChevronDown className="w-3 h-3 text-gray-400" />
+                )}
               </button>
               {showQuickActions && (
                 <div className="px-3 pb-3">
@@ -346,11 +441,21 @@ function RightNodePanel(props: RightNodePanelProps) {
                     </button>
                     <button
                       onClick={handleToggleLock}
-                      className={`flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all ${isLocked ? 'text-orange-500' : 'text-gray-600 hover:text-orange-500'}`}
+                      className={`flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all ${
+                        isLocked
+                          ? "text-orange-500"
+                          : "text-gray-600 hover:text-orange-500"
+                      }`}
                       title={isLocked ? "Unlock" : "Lock"}
                     >
-                      {isLocked ? <FaLock className="w-3.5 h-3.5" /> : <FaUnlock className="w-3.5 h-3.5" />}
-                      <span className="text-[9px]">{isLocked ? "Unlock" : "Lock"}</span>
+                      {isLocked ? (
+                        <FaLock className="w-3.5 h-3.5" />
+                      ) : (
+                        <FaUnlock className="w-3.5 h-3.5" />
+                      )}
+                      <span className="text-[9px]">
+                        {isLocked ? "Unlock" : "Lock"}
+                      </span>
                     </button>
                     <button
                       onClick={handleResetStyle}
@@ -373,9 +478,15 @@ function RightNodePanel(props: RightNodePanelProps) {
               >
                 <div className="flex items-center gap-2">
                   <IoLayersOutline className="w-4 h-4 text-purple-500" />
-                  <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Layer & Style</span>
+                  <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                    Layer & Style
+                  </span>
                 </div>
-                {showLayerControls ? <FaChevronUp className="w-3 h-3 text-gray-400" /> : <FaChevronDown className="w-3 h-3 text-gray-400" />}
+                {showLayerControls ? (
+                  <FaChevronUp className="w-3 h-3 text-gray-400" />
+                ) : (
+                  <FaChevronDown className="w-3 h-3 text-gray-400" />
+                )}
               </button>
               {showLayerControls && (
                 <div className="px-3 pb-3">
@@ -425,9 +536,15 @@ function RightNodePanel(props: RightNodePanelProps) {
               >
                 <div className="flex items-center gap-2">
                   <TbAlignCenter className="w-4 h-4 text-indigo-500" />
-                  <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Align (Multi-select)</span>
+                  <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                    Align (Multi-select)
+                  </span>
                 </div>
-                {showAlignment ? <FaChevronUp className="w-3 h-3 text-gray-400" /> : <FaChevronDown className="w-3 h-3 text-gray-400" />}
+                {showAlignment ? (
+                  <FaChevronUp className="w-3 h-3 text-gray-400" />
+                ) : (
+                  <FaChevronDown className="w-3 h-3 text-gray-400" />
+                )}
               </button>
               {showAlignment && (
                 <div className="px-3 pb-3">
@@ -501,7 +618,9 @@ function RightNodePanel(props: RightNodePanelProps) {
             <div className="bg-gray-50 rounded-xl p-3">
               <div className="flex items-center gap-2 mb-3">
                 <IoColorPaletteOutline className="w-4 h-4 text-amber-500" />
-                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Appearance</span>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  Appearance
+                </span>
               </div>
               <NodeProperties {...props} />
             </div>
@@ -535,7 +654,8 @@ function RightNodePanel(props: RightNodePanelProps) {
             ></div>
           )}
         </>
-      ) : type === CustomeNodeTypes.LABEL ? (
+      ) : type === CustomeNodeTypes.LABEL ||
+        type === CustomeNodeTypes.LABELED_GROUP ? (
         <div className="h-full flex flex-col bg-white">
           {/* Header */}
           <div className="bg-gradient-to-r from-blue-500 to-cyan-500 px-4 py-3 flex items-center justify-between">
@@ -544,8 +664,13 @@ function RightNodePanel(props: RightNodePanelProps) {
                 <IoSettingsOutline className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h2 className="text-white font-bold text-sm">{getNodeTypeName()}</h2>
-                <p className="text-white/80 text-xs truncate max-w-[120px]" title={data.label}>
+                <h2 className="text-white font-bold text-sm">
+                  {getNodeTypeName()}
+                </h2>
+                <p
+                  className="text-white/80 text-xs truncate max-w-[120px]"
+                  title={data.label}
+                >
                   {data.label || "Label"}
                 </p>
               </div>
@@ -563,26 +688,58 @@ function RightNodePanel(props: RightNodePanelProps) {
             <div className="bg-gray-50 rounded-xl p-3">
               <div className="flex items-center gap-2 mb-2">
                 <IoSettingsOutline className="w-4 h-4 text-blue-500" />
-                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Quick Actions</span>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  Quick Actions
+                </span>
               </div>
               <div className="grid grid-cols-5 gap-1.5">
-                <button onClick={handleDuplicate} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600" title="Duplicate">
+                <button
+                  onClick={handleDuplicate}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600"
+                  title="Duplicate"
+                >
                   <HiOutlineDuplicate className="w-4 h-4" />
                   <span className="text-[9px]">Duplicate</span>
                 </button>
-                <button onClick={handleCopyNode} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600" title="Copy">
+                <button
+                  onClick={handleCopyNode}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600"
+                  title="Copy"
+                >
                   <MdContentCopy className="w-4 h-4" />
                   <span className="text-[9px]">Copy</span>
                 </button>
-                <button onClick={handleDelete} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-red-500" title="Delete">
+                <button
+                  onClick={handleDelete}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-red-500"
+                  title="Delete"
+                >
                   <FaRegTrashAlt className="w-3.5 h-3.5" />
                   <span className="text-[9px]">Delete</span>
                 </button>
-                <button onClick={handleToggleLock} className={`flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all ${isLocked ? 'text-orange-500' : 'text-gray-600 hover:text-orange-500'}`} title={isLocked ? "Unlock" : "Lock"}>
-                  {isLocked ? <FaLock className="w-3.5 h-3.5" /> : <FaUnlock className="w-3.5 h-3.5" />}
-                  <span className="text-[9px]">{isLocked ? "Unlock" : "Lock"}</span>
+                <button
+                  onClick={handleToggleLock}
+                  className={`flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all ${
+                    isLocked
+                      ? "text-orange-500"
+                      : "text-gray-600 hover:text-orange-500"
+                  }`}
+                  title={isLocked ? "Unlock" : "Lock"}
+                >
+                  {isLocked ? (
+                    <FaLock className="w-3.5 h-3.5" />
+                  ) : (
+                    <FaUnlock className="w-3.5 h-3.5" />
+                  )}
+                  <span className="text-[9px]">
+                    {isLocked ? "Unlock" : "Lock"}
+                  </span>
                 </button>
-                <button onClick={handleResetStyle} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-amber-600" title="Reset">
+                <button
+                  onClick={handleResetStyle}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-amber-600"
+                  title="Reset"
+                >
                   <BiReset className="w-4 h-4" />
                   <span className="text-[9px]">Reset</span>
                 </button>
@@ -593,33 +750,53 @@ function RightNodePanel(props: RightNodePanelProps) {
             <div className="bg-gray-50 rounded-xl p-3">
               <div className="flex items-center gap-2 mb-2">
                 <IoLayersOutline className="w-4 h-4 text-purple-500" />
-                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Layer</span>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  Layer
+                </span>
               </div>
               <div className="grid grid-cols-4 gap-1.5">
-                <button onClick={handleBringToFront} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600" title="Front">
+                <button
+                  onClick={handleBringToFront}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600"
+                  title="Front"
+                >
                   <MdOutlineFlipToFront className="w-4 h-4" />
                   <span className="text-[9px]">Front</span>
                 </button>
-                <button onClick={handleSendToBack} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600" title="Back">
+                <button
+                  onClick={handleSendToBack}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600"
+                  title="Back"
+                >
                   <MdOutlineFlipToBack className="w-4 h-4" />
                   <span className="text-[9px]">Back</span>
                 </button>
-                <button onClick={handleCopyStyle} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600" title="Copy Style">
+                <button
+                  onClick={handleCopyStyle}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600"
+                  title="Copy Style"
+                >
                   <BiCopy className="w-4 h-4" />
                   <span className="text-[9px]">Copy</span>
                 </button>
-                <button onClick={handlePasteStyle} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600" title="Paste Style">
+                <button
+                  onClick={handlePasteStyle}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600"
+                  title="Paste Style"
+                >
                   <FaRegCopy className="w-4 h-4" />
                   <span className="text-[9px]">Paste</span>
                 </button>
               </div>
             </div>
-            
+
             {/* Properties */}
             <div className="bg-gray-50 rounded-xl p-3">
               <div className="flex items-center gap-2 mb-3">
                 <IoColorPaletteOutline className="w-4 h-4 text-cyan-500" />
-                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Appearance</span>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  Appearance
+                </span>
               </div>
               <LabelProperties {...props} />
             </div>
@@ -634,8 +811,12 @@ function RightNodePanel(props: RightNodePanelProps) {
                 <IoSettingsOutline className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h2 className="text-white font-bold text-sm">{getNodeTypeName()}</h2>
-                <p className="text-white/80 text-xs truncate max-w-[120px]">Text Block</p>
+                <h2 className="text-white font-bold text-sm">
+                  {getNodeTypeName()}
+                </h2>
+                <p className="text-white/80 text-xs truncate max-w-[120px]">
+                  Text Block
+                </p>
               </div>
             </div>
             <button
@@ -651,26 +832,58 @@ function RightNodePanel(props: RightNodePanelProps) {
             <div className="bg-gray-50 rounded-xl p-3">
               <div className="flex items-center gap-2 mb-2">
                 <IoSettingsOutline className="w-4 h-4 text-green-500" />
-                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Quick Actions</span>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  Quick Actions
+                </span>
               </div>
               <div className="grid grid-cols-5 gap-1.5">
-                <button onClick={handleDuplicate} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600" title="Duplicate">
+                <button
+                  onClick={handleDuplicate}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600"
+                  title="Duplicate"
+                >
                   <HiOutlineDuplicate className="w-4 h-4" />
                   <span className="text-[9px]">Duplicate</span>
                 </button>
-                <button onClick={handleCopyNode} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600" title="Copy">
+                <button
+                  onClick={handleCopyNode}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600"
+                  title="Copy"
+                >
                   <MdContentCopy className="w-4 h-4" />
                   <span className="text-[9px]">Copy</span>
                 </button>
-                <button onClick={handleDelete} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-red-500" title="Delete">
+                <button
+                  onClick={handleDelete}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-red-500"
+                  title="Delete"
+                >
                   <FaRegTrashAlt className="w-3.5 h-3.5" />
                   <span className="text-[9px]">Delete</span>
                 </button>
-                <button onClick={handleToggleLock} className={`flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all ${isLocked ? 'text-orange-500' : 'text-gray-600 hover:text-orange-500'}`} title={isLocked ? "Unlock" : "Lock"}>
-                  {isLocked ? <FaLock className="w-3.5 h-3.5" /> : <FaUnlock className="w-3.5 h-3.5" />}
-                  <span className="text-[9px]">{isLocked ? "Unlock" : "Lock"}</span>
+                <button
+                  onClick={handleToggleLock}
+                  className={`flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all ${
+                    isLocked
+                      ? "text-orange-500"
+                      : "text-gray-600 hover:text-orange-500"
+                  }`}
+                  title={isLocked ? "Unlock" : "Lock"}
+                >
+                  {isLocked ? (
+                    <FaLock className="w-3.5 h-3.5" />
+                  ) : (
+                    <FaUnlock className="w-3.5 h-3.5" />
+                  )}
+                  <span className="text-[9px]">
+                    {isLocked ? "Unlock" : "Lock"}
+                  </span>
                 </button>
-                <button onClick={handleResetStyle} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-amber-600" title="Reset">
+                <button
+                  onClick={handleResetStyle}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-amber-600"
+                  title="Reset"
+                >
                   <BiReset className="w-4 h-4" />
                   <span className="text-[9px]">Reset</span>
                 </button>
@@ -681,33 +894,53 @@ function RightNodePanel(props: RightNodePanelProps) {
             <div className="bg-gray-50 rounded-xl p-3">
               <div className="flex items-center gap-2 mb-2">
                 <IoLayersOutline className="w-4 h-4 text-purple-500" />
-                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Layer</span>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  Layer
+                </span>
               </div>
               <div className="grid grid-cols-4 gap-1.5">
-                <button onClick={handleBringToFront} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600" title="Front">
+                <button
+                  onClick={handleBringToFront}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600"
+                  title="Front"
+                >
                   <MdOutlineFlipToFront className="w-4 h-4" />
                   <span className="text-[9px]">Front</span>
                 </button>
-                <button onClick={handleSendToBack} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600" title="Back">
+                <button
+                  onClick={handleSendToBack}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600"
+                  title="Back"
+                >
                   <MdOutlineFlipToBack className="w-4 h-4" />
                   <span className="text-[9px]">Back</span>
                 </button>
-                <button onClick={handleCopyStyle} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600" title="Copy Style">
+                <button
+                  onClick={handleCopyStyle}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600"
+                  title="Copy Style"
+                >
                   <BiCopy className="w-4 h-4" />
                   <span className="text-[9px]">Copy</span>
                 </button>
-                <button onClick={handlePasteStyle} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600" title="Paste Style">
+                <button
+                  onClick={handlePasteStyle}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600"
+                  title="Paste Style"
+                >
                   <FaRegCopy className="w-4 h-4" />
                   <span className="text-[9px]">Paste</span>
                 </button>
               </div>
             </div>
-            
+
             {/* Properties */}
             <div className="bg-gray-50 rounded-xl p-3">
               <div className="flex items-center gap-2 mb-3">
                 <IoColorPaletteOutline className="w-4 h-4 text-emerald-500" />
-                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Appearance</span>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  Appearance
+                </span>
               </div>
               <ParagraphProperties {...props} />
             </div>
@@ -722,8 +955,12 @@ function RightNodePanel(props: RightNodePanelProps) {
                 <IoSettingsOutline className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h2 className="text-white font-bold text-sm">{getNodeTypeName()}</h2>
-                <p className="text-white/80 text-xs truncate max-w-[120px]">Resource Link</p>
+                <h2 className="text-white font-bold text-sm">
+                  {getNodeTypeName()}
+                </h2>
+                <p className="text-white/80 text-xs truncate max-w-[120px]">
+                  Resource Link
+                </p>
               </div>
             </div>
             <button
@@ -739,26 +976,58 @@ function RightNodePanel(props: RightNodePanelProps) {
             <div className="bg-gray-50 rounded-xl p-3">
               <div className="flex items-center gap-2 mb-2">
                 <IoSettingsOutline className="w-4 h-4 text-purple-500" />
-                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Quick Actions</span>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  Quick Actions
+                </span>
               </div>
               <div className="grid grid-cols-5 gap-1.5">
-                <button onClick={handleDuplicate} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600" title="Duplicate">
+                <button
+                  onClick={handleDuplicate}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600"
+                  title="Duplicate"
+                >
                   <HiOutlineDuplicate className="w-4 h-4" />
                   <span className="text-[9px]">Duplicate</span>
                 </button>
-                <button onClick={handleCopyNode} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600" title="Copy">
+                <button
+                  onClick={handleCopyNode}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-blue-600"
+                  title="Copy"
+                >
                   <MdContentCopy className="w-4 h-4" />
                   <span className="text-[9px]">Copy</span>
                 </button>
-                <button onClick={handleDelete} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-red-500" title="Delete">
+                <button
+                  onClick={handleDelete}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-red-500"
+                  title="Delete"
+                >
                   <FaRegTrashAlt className="w-3.5 h-3.5" />
                   <span className="text-[9px]">Delete</span>
                 </button>
-                <button onClick={handleToggleLock} className={`flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all ${isLocked ? 'text-orange-500' : 'text-gray-600 hover:text-orange-500'}`} title={isLocked ? "Unlock" : "Lock"}>
-                  {isLocked ? <FaLock className="w-3.5 h-3.5" /> : <FaUnlock className="w-3.5 h-3.5" />}
-                  <span className="text-[9px]">{isLocked ? "Unlock" : "Lock"}</span>
+                <button
+                  onClick={handleToggleLock}
+                  className={`flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all ${
+                    isLocked
+                      ? "text-orange-500"
+                      : "text-gray-600 hover:text-orange-500"
+                  }`}
+                  title={isLocked ? "Unlock" : "Lock"}
+                >
+                  {isLocked ? (
+                    <FaLock className="w-3.5 h-3.5" />
+                  ) : (
+                    <FaUnlock className="w-3.5 h-3.5" />
+                  )}
+                  <span className="text-[9px]">
+                    {isLocked ? "Unlock" : "Lock"}
+                  </span>
                 </button>
-                <button onClick={handleResetStyle} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-amber-600" title="Reset">
+                <button
+                  onClick={handleResetStyle}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-amber-600"
+                  title="Reset"
+                >
                   <BiReset className="w-4 h-4" />
                   <span className="text-[9px]">Reset</span>
                 </button>
@@ -769,33 +1038,53 @@ function RightNodePanel(props: RightNodePanelProps) {
             <div className="bg-gray-50 rounded-xl p-3">
               <div className="flex items-center gap-2 mb-2">
                 <IoLayersOutline className="w-4 h-4 text-purple-500" />
-                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Layer</span>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  Layer
+                </span>
               </div>
               <div className="grid grid-cols-4 gap-1.5">
-                <button onClick={handleBringToFront} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600" title="Front">
+                <button
+                  onClick={handleBringToFront}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600"
+                  title="Front"
+                >
                   <MdOutlineFlipToFront className="w-4 h-4" />
                   <span className="text-[9px]">Front</span>
                 </button>
-                <button onClick={handleSendToBack} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600" title="Back">
+                <button
+                  onClick={handleSendToBack}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-purple-600"
+                  title="Back"
+                >
                   <MdOutlineFlipToBack className="w-4 h-4" />
                   <span className="text-[9px]">Back</span>
                 </button>
-                <button onClick={handleCopyStyle} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600" title="Copy Style">
+                <button
+                  onClick={handleCopyStyle}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600"
+                  title="Copy Style"
+                >
                   <BiCopy className="w-4 h-4" />
                   <span className="text-[9px]">Copy</span>
                 </button>
-                <button onClick={handlePasteStyle} className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600" title="Paste Style">
+                <button
+                  onClick={handlePasteStyle}
+                  className="flex flex-col items-center gap-1 p-2 rounded-lg hover:bg-white hover:shadow-sm transition-all text-gray-600 hover:text-green-600"
+                  title="Paste Style"
+                >
                   <FaRegCopy className="w-4 h-4" />
                   <span className="text-[9px]">Paste</span>
                 </button>
               </div>
             </div>
-            
+
             {/* Properties */}
             <div className="bg-gray-50 rounded-xl p-3">
               <div className="flex items-center gap-2 mb-3">
                 <IoColorPaletteOutline className="w-4 h-4 text-pink-500" />
-                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Settings</span>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  Settings
+                </span>
               </div>
               <ResourceProperties {...props} />
             </div>

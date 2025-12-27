@@ -14,7 +14,7 @@ import Content from "./components/right-panel/content/Content";
 import { CustomeNodeTypes } from "../../constants/roadmap-config";
 import LabelNode from "./components/nodes/LabelNode";
 import ParagraphNode from "./components/nodes/ParagraphNode";
-import { GroupNode } from "./components/nodes/LabeledGroupNode";
+import { LabeledGroupNode } from "./components/nodes/LabeledGroupNode";
 import RoundedRectangleNode from "./components/nodes/RectangleNode";
 import ResourceNode from "./components/nodes/ResourceNode";
 
@@ -46,7 +46,7 @@ function RoadmapViewer({
     [CustomeNodeTypes.RECTANGLE_TOPIC]: RoundedRectangleNode,
     [CustomeNodeTypes.LABEL]: LabelNode,
     [CustomeNodeTypes.PARAGRAPH]: ParagraphNode,
-    [CustomeNodeTypes.LABELED_GROUP]: GroupNode,
+    [CustomeNodeTypes.LABELED_GROUP]: LabeledGroupNode,
     [CustomeNodeTypes.RESOURCE]: ResourceNode,
   };
   const edgeTypes = {
