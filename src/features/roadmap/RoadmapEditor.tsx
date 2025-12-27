@@ -40,7 +40,7 @@ import {
 } from "./utils/convert-data";
 import ResourceNode from "./components/nodes/ResourceNode";
 import { UndoRedoContext } from "./context/UndoRedoContext";
-import { useAutoCapture } from "./hooks/useAutoCapture";
+// import { useAutoCapture } from "./hooks/useAutoCapture";
 import { useRoadmapSnapshot } from "./context/RoadmapSnapshotContext";
 
 function RoadmapEditor({
@@ -324,7 +324,7 @@ function RoadmapEditor({
     };
   }, []);
 
-  useAutoCapture(5000);
+  // useAutoCapture(5000);
 
   return (
     <ReactFlow
