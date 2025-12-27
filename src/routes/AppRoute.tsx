@@ -71,7 +71,7 @@ function AppRoute() {
             path="/users/:userId"
             element={
               <UserProvider>
-                <UserProfile/>
+                <UserProfile />
               </UserProvider>
             }
           />
@@ -90,9 +90,9 @@ function AppRoute() {
         <Route
           path="/roadmap/edt/:id"
           element={
-            // <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
-            <EditorRoadmapPage />
-            // </ProtectedRoute>
+            <ProtectedRoute requiredRoles={[USER_ROLES.TEACHER]}>
+              <EditorRoadmapPage />
+            </ProtectedRoute>
           }
         ></Route>
       </Routes>
