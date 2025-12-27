@@ -84,12 +84,12 @@ export const ParagraphNode = (props: NodeProps<Node>) => {
         minWidth={100}
         minHeight={30}
         lineStyle={{ borderWidth: 2 }}
-        handleStyle={{ 
-          width: 8, 
-          height: 8, 
+        handleStyle={{
+          width: 8,
+          height: 8,
           borderRadius: 2,
-          backgroundColor: '#3b82f6',
-          border: '2px solid white'
+          backgroundColor: "#3b82f6",
+          border: "2px solid white",
         }}
       />
       {editing ? (
@@ -100,7 +100,7 @@ export const ParagraphNode = (props: NodeProps<Node>) => {
           className="nodrag focus:outline-none"
         />
       ) : (
-        <div className="w-full h-full flex items-center justify-center font-bold">
+        <div className="w-full h-full flex items-center justify-center whitespace-pre-wrap font-bold">
           {data?.label as string}
         </div>
       )}
