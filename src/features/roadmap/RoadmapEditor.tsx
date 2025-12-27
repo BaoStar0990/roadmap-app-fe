@@ -28,7 +28,7 @@ import { useAppDispatch } from "../../store/hooks";
 import { setSelectedComponent } from "../../store/slices/roadmap/editorSlice";
 import type { NodeData } from "../../types/Node";
 import { StraightEdge } from "./components/edges/Edges";
-import { GroupNode } from "./components/nodes/LabeledGroupNode";
+import { LabeledGroupNode } from "./components/nodes/LabeledGroupNode";
 import LabelNode from "./components/nodes/LabelNode";
 import ParagraphNode from "./components/nodes/ParagraphNode";
 import RoundedRectangleNode from "./components/nodes/RectangleNode";
@@ -202,7 +202,7 @@ function RoadmapEditor({
     [CustomeNodeTypes.RECTANGLE_TOPIC]: RoundedRectangleNode,
     [CustomeNodeTypes.LABEL]: LabelNode,
     [CustomeNodeTypes.PARAGRAPH]: ParagraphNode,
-    [CustomeNodeTypes.LABELED_GROUP]: GroupNode,
+    [CustomeNodeTypes.LABELED_GROUP]: LabeledGroupNode,
     [CustomeNodeTypes.RESOURCE]: ResourceNode,
   };
   const edgeTypes = {
@@ -237,46 +237,13 @@ function RoadmapEditor({
       baseData.type = "TOPIC_NODE";
     }
 
-    if (nodeType === CustomeNodeTypes.LABELED_GROUP) {
-      const groupId = crypto.randomUUID();
-
-      const groupNode: Node = {
-        id: groupId,
-        type: CustomeNodeTypes.LABELED_GROUP,
-        position,
-        data: { label: "Group Node", position: "top-right" },
-        width: 380,
-        height: 200,
-      };
-
-      const child1: Node = {
-        id: crypto.randomUUID(),
-        position: { x: 50, y: 100 },
-        data: { label: "Node" },
-        type: CustomeNodeTypes.RECTANGLE_TOPIC,
-        parentId: groupId,
-        extent: "parent",
-      };
-
-      const child2: Node = {
-        id: crypto.randomUUID(),
-        position: { x: 200, y: 50 },
-        data: { label: "Node" },
-        type: CustomeNodeTypes.RECTANGLE_TOPIC,
-        parentId: groupId,
-        extent: "parent",
-      };
-
-      setNodes([...nodes, groupNode, child1, child2]);
-    } else {
-      const newNode: Node = {
-        id: crypto.randomUUID(),
-        position,
-        data: baseData,
-        type: nodeType,
-      };
-      setNodes([...nodes, newNode]);
-    }
+    const newNode: Node = {
+      id: crypto.randomUUID(),
+      position,
+      data: baseData,
+      type: nodeType,
+    };
+    setNodes([...nodes, newNode]);
   };
 
   // handle mouse move
@@ -358,18 +325,6 @@ function RoadmapEditor({
   }, []);
 
   useAutoCapture(5000);
-
-  // pause capture khi tab không active
-  // useEffect(() => {
-  //   const handler = () => {
-  //     if (document.hidden) {
-  //       clearInterval(intervalRef.current!);
-  //     }
-  //   };
-
-  //   document.addEventListener("visibilitychange", handler);
-  //   return () => document.removeEventListener("visibilitychange", handler);
-  // }, []);
 
   return (
     <ReactFlow
